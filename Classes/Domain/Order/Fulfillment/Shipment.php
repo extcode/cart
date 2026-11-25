@@ -19,6 +19,11 @@ use DateTimeImmutable;
  */
 final readonly class Shipment
 {
+    private const SHIPPED_STATUSES = [
+        ShipmentStatus::SHIPPED,
+        ShipmentStatus::DELIVERED,
+    ];
+
     public function __construct(
         public int $orderItemUid,
         public string $status,
@@ -44,8 +49,15 @@ final readonly class Shipment
         return 'shipment:' . $this->uid;
     }
 
-    public function withStatus(string $status): self
+    public function isShipped(): bool
     {
+        return in_array($this->status, self::SHIPPED_STATUSES, true);
+    }
+
+    public function withStatusChangedAt(string $status, DateTimeImmutable $date): self
+    {
+        $isShipped = in_array($status, self::SHIPPED_STATUSES, true);
+
         return new self(
             $this->orderItemUid,
             $status,
@@ -53,7 +65,7 @@ final readonly class Shipment
             $this->carrier,
             $this->trackingNumber,
             $this->trackingUrl,
-            $this->shippedDate,
+            $this->shippedDate ?? ($isShipped ? $date : null),
             $this->note,
             $this->isReplacement,
             $this->uid,

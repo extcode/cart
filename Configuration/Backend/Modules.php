@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Extcode\Cart\Controller\Backend\Order\DocumentController;
 use Extcode\Cart\Controller\Backend\Order\OrderController;
 use Extcode\Cart\Controller\Backend\Order\PaymentController;
+use Extcode\Cart\Controller\Backend\Order\ShipmentController;
 use Extcode\Cart\Controller\Backend\Order\ShippingController;
 
 $_LLL_be = 'LLL:EXT:cart/Resources/Private/Language/locallang_be.xlf:';
@@ -36,6 +37,7 @@ return [
             OrderController::class => 'list, export, show, generateNumber, generatePdfDocument, downloadPdfDocument',
             PaymentController::class => 'update',
             ShippingController::class => 'update',
+            ShipmentController::class => 'create, update',
             DocumentController::class => 'download, create',
         ],
         'iconIdentifier' => 'ext-cart-module-order',

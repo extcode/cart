@@ -14,6 +14,7 @@ namespace Extcode\Cart\Tests\Acceptance\Support;
 use Codappix\Typo3PhpDatasets\PhpDataSet;
 use Codeception\Event\SuiteEvent;
 use DateTimeInterface;
+use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\TestingFramework\Core\Acceptance\Extension\BackendEnvironment;
 use UnexpectedValueException;
 
@@ -38,10 +39,14 @@ final class Environment extends BackendEnvironment
                 __DIR__ . '/../../Fixtures/BaseDatabase.php',
                 __DIR__ . '/../Fixtures/DashboardDatabase.php',
                 __DIR__ . '/../Fixtures/OrdersDatabase.php',
+                __DIR__ . '/../Fixtures/ShipmentsDatabase.php',
             ],
             'configurationToUseInTestInstance' => [
                 'SYS' => [
                     'trustedHostsPattern' => '.*',
+                    'features' => [
+                        FulfillmentFeatureToggle::NAME => true,
+                    ],
                 ],
             ],
         ];

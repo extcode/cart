@@ -17,6 +17,7 @@ Features
 
 *  :doc:`#902 - Shipments with lines <Feature-902-OrderShipments>`
 *  :doc:`#905 - Create shipments and derive the shipping status <Feature-905-CreateShipmentsAndDeriveShippingStatus>`
+*  :doc:`#907 - Show and create shipments in the backend order view <Feature-907-ShipmentsInTheBackendOrderView>`
 
 .. toctree::
    :hidden:

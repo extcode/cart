@@ -96,7 +96,7 @@ final readonly class ShipmentStatusChangeService
                 initiator: $initiator,
                 subject: $shipment->getOrderChangeSubject(),
             ),
-            fn (string $fromStatus, string $toStatus, DateTimeImmutable $date): bool => $this->shipmentRepository->changeStatusIfExpected($shipment->uid, $fromStatus, $toStatus, $date),
+            fn (string $fromStatus, string $toStatus, DateTimeImmutable $date): bool => $this->changeStoredStatusIfExpected($shipment, $fromStatus, $toStatus, $date),
             fn (): ?string => $this->shipmentRepository->findStatusByShipmentUid($shipment->uid),
         );
 
@@ -105,7 +105,10 @@ final readonly class ShipmentStatusChangeService
         }
 
         // after the transaction, listeners may take time, e.g. to send an email
-        $afterShipmentStatusChangeEvent = new AfterShipmentStatusChangeEvent($shipment->withStatus($toStatus), $result->orderChange);
+        $afterShipmentStatusChangeEvent = new AfterShipmentStatusChangeEvent(
+            $shipment->withStatusChangedAt($toStatus, $result->orderChange->date),
+            $result->orderChange
+        );
         $this->eventDispatcher->dispatch($afterShipmentStatusChangeEvent);
         if ($afterShipmentStatusChangeEvent->getErrors() !== []) {
             $result = new StatusChangeResult($result->outcome, $result->orderChange, errors: $afterShipmentStatusChangeEvent->getErrors());
@@ -115,6 +118,20 @@ final readonly class ShipmentStatusChangeService
             $result,
             $this->orderShippingStatusUpdater->changeToDerivedStatus($shipment->orderItemUid, $initiator, $request, $source)
         );
+    }
+
+    private function changeStoredStatusIfExpected(Shipment $shipment, string $fromStatus, string $toStatus, DateTimeImmutable $date): bool
+    {
+        if (!$this->shipmentRepository->changeStatusIfExpected($shipment->uid, $fromStatus, $toStatus, $date)) {
+            return false;
+        }
+
+        $shipmentWithNewStatus = $shipment->withStatusChangedAt($toStatus, $date);
+        if ($shipmentWithNewStatus->shippedDate !== null) {
+            $this->shipmentRepository->setShippedDateIfEmpty($shipment->uid, $shipmentWithNewStatus->shippedDate);
+        }
+
+        return true;
     }
 
     private static function isTransitionAllowed(string $fromStatus, string $toStatus): bool

@@ -260,14 +260,4 @@ final class StatusChangeTest extends AbstractOrderStatusTestCase
 
         return $orderChangeRepository;
     }
-
-    private function getStoredStatus(string $table, int $uid): mixed
-    {
-        $row = $this->getConnectionPool()->getConnectionForTable($table)
-            ->select(['status'], $table, ['uid' => $uid])
-            ->fetchAssociative()
-        ;
-
-        return is_array($row) ? $row['status'] : null;
-    }
 }

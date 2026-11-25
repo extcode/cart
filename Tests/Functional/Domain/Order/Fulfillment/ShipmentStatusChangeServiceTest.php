@@ -130,6 +130,44 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function shippingAShipmentSetsItsShippedDate(): void
+    {
+        $shipment = $this->addShipment(ShipmentStatus::IN_PROCESS, 1);
+        $events = $this->collectEvents();
+
+        $this->subject->change($shipment, ShipmentStatus::SHIPPED, ShipmentStatus::IN_PROCESS);
+
+        $now = (new DateTimeImmutable(self::NOW))->getTimestamp();
+        self::assertSame($now, $this->findShipment($shipment->uid)->shippedDate?->getTimestamp());
+        $afterEvent = $events[1] ?? null;
+        self::assertInstanceOf(AfterShipmentStatusChangeEvent::class, $afterEvent);
+        self::assertSame($now, $afterEvent->getShipmentWithNewStatus()->shippedDate?->getTimestamp());
+    }
+
+    #[Test]
+    public function shippingAShipmentAgainKeepsItsShippedDate(): void
+    {
+        $shipment = $this->addShipment(ShipmentStatus::IN_PROCESS, 1, new DateTimeImmutable('2026-11-20 08:00:00'));
+
+        $this->subject->change($shipment, ShipmentStatus::SHIPPED, ShipmentStatus::IN_PROCESS);
+
+        self::assertSame(
+            (new DateTimeImmutable('2026-11-20 08:00:00'))->getTimestamp(),
+            $this->findShipment($shipment->uid)->shippedDate?->getTimestamp()
+        );
+    }
+
+    #[Test]
+    public function aStatusChangeBeforeTheShipmentIsShippedSetsNoShippedDate(): void
+    {
+        $shipment = $this->addShipment(ShipmentStatus::OPEN, 1);
+
+        $this->subject->change($shipment, ShipmentStatus::IN_PROCESS, ShipmentStatus::OPEN);
+
+        self::assertNull($this->findShipment($shipment->uid)->shippedDate);
+    }
+
+    #[Test]
     public function settingBackTheOnlyShippedShipmentChangesTheShippingStatusOfTheOrderToInProcess(): void
     {
         $shipment = $this->addShipment(ShipmentStatus::SHIPPED, 3);
@@ -286,19 +324,27 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
         self::assertSame(ShippingStatus::PARTIALLY_SHIPPED, $this->fetchShippingStatus(1));
     }
 
-    private function addShipment(string $status, int $countOfFirstProduct): Shipment
+    private function addShipment(string $status, int $countOfFirstProduct, ?DateTimeImmutable $shippedDate = null): Shipment
     {
-        $shipmentRepository = new ShipmentRepository($this->getConnectionPool(), GeneralUtility::makeInstance(Context::class));
-
-        $shipmentUid = $shipmentRepository->add(new Shipment(
+        return $this->findShipment($this->createShipmentRepository()->add(new Shipment(
             orderItemUid: 1,
             status: $status,
             products: [new ShipmentProduct(orderProductUid: 11, count: $countOfFirstProduct)],
-        ));
-        $shipment = $shipmentRepository->findByUid($shipmentUid);
+            shippedDate: $shippedDate,
+        )));
+    }
+
+    private function findShipment(int $shipmentUid): Shipment
+    {
+        $shipment = $this->createShipmentRepository()->findByUid($shipmentUid);
         self::assertInstanceOf(Shipment::class, $shipment);
 
         return $shipment;
+    }
+
+    private function createShipmentRepository(): ShipmentRepository
+    {
+        return new ShipmentRepository($this->getConnectionPool(), GeneralUtility::makeInstance(Context::class));
     }
 
     /**

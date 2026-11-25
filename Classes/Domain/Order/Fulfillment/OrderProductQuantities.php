@@ -44,6 +44,17 @@ final readonly class OrderProductQuantities implements Countable, IteratorAggreg
         return $this->getShippableQuantities() !== [];
     }
 
+    public function hasCountsAvailableForShipment(): bool
+    {
+        foreach ($this->quantitiesByOrderProductUid as $orderProductQuantity) {
+            if ($orderProductQuantity->getCountAvailableForShipment() > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function isAnythingShipped(): bool
     {
         foreach ($this->getShippableQuantities() as $orderProductQuantity) {

@@ -182,6 +182,44 @@ final class ShipmentCreationServiceTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function createSetsTheShippedDateOfAShipmentCreatedAsShipped(): void
+    {
+        $result = $this->subject->create(new Shipment(
+            orderItemUid: 1,
+            status: ShipmentStatus::SHIPPED,
+            products: [new ShipmentProduct(orderProductUid: 11, count: 1)],
+        ));
+
+        self::assertSame((new DateTimeImmutable(self::NOW))->getTimestamp(), $result->shipment?->shippedDate?->getTimestamp());
+    }
+
+    #[Test]
+    public function createKeepsTheGivenShippedDate(): void
+    {
+        $result = $this->subject->create(new Shipment(
+            orderItemUid: 1,
+            status: ShipmentStatus::SHIPPED,
+            products: [new ShipmentProduct(orderProductUid: 11, count: 1)],
+            shippedDate: new DateTimeImmutable('2026-11-20 08:00:00'),
+        ));
+
+        self::assertSame((new DateTimeImmutable('2026-11-20 08:00:00'))->getTimestamp(), $result->shipment?->shippedDate?->getTimestamp());
+    }
+
+    #[Test]
+    public function createSetsNoShippedDateOfAShipmentWhichIsNotShipped(): void
+    {
+        $result = $this->subject->create(new Shipment(
+            orderItemUid: 1,
+            status: ShipmentStatus::IN_PROCESS,
+            products: [new ShipmentProduct(orderProductUid: 11, count: 1)],
+        ));
+
+        self::assertNotNull($result->shipment);
+        self::assertNull($result->shipment->shippedDate);
+    }
+
+    #[Test]
     public function createStoresNothingIfACountExceedsTheCountAvailableForShipment(): void
     {
         $this->subject->create(new Shipment(

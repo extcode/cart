@@ -10,8 +10,9 @@ Description
 ===========
 
 An order can store several shipments (partial deliveries). This change adds
-the data model only; creating shipments, deriving the shipping status of the
-order and the backend UI follow in later versions.
+the data model. Creating shipments and deriving the shipping status of the
+order are described in :doc:`Feature-905-CreateShipmentsAndDeriveShippingStatus`,
+the backend UI in :doc:`Feature-907-ShipmentsInTheBackendOrderView`.
 
 *  ``tx_cart_domain_model_order_shipment``: order item, status, carrier,
    tracking number, tracking URL, shipped date, note and whether the shipment
@@ -38,7 +39,8 @@ New status (see :ref:`developer-order-status`):
 The new feature toggle ``cart.orderFulfillment`` is disabled by default. It
 sets the shipping status ``not_required`` for orders without shippable
 products, see :doc:`Feature-905-CreateShipmentsAndDeriveShippingStatus`, and
-will enable the backend UI for shipments.
+enables the backend UI for shipments, see
+:doc:`Feature-907-ShipmentsInTheBackendOrderView`.
 
 Impact
 ======

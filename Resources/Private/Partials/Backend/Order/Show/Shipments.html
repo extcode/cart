@@ -1,0 +1,139 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:if condition="{shipments}">
+    <f:then>
+        <table class="table shipments">
+            <thead>
+            <tr>
+                <th><f:translate key="tx_cart.backend.order.shipments.status"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipments.products"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipments.carrier"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipments.shipped_date"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipments.note"/></th>
+            </tr>
+            </thead>
+            <tbody>
+            <f:for each="{shipments}" as="shipment">
+                <tr data-shipment="{shipment.uid}">
+                    <td>
+                        <f:if condition="{shipment.status} == 'canceled'">
+                            <f:then>
+                                {shipmentStatusOptions.{shipment.status}}
+                            </f:then>
+                            <f:else>
+                                <f:form controller="Backend\Order\Shipment" action="update" name="shipmentStatus-{shipment.uid}"
+                                        arguments="{orderItem: orderItem, shipment: shipment.uid}">
+                                    <f:form.hidden name="fromStatus" value="{shipment.status}"/>
+                                    <div class="row gap-1">
+                                        <f:form.select class="col form-select" name="status" options="{shipmentStatusOptions}"
+                                                       value="{shipment.status}"/>
+                                        <f:form.submit class="col btn btn-default" value="{f:translate(key: 'tx_cart.update_status')}"/>
+                                    </div>
+                                </f:form>
+                            </f:else>
+                        </f:if>
+                    </td>
+                    <td>
+                        <ul class="list-unstyled mb-0">
+                            <f:for each="{shipment.products}" as="shipmentProduct">
+                                <li>{shipmentProduct.count} × {orderProductsByUid.{shipmentProduct.orderProductUid}.title}</li>
+                            </f:for>
+                        </ul>
+                    </td>
+                    <td>
+                        {shipment.carrier}
+                        <f:if condition="{shipment.trackingNumber}">
+                            <div>
+                                <f:if condition="{shipment.trackingUrl}">
+                                    <f:then>
+                                        <a href="{shipment.trackingUrl}" target="_blank" rel="noopener noreferrer">{shipment.trackingNumber}</a>
+                                    </f:then>
+                                    <f:else>
+                                        {shipment.trackingNumber}
+                                    </f:else>
+                                </f:if>
+                            </div>
+                        </f:if>
+                    </td>
+                    <td>
+                        <f:if condition="{shipment.shippedDate}">
+                            <f:format.date format="{settings.backend.dateFormat}" date="{shipment.shippedDate}"/>
+                        </f:if>
+                    </td>
+                    <td>
+                        {shipment.note -> f:format.nl2br()}
+                    </td>
+                </tr>
+            </f:for>
+            </tbody>
+        </table>
+    </f:then>
+    <f:else>
+        <p><f:translate key="tx_cart.backend.order.shipments.none"/></p>
+    </f:else>
+</f:if>
+
+<f:if condition="{orderProductQuantities.countsAvailableForShipment}">
+    <h5 class="mt-4">
+        <f:translate key="tx_cart.backend.order.shipments.new"/>
+    </h5>
+    <f:form controller="Backend\Order\Shipment" action="create" name="newShipment" arguments="{orderItem: orderItem}">
+        <table class="table">
+            <thead>
+            <tr>
+                <th><f:translate key="tx_cart.backend.order.shipments.product"/></th>
+                <th class="cart-figure"><f:translate key="tx_cart.backend.order.shipments.ordered_count"/></th>
+                <th class="cart-figure"><f:translate key="tx_cart.backend.order.shipments.count_available_for_shipment"/></th>
+                <th class="cart-figure"><f:translate key="tx_cart.backend.order.shipments.count"/></th>
+            </tr>
+            </thead>
+            <tbody>
+            <f:for each="{orderProductQuantities}" as="orderProductQuantity">
+                <f:if condition="{orderProductQuantity.countAvailableForShipment} > 0">
+                    <tr>
+                        <td>
+                            {orderProductsByUid.{orderProductQuantity.orderProductUid}.sku}
+                            {orderProductsByUid.{orderProductQuantity.orderProductUid}.title}
+                        </td>
+                        <td class="cart-figure">{orderProductQuantity.orderedCount}</td>
+                        <td class="cart-figure">{orderProductQuantity.countAvailableForShipment}</td>
+                        <td class="cart-figure">
+                            <f:form.textfield type="number" class="form-control" id="new-shipment-count-{orderProductQuantity.orderProductUid}"
+                                              name="countsByOrderProductUid[{orderProductQuantity.orderProductUid}]"
+                                              value="{orderProductQuantity.countAvailableForShipment}"
+                                              additionalAttributes="{min: 0, max: orderProductQuantity.countAvailableForShipment}"/>
+                        </td>
+                    </tr>
+                </f:if>
+            </f:for>
+            </tbody>
+        </table>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label" for="new-shipment-status"><f:translate key="tx_cart.backend.order.shipments.status"/></label>
+                <f:form.select id="new-shipment-status" class="form-select" name="status" options="{newShipmentStatusOptions}"/>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="new-shipment-carrier"><f:translate key="tx_cart.backend.order.shipments.carrier"/></label>
+                <f:form.textfield id="new-shipment-carrier" class="form-control" name="carrier"/>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="new-shipment-tracking-number"><f:translate key="tx_cart.backend.order.shipments.tracking_number"/></label>
+                <f:form.textfield id="new-shipment-tracking-number" class="form-control" name="trackingNumber"/>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="new-shipment-tracking-url"><f:translate key="tx_cart.backend.order.shipments.tracking_url"/></label>
+                <f:form.textfield type="url" id="new-shipment-tracking-url" class="form-control" name="trackingUrl"/>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="new-shipment-note"><f:translate key="tx_cart.backend.order.shipments.note"/></label>
+                <f:form.textarea id="new-shipment-note" class="form-control" name="note" rows="2"/>
+            </div>
+            <div class="col-12">
+                <f:form.submit class="btn btn-primary" value="{f:translate(key: 'tx_cart.backend.order.shipments.create')}"/>
+            </div>
+        </div>
+    </f:form>
+</f:if>
+</html>
