@@ -11,6 +11,7 @@ namespace Extcode\Cart\Domain\Repository\Order;
  * LICENSE file that was distributed with this source code.
  */
 
+use TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 use TYPO3\CMS\Extbase\Persistence\Repository;
@@ -18,7 +19,9 @@ use TYPO3\CMS\Extbase\Persistence\Repository;
 class ProductRepository extends Repository
 {
     /**
-     * Find all products
+     * @param array<string, mixed> $searchArguments
+     *
+     * @return QueryResultInterface<int, DomainObjectInterface>|list<DomainObjectInterface>
      */
     public function findAll(array $searchArguments = []): QueryResultInterface|array
     {

@@ -319,7 +319,7 @@ parameters:
 			path: ../Classes/Controller/Backend/Order/OrderController.php
 
 		-
-			message: '#^Parameter \#1 \$queryResult of class TYPO3\\CMS\\Extbase\\Pagination\\QueryResultPaginator constructor expects TYPO3\\CMS\\Extbase\\Persistence\\QueryResultInterface, array\|TYPO3\\CMS\\Extbase\\Persistence\\QueryResultInterface\<int, TYPO3\\CMS\\Extbase\\DomainObject\\DomainObjectInterface\> given\.$#'
+			message: '#^Parameter \#1 \$queryResult of class TYPO3\\CMS\\Extbase\\Pagination\\QueryResultPaginator constructor expects TYPO3\\CMS\\Extbase\\Persistence\\QueryResultInterface, list\<TYPO3\\CMS\\Extbase\\DomainObject\\DomainObjectInterface\>\|TYPO3\\CMS\\Extbase\\Persistence\\QueryResultInterface\<int, TYPO3\\CMS\\Extbase\\DomainObject\\DomainObjectInterface\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: ../Classes/Controller/Backend/Order/OrderController.php
@@ -2113,24 +2113,6 @@ parameters:
 			path: ../Classes/Domain/Repository/Order/ItemRepository.php
 
 		-
-			message: '#^Method Extcode\\Cart\\Domain\\Repository\\Order\\ItemRepository\:\:findAll\(\) has parameter \$searchArguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../Classes/Domain/Repository/Order/ItemRepository.php
-
-		-
-			message: '#^Method Extcode\\Cart\\Domain\\Repository\\Order\\ItemRepository\:\:findAll\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../Classes/Domain/Repository/Order/ItemRepository.php
-
-		-
-			message: '#^Method Extcode\\Cart\\Domain\\Repository\\Order\\ItemRepository\:\:findAll\(\) return type has no value type specified in iterable type array\|TYPO3\\CMS\\Extbase\\Persistence\\QueryResultInterface\<int, TYPO3\\CMS\\Extbase\\DomainObject\\DomainObjectInterface\>\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../Classes/Domain/Repository/Order/ItemRepository.php
-
-		-
 			message: '#^Method Extcode\\Cart\\Domain\\Repository\\Order\\ItemRepository\:\:getFilterConstraints\(\) has parameter \$query with generic interface TYPO3\\CMS\\Extbase\\Persistence\\QueryInterface but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
@@ -2199,24 +2181,6 @@ parameters:
 		-
 			message: '#^Class Extcode\\Cart\\Domain\\Repository\\Order\\ProductRepository extends generic class TYPO3\\CMS\\Extbase\\Persistence\\Repository but does not specify its types\: T$#'
 			identifier: missingType.generics
-			count: 1
-			path: ../Classes/Domain/Repository/Order/ProductRepository.php
-
-		-
-			message: '#^Method Extcode\\Cart\\Domain\\Repository\\Order\\ProductRepository\:\:findAll\(\) has parameter \$searchArguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../Classes/Domain/Repository/Order/ProductRepository.php
-
-		-
-			message: '#^Method Extcode\\Cart\\Domain\\Repository\\Order\\ProductRepository\:\:findAll\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../Classes/Domain/Repository/Order/ProductRepository.php
-
-		-
-			message: '#^Method Extcode\\Cart\\Domain\\Repository\\Order\\ProductRepository\:\:findAll\(\) return type has no value type specified in iterable type array\|TYPO3\\CMS\\Extbase\\Persistence\\QueryResultInterface\<int, TYPO3\\CMS\\Extbase\\DomainObject\\DomainObjectInterface\>\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: ../Classes/Domain/Repository/Order/ProductRepository.php
 
