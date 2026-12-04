@@ -85,7 +85,10 @@
         "project:lint:yaml": "Build/Scripts/lint-yaml.sh",
         "project:phpstan": "Build/Scripts/phpstan.sh",
         "project:test:unit": "Build/Scripts/phpunit.sh unit",
-        "project:test:functional": "Build/Scripts/phpunit.sh functional"
+        "project:test:functional": [
+            "Composer\\Config::disableProcessTimeout",
+            "Build/Scripts/phpunit.sh functional"
+        ]
     },
     "suggest": {
         "typo3/cms-dashboard": "^13.4",
