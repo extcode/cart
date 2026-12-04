@@ -677,6 +677,18 @@
             <trans-unit id="tx_cart.backend.order.history.type.shipment_status">
                 <source>Shipment status</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.cancellation_status">
+                <source>Cancellation status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.return_status">
+                <source>Return status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_return.veto.not_cancelable">
+                <source>A product is not cancelable.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_return.veto.not_returnable">
+                <source>A product is not returnable.</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.source.backend">
                 <source>Backend</source>
             </trans-unit>

@@ -11,6 +11,7 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
+use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 
 enum OrderReturnType: string
@@ -30,6 +31,14 @@ enum OrderReturnType: string
         return match ($this) {
             self::Cancellation => ServiceType::Cancellation,
             self::Return => ServiceType::Return,
+        };
+    }
+
+    public function getOrderChangeType(): string
+    {
+        return match ($this) {
+            self::Cancellation => OrderChangeType::CANCELLATION_STATUS,
+            self::Return => OrderChangeType::RETURN_STATUS,
         };
     }
 }

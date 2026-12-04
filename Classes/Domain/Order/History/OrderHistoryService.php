@@ -54,6 +54,8 @@ final readonly class OrderHistoryService
             OrderChangeType::PAYMENT_STATUS => ServiceType::Payment,
             OrderChangeType::SHIPPING_STATUS => ServiceType::Shipping,
             OrderChangeType::SHIPMENT_STATUS => ServiceType::Shipment,
+            OrderChangeType::CANCELLATION_STATUS => ServiceType::Cancellation,
+            OrderChangeType::RETURN_STATUS => ServiceType::Return,
             default => null,
         };
         if ($serviceType === null) {

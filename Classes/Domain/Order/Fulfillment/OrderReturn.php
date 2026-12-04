@@ -39,4 +39,54 @@ final readonly class OrderReturn
         public int $uid = 0,
     ) {
     }
+
+    public function getOrderChangeSubject(): string
+    {
+        return 'return:' . $this->uid;
+    }
+
+    public function isAccepted(): bool
+    {
+        // the identifiers of the cancellation and the return status are the same
+        return $this->status === ReturnStatus::ACCEPTED;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === ReturnStatus::REJECTED;
+    }
+
+    public function withStatusChangedAt(string $status, DateTimeImmutable $date): self
+    {
+        $isReceived = $this->type === OrderReturnType::Return && $status === ReturnStatus::RECEIVED;
+
+        return new self(
+            $this->orderItemUid,
+            $this->type,
+            $status,
+            $this->products,
+            $this->reason,
+            $this->returnNumber,
+            $this->receivedDate ?? ($isReceived ? $date : null),
+            $this->overrideReason,
+            $this->note,
+            $this->uid,
+        );
+    }
+
+    public function withOverrideReason(string $overrideReason): self
+    {
+        return new self(
+            $this->orderItemUid,
+            $this->type,
+            $this->status,
+            $this->products,
+            $this->reason,
+            $this->returnNumber,
+            $this->receivedDate,
+            $overrideReason,
+            $this->note,
+            $this->uid,
+        );
+    }
 }

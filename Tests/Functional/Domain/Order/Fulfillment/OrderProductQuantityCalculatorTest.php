@@ -13,9 +13,12 @@ namespace Extcode\Cart\Tests\Functional\Domain\Order\Fulfillment;
 
 use Codappix\Typo3PhpDatasets\PhpDataSet;
 use Codappix\Typo3PhpDatasets\TestingFramework;
+use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantities;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantity;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
+use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -86,6 +89,59 @@ final class OrderProductQuantityCalculatorTest extends FunctionalTestCase
                     $orderProductQuantity->getCountAvailableForShipment(),
                 ],
                 $orderProductQuantities
+            )
+        );
+    }
+
+    #[Test]
+    public function calculateForOrderItemReturnsTheQuantitiesOfTheOrderedProductsFromTheCancellationsAndReturns(): void
+    {
+        $cancellation = OrderReturnType::Cancellation->value;
+        $return = OrderReturnType::Return->value;
+        (new PhpDataSet())->import([
+            'tx_cart_domain_model_order_return' => [
+                ['uid' => 1, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::ACCEPTED],
+                ['uid' => 2, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::REQUESTED],
+                ['uid' => 3, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::REJECTED],
+                ['uid' => 4, 'pid' => 105, 'item' => 1, 'type' => $return, 'status' => ReturnStatus::ACCEPTED],
+                ['uid' => 5, 'pid' => 105, 'item' => 1, 'type' => $return, 'status' => ReturnStatus::RECEIVED],
+                ['uid' => 6, 'pid' => 105, 'item' => 1, 'type' => $return, 'status' => ReturnStatus::REJECTED],
+                ['uid' => 7, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::ACCEPTED, 'deleted' => 1],
+                ['uid' => 8, 'pid' => 105, 'item' => 2, 'type' => $cancellation, 'status' => CancellationStatus::ACCEPTED],
+            ],
+            'tx_cart_domain_model_order_return_product' => [
+                ['uid' => 1, 'pid' => 105, 'order_return' => 1, 'order_product' => 11, 'count' => 1],
+                ['uid' => 2, 'pid' => 105, 'order_return' => 2, 'order_product' => 13, 'count' => 1],
+                ['uid' => 3, 'pid' => 105, 'order_return' => 3, 'order_product' => 11, 'count' => 1],
+                ['uid' => 4, 'pid' => 105, 'order_return' => 4, 'order_product' => 12, 'count' => 1],
+                ['uid' => 5, 'pid' => 105, 'order_return' => 5, 'order_product' => 11, 'count' => 1],
+                ['uid' => 6, 'pid' => 105, 'order_return' => 6, 'order_product' => 12, 'count' => 1],
+                ['uid' => 7, 'pid' => 105, 'order_return' => 7, 'order_product' => 11, 'count' => 1],
+                ['uid' => 8, 'pid' => 105, 'order_return' => 8, 'order_product' => 21, 'count' => 1],
+            ],
+        ]);
+        $this->getConnectionPool()
+            ->getConnectionForTable('tx_cart_domain_model_order_product')
+            ->update('tx_cart_domain_model_order_product', ['cancelable' => 0, 'returnable' => 0], ['uid' => 12])
+        ;
+
+        self::assertSame(
+            [
+                11 => [true, true, 1, 1, 1, 0, 2],
+                12 => [false, false, 0, 0, 1, 1, 1],
+                13 => [true, true, 1, 0, 0, 0, 0],
+            ],
+            array_map(
+                static fn (OrderProductQuantity $orderProductQuantity): array => [
+                    $orderProductQuantity->isCancelable,
+                    $orderProductQuantity->isReturnable,
+                    $orderProductQuantity->countInUnrejectedCancellations,
+                    $orderProductQuantity->canceledCount,
+                    $orderProductQuantity->countInUnrejectedReturns,
+                    $orderProductQuantity->returnedCount,
+                    $orderProductQuantity->getCountAvailableForCancellation(),
+                ],
+                iterator_to_array($this->subject->calculateForOrderItem(1))
             )
         );
     }

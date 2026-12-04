@@ -108,6 +108,63 @@ final readonly class OrderReturnRepository
         );
     }
 
+    public function changeStatusIfExpected(int $orderReturnUid, string $fromStatus, string $toStatus, DateTimeImmutable $date): bool
+    {
+        $affectedRows = $this->connectionPool->getConnectionForTable(self::ORDER_RETURN_TABLE_NAME)->update(
+            self::ORDER_RETURN_TABLE_NAME,
+            [
+                'status' => $toStatus,
+                'tstamp' => $date->getTimestamp(),
+            ],
+            [
+                'uid' => $orderReturnUid,
+                'status' => $fromStatus,
+                'deleted' => 0,
+            ],
+            [
+                'tstamp' => Connection::PARAM_INT,
+                'uid' => Connection::PARAM_INT,
+                'deleted' => Connection::PARAM_INT,
+            ]
+        );
+
+        return $affectedRows > 0;
+    }
+
+    public function setReceivedDateIfEmpty(int $orderReturnUid, DateTimeImmutable $receivedDate): void
+    {
+        $this->connectionPool->getConnectionForTable(self::ORDER_RETURN_TABLE_NAME)->update(
+            self::ORDER_RETURN_TABLE_NAME,
+            [
+                'received_date' => $receivedDate->getTimestamp(),
+            ],
+            [
+                'uid' => $orderReturnUid,
+                'received_date' => 0,
+            ],
+            [
+                'received_date' => Connection::PARAM_INT,
+                'uid' => Connection::PARAM_INT,
+            ]
+        );
+    }
+
+    public function findStatusByOrderReturnUid(int $orderReturnUid): ?string
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::ORDER_RETURN_TABLE_NAME);
+        $status = $queryBuilder
+            ->select('status')
+            ->from(self::ORDER_RETURN_TABLE_NAME)
+            ->where(
+                $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($orderReturnUid, Connection::PARAM_INT))
+            )
+            ->executeQuery()
+            ->fetchOne()
+        ;
+
+        return is_string($status) ? $status : null;
+    }
+
     public function findByUid(int $orderReturnUid): ?OrderReturn
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::ORDER_RETURN_TABLE_NAME);

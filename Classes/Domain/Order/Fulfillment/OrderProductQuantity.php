@@ -19,6 +19,12 @@ final readonly class OrderProductQuantity
         public int $orderedCount,
         public int $countInUncanceledShipments = 0,
         public int $shippedCount = 0,
+        public bool $isCancelable = true,
+        public bool $isReturnable = true,
+        public int $countInUnrejectedCancellations = 0,
+        public int $canceledCount = 0,
+        public int $countInUnrejectedReturns = 0,
+        public int $returnedCount = 0,
     ) {
     }
 
@@ -28,11 +34,26 @@ final readonly class OrderProductQuantity
             return 0;
         }
 
-        return max(0, $this->orderedCount - $this->countInUncanceledShipments);
+        return $this->getCountAvailableForCancellation();
+    }
+
+    public function getCountAvailableForCancellation(): int
+    {
+        return max(0, $this->orderedCount - $this->countInUncanceledShipments - $this->countInUnrejectedCancellations);
+    }
+
+    public function getCountAvailableForReturn(): int
+    {
+        return max(0, $this->shippedCount - $this->countInUnrejectedReturns);
     }
 
     public function isCompletelyShipped(): bool
     {
-        return $this->shippedCount >= $this->orderedCount;
+        return $this->shippedCount >= $this->orderedCount - $this->canceledCount;
+    }
+
+    public function isCompletelyCanceled(): bool
+    {
+        return $this->canceledCount >= $this->orderedCount;
     }
 }
