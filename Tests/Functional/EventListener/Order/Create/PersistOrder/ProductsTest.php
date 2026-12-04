@@ -101,6 +101,28 @@ final class ProductsTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function productAndBackendVariantStoreTheReferencesToTheirStock(): void
+    {
+        $this->persistProducts(new CartProduct('simple', 7, 'mug', 'Mug', 10.0, $this->taxClass, 1));
+        $cartProduct = new CartProduct('simple', 8, 'ticket', 'Ticket', 10.0, $this->taxClass, 0);
+        // the id of a price category in EXT:cart_events, EXT:cart_products uses the uid of the variant
+        $cartProduct->addBeVariant(new BeVariant('Extcode\\CartEvents\\Domain\\Model\\PriceCategory-12', $cartProduct, 'Adult', 'adult', 0, 10.0, 2));
+
+        $this->persistProducts($cartProduct);
+
+        $table = 'tx_cart_domain_model_order_product';
+        self::assertSame(
+            [
+                ['sku' => 'mug', 'product_id' => 7, 'be_variant_identifier' => ''],
+                ['sku' => 'ticket-adult', 'product_id' => 8, 'be_variant_identifier' => 'Extcode\\CartEvents\\Domain\\Model\\PriceCategory-12'],
+            ],
+            $this->getConnectionPool()->getConnectionForTable($table)
+                ->select(['sku', 'product_id', 'be_variant_identifier'], $table, [], [], ['uid' => 'ASC'])
+                ->fetchAllAssociative()
+        );
+    }
+
+    #[Test]
     public function listenersOfTheEventCanChangeTheProperties(): void
     {
         $events = [];

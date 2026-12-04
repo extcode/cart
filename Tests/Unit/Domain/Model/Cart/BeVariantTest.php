@@ -303,4 +303,20 @@ class BeVariantTest extends UnitTestCase
     {
         self::markTestSkipped();
     }
+
+    #[Test]
+    public function addBeVariantAddsANewVariantAndAddsTheQuantityOfAnExistingVariant(): void
+    {
+        $this->beVariant->addBeVariant(
+            $this->beVariantFactory->create('2', $this->beVariant, 'Red', 'red', 0, 1.00, 1)
+        );
+        $this->beVariant->addBeVariant(
+            $this->beVariantFactory->create('2', $this->beVariant, 'Red', 'red', 0, 1.00, 2)
+        );
+
+        self::assertSame(['2'], array_map('strval', array_keys($this->beVariant->getBeVariants())));
+        $redBeVariant = $this->beVariant->getBeVariants()['2'];
+        self::assertInstanceOf(BeVariantInterface::class, $redBeVariant);
+        self::assertSame(3, $redBeVariant->getQuantity());
+    }
 }

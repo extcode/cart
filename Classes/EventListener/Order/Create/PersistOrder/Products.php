@@ -170,6 +170,8 @@ class Products
         $orderProduct->setCount($variant->getQuantity());
 
         $orderProduct->setProductType($cartProduct->getProductType());
+        $orderProduct->setProductId($cartProduct->getProductId());
+        $orderProduct->setBeVariantIdentifier($variant->getId());
         $orderProduct->setPrice($variant->getPriceCalculated());
         $orderProduct->setDiscount($variant->getDiscount());
         $orderProduct->setGross($variant->getGross());

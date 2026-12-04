@@ -36,7 +36,7 @@ return [
             'showitem' => 'price, discount, --linebreak--, gross, net, --linebreak--, tax, tax_class',
         ],
         'product_type_and_id' => [
-            'showitem' => 'product_type, product_id',
+            'showitem' => 'product_type, product_id, be_variant_identifier',
         ],
         'properties' => [
             'showitem' => 'shippable, cancelable, returnable',
@@ -52,6 +52,15 @@ return [
                 'size' => 30,
                 'eval' => 'trim',
                 'required' => true,
+            ],
+        ],
+        'be_variant_identifier' => [
+            'exclude' => 1,
+            'label' => $_LLL . ':tx_cart_domain_model_order_product.be_variant_identifier',
+            'config' => [
+                'type' => 'input',
+                'readOnly' => 1,
+                'size' => 30,
             ],
         ],
         'product_type' => [
