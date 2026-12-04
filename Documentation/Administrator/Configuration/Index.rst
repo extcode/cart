@@ -18,6 +18,7 @@ extension with TypoScript, PageTS and YAML.
    NumberGenerator/Index
    PaymentMethods/Index
    ShippingMethods/Index
+   Shipments/Index
    TaxClasses/Index
    BackendModule/Index
    DashboardWidgets/Index
