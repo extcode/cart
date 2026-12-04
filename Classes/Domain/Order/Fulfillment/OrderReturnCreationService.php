@@ -39,6 +39,7 @@ final readonly class OrderReturnCreationService
         private StatusTransition $statusTransition,
         private EventDispatcherInterface $eventDispatcher,
         private OrderShippingStatusUpdater $orderShippingStatusUpdater,
+        private OrderProductRestocker $orderProductRestocker,
     ) {
     }
 
@@ -96,7 +97,10 @@ final readonly class OrderReturnCreationService
             $result->orderReturn,
             $result->orderChange,
             vetoReason: $vetoReason,
-            errors: $afterOrderReturnCreationEvent->getErrors(),
+            errors: [
+                ...$afterOrderReturnCreationEvent->getErrors(),
+                ...$this->orderProductRestocker->restockIfAccepted($result->orderReturn),
+            ],
             shippingStatusChange: $orderReturn->type === OrderReturnType::Cancellation
                 ? $this->orderShippingStatusUpdater->changeToDerivedStatus($orderReturn->orderItemUid, $initiator, $request, $source)
                 : null,

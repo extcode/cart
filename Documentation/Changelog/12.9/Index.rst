@@ -21,6 +21,7 @@ Features
 *  :doc:`#913 - Create shipments for shipped orders <Feature-913-CreateShipmentsForShippedOrders>`
 *  :doc:`#916 - Cancellations and returns with lines <Feature-916-OrderCancellationsAndReturns>`
 *  :doc:`#918 - Create cancellations and returns and change their status <Feature-918-CreateCancellationsAndReturns>`
+*  :doc:`#920 - Restock products of accepted cancellations and returns <Feature-920-RestockProductsOfAcceptedCancellationsAndReturns>`
 
 .. toctree::
    :hidden:

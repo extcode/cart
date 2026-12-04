@@ -41,6 +41,7 @@ final readonly class OrderReturnStatusChangeService
         private StatusTransition $statusTransition,
         private EventDispatcherInterface $eventDispatcher,
         private OrderShippingStatusUpdater $orderShippingStatusUpdater,
+        private OrderProductRestocker $orderProductRestocker,
     ) {
     }
 
@@ -107,13 +108,15 @@ final readonly class OrderReturnStatusChangeService
         }
 
         // after the transaction, listeners may take time, e.g. to send an email
-        $afterOrderReturnStatusChangeEvent = new AfterOrderReturnStatusChangeEvent(
-            $orderReturn->withStatusChangedAt($toStatus, $result->orderChange->date),
-            $result->orderChange
-        );
+        $orderReturnWithNewStatus = $orderReturn->withStatusChangedAt($toStatus, $result->orderChange->date);
+        $afterOrderReturnStatusChangeEvent = new AfterOrderReturnStatusChangeEvent($orderReturnWithNewStatus, $result->orderChange);
         $this->eventDispatcher->dispatch($afterOrderReturnStatusChangeEvent);
-        if ($afterOrderReturnStatusChangeEvent->getErrors() !== []) {
-            $result = new StatusChangeResult($result->outcome, $result->orderChange, errors: $afterOrderReturnStatusChangeEvent->getErrors());
+        $errors = [
+            ...$afterOrderReturnStatusChangeEvent->getErrors(),
+            ...$this->orderProductRestocker->restockIfAccepted($orderReturnWithNewStatus),
+        ];
+        if ($errors !== []) {
+            $result = new StatusChangeResult($result->outcome, $result->orderChange, errors: $errors);
         }
 
         return new OrderReturnStatusChangeResult(

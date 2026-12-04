@@ -276,6 +276,9 @@
             <trans-unit id="tx_cart_domain_model_order_product.product_id">
                 <source>Product Id</source>
             </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_product.be_variant_identifier">
+                <source>Backend Variant Identifier</source>
+            </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_product.product_type">
                 <source>Product Type</source>
             </trans-unit>

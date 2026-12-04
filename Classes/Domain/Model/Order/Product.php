@@ -26,6 +26,11 @@ class Product extends AbstractEntity
 
     protected string $productType = '';
 
+    /**
+     * BeVariantInterface::getId() of the ordered backend variant, empty for a product without backend variants.
+     */
+    protected string $beVariantIdentifier = '';
+
     #[Validate(validator: 'NotEmpty')]
     protected string $sku = '';
 
@@ -93,6 +98,16 @@ class Product extends AbstractEntity
     public function setProductId(int $productId): void
     {
         $this->productId = $productId;
+    }
+
+    public function getBeVariantIdentifier(): string
+    {
+        return $this->beVariantIdentifier;
+    }
+
+    public function setBeVariantIdentifier(string $beVariantIdentifier): void
+    {
+        $this->beVariantIdentifier = $beVariantIdentifier;
     }
 
     public function getProductType(): string

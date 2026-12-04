@@ -239,6 +239,13 @@ events:
    status of a cancellation or a return was changed and written to the order
    history, before the shipping status of the order is derived.
 
+.. confval:: \Extcode\Cart\Event\Order\RestockOrderProductsEvent
+
+   This event is triggered once when a cancellation or a return becomes
+   accepted, with its products which are restocked. Product extensions put
+   the products of their product type back into stock and report problems
+   with `addError()`.
+
 .. confval:: `Extcode\Cart\Event\Order\UpdateServiceEvent
 
    This event is triggered when the payment or shipping status of an order is
