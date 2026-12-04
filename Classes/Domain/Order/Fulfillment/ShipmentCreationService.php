@@ -50,9 +50,11 @@ final readonly class ShipmentCreationService
     ): ShipmentCreationResult {
         $this->assertCanBeCreated($shipment);
         $source = $this->statusTransition->resolveSource($request, $source);
+        $now = $this->statusTransition->getNow();
+        $shipment = $shipment->withStatusChangedAt($shipment->status, $now);
 
         $result = $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
-            function () use ($shipment, $source, $initiator): ShipmentCreationResult {
+            function () use ($shipment, $now, $source, $initiator): ShipmentCreationResult {
                 $this->orderItemLock->lock($shipment->orderItemUid);
 
                 $exceededOrderProductUids = $this->findExceededOrderProductUids($shipment);
@@ -70,7 +72,7 @@ final readonly class ShipmentCreationService
                     type: OrderChangeType::SHIPMENT_STATUS,
                     oldValue: '',
                     newValue: $shipment->status,
-                    date: $this->statusTransition->getNow(),
+                    date: $now,
                     source: $source,
                     backendUser: $this->statusTransition->getBackendUserUid(),
                     initiator: $initiator,

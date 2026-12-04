@@ -228,6 +228,51 @@
             <trans-unit id="tx_cart.controller.order.action.update_shipping_action.not_allowed">
                 <source>The shipping status can not be changed to "%s", nothing was changed.</source>
             </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipping_action.nothing_available_for_shipment">
+                <source>All shippable products are in shipments already. Change the status of these shipments to shipped, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_shipment_action.invalid">
+                <source>The shipment could not be created: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_shipment_action.invalid_tracking_url">
+                <source>The tracking URL "%s" must start with http:// or https://, no shipment was created.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_shipment_action.no_products">
+                <source>Enter a count for at least one product, no shipment was created.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_shipment_action.quantity_exceeded">
+                <source>The counts of the shipments must not exceed the ordered counts, no shipment was created. Please check the current shipments.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_shipment_action.quantity_exceeded_for_products">
+                <source>The counts of the shipments must not exceed the ordered counts, no shipment was created: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_shipment_action.success">
+                <source>The shipment was successfully created.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipment.fulfillment_disabled">
+                <source>Shipments are only available with the feature toggle cart.orderFulfillment enabled.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.not_allowed">
+                <source>The shipment status can not be changed to "%s", a shipment can only be canceled before it is shipped and a canceled shipment can not be changed anymore.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.not_found">
+                <source>The shipment does not belong to this order, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.stale">
+                <source>The shipment status was changed in the meantime, e.g. in another tab. Nothing was changed, please check the current status.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.success">
+                <source>The shipment was successfully updated.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.unchanged">
+                <source>The shipment has this status already, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.unknown_status">
+                <source>The shipment status "%s" is not available, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.vetoed">
+                <source>The shipment status was not changed: %s</source>
+            </trans-unit>
 
             <trans-unit id="tx_cart.controller.order.action.show">
                 <source>Show</source>
@@ -646,6 +691,51 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.items">
                 <source>Ordered items</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments">
+                <source>Shipments</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.carrier">
+                <source>Carrier</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.count">
+                <source>Count</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.count_available_for_shipment">
+                <source>Available for shipment</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.create">
+                <source>Create shipment</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.new">
+                <source>New shipment</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.none">
+                <source>There are no shipments yet.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.note">
+                <source>Note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.ordered_count">
+                <source>Ordered</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.product">
+                <source>Product</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.products">
+                <source>Products</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.shipped_date">
+                <source>Shipped date</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.tracking_number">
+                <source>Tracking number</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.tracking_url">
+                <source>Tracking URL</source>
             </trans-unit>
 
             <trans-unit id="tx_cart.backend.filter">

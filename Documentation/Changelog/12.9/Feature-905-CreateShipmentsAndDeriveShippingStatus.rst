@@ -10,8 +10,8 @@ Description
 ===========
 
 Shipments (see :doc:`Feature-902-OrderShipments`) are created and changed by
-services in ``\Extcode\Cart\Domain\Order\Fulfillment``. There is no backend UI
-yet, it follows in a later version.
+services in ``\Extcode\Cart\Domain\Order\Fulfillment``. The backend UI is
+described in :doc:`Feature-907-ShipmentsInTheBackendOrderView`.
 
 ``ShipmentCreationService::create()`` stores a shipment with its products in
 one database transaction. The order is locked while the quantities are

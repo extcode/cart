@@ -14,9 +14,14 @@ namespace Extcode\Cart\Controller\Backend\Order;
 use Extcode\Cart\Controller\Backend\ActionController;
 use Extcode\Cart\Domain\Model\Cart\Cart;
 use Extcode\Cart\Domain\Model\Order\Item;
+use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
+use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\History\OrderHistoryService;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
+use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use Extcode\Cart\Domain\Repository\Order\ItemRepository;
 use Extcode\Cart\Event\Order\ExportEvent;
 use Extcode\Cart\Event\Order\NumberGeneratorEvent;
@@ -30,6 +35,7 @@ use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Localization\LanguageService;
@@ -79,6 +85,9 @@ class OrderController extends ActionController
         private readonly ComponentFactory $componentFactory,
         private readonly OrderStatusRegistry $orderStatusRegistry,
         private readonly OrderHistoryService $orderHistoryService,
+        private readonly Features $features,
+        private readonly ShipmentRepository $shipmentRepository,
+        private readonly OrderProductQuantityCalculator $orderProductQuantityCalculator,
     ) {
     }
 
@@ -165,10 +174,10 @@ class OrderController extends ActionController
             'paymentStatusOptions',
             $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Payment, $orderItem->getPayment()?->getStatus())
         );
-        $this->moduleTemplate->assign(
-            'shippingStatusOptions',
-            $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Shipping, $orderItem->getShipping()?->getStatus())
-        );
+        $this->moduleTemplate->assign('shippingStatusOptions', $this->getShippingStatusOptions($orderItem));
+        if ($this->isFulfillmentEnabled()) {
+            $this->assignShipments($orderItem);
+        }
         $this->moduleTemplate->assign(
             'orderHistory',
             $this->orderHistoryService->getEntries((int) $orderItem->getUid())
@@ -299,6 +308,48 @@ class OrderController extends ActionController
         assert($backendUser instanceof BackendUserAuthentication);
 
         return $backendUser;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getShippingStatusOptions(Item $orderItem): array
+    {
+        $shippingStatus = $orderItem->getShipping()?->getStatus();
+        $shippingStatusOptions = $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Shipping, $shippingStatus);
+
+        // derived from the shipments, an editor ships by choosing "shipped" or by creating a shipment
+        if ($this->isFulfillmentEnabled() && $shippingStatus !== ShippingStatus::PARTIALLY_SHIPPED) {
+            unset($shippingStatusOptions[ShippingStatus::PARTIALLY_SHIPPED]);
+        }
+
+        return $shippingStatusOptions;
+    }
+
+    private function isFulfillmentEnabled(): bool
+    {
+        return $this->features->isFeatureEnabled(FulfillmentFeatureToggle::NAME);
+    }
+
+    private function assignShipments(Item $orderItem): void
+    {
+        $orderProductsByUid = [];
+        foreach ($orderItem->getProducts() as $orderProduct) {
+            $orderProductsByUid[(int) $orderProduct->getUid()] = $orderProduct;
+        }
+
+        $shipmentStatusOptions = $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Shipment);
+        $newShipmentStatusOptions = $shipmentStatusOptions;
+        unset($newShipmentStatusOptions[ShipmentStatus::CANCELED]);
+
+        $this->moduleTemplate->assignMultiple([
+            'fulfillmentEnabled' => true,
+            'shipments' => $this->shipmentRepository->findByOrderItem((int) $orderItem->getUid()),
+            'orderProductQuantities' => $this->orderProductQuantityCalculator->calculateForOrderItem((int) $orderItem->getUid()),
+            'orderProductsByUid' => $orderProductsByUid,
+            'shipmentStatusOptions' => $shipmentStatusOptions,
+            'newShipmentStatusOptions' => $newShipmentStatusOptions,
+        ]);
     }
 
     /**

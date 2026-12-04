@@ -18,11 +18,6 @@ final readonly class OrderProductQuantityCalculator
 {
     private const ORDER_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_product';
 
-    private const SHIPPED_STATUSES = [
-        ShipmentStatus::SHIPPED,
-        ShipmentStatus::DELIVERED,
-    ];
-
     public function __construct(
         private ConnectionPool $connectionPool,
         private ShipmentRepository $shipmentRepository,
@@ -37,12 +32,11 @@ final readonly class OrderProductQuantityCalculator
             if ($shipment->status === ShipmentStatus::CANCELED) {
                 continue;
             }
-            $isShipped = in_array($shipment->status, self::SHIPPED_STATUSES, true);
             foreach ($shipment->products as $shipmentProduct) {
                 $orderProductUid = $shipmentProduct->orderProductUid;
                 $countInUncanceledShipmentsByOrderProductUid[$orderProductUid]
                     = ($countInUncanceledShipmentsByOrderProductUid[$orderProductUid] ?? 0) + $shipmentProduct->count;
-                if ($isShipped) {
+                if ($shipment->isShipped()) {
                     $shippedCountByOrderProductUid[$orderProductUid]
                         = ($shippedCountByOrderProductUid[$orderProductUid] ?? 0) + $shipmentProduct->count;
                 }

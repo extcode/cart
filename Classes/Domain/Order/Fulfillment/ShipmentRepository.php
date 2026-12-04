@@ -129,6 +129,24 @@ final readonly class ShipmentRepository
         return $affectedRows > 0;
     }
 
+    public function setShippedDateIfEmpty(int $shipmentUid, DateTimeImmutable $shippedDate): void
+    {
+        $this->connectionPool->getConnectionForTable(self::ORDER_SHIPMENT_TABLE_NAME)->update(
+            self::ORDER_SHIPMENT_TABLE_NAME,
+            [
+                'shipped_date' => $shippedDate->getTimestamp(),
+            ],
+            [
+                'uid' => $shipmentUid,
+                'shipped_date' => 0,
+            ],
+            [
+                'shipped_date' => Connection::PARAM_INT,
+                'uid' => Connection::PARAM_INT,
+            ]
+        );
+    }
+
     public function findStatusByShipmentUid(int $shipmentUid): ?string
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::ORDER_SHIPMENT_TABLE_NAME);

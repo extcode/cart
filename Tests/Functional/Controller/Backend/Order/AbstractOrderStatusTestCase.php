@@ -114,6 +114,16 @@ abstract class AbstractOrderStatusTestCase extends FunctionalTestCase
         return mb_trim((string) preg_replace('/\s+/', ' ', $html));
     }
 
+    protected function getStoredStatus(string $table, int $uid): mixed
+    {
+        $row = $this->getConnectionPool()->getConnectionForTable($table)
+            ->select(['status'], $table, ['uid' => $uid])
+            ->fetchAssociative()
+        ;
+
+        return is_array($row) ? $row['status'] : null;
+    }
+
     protected function createOrder(int $uid, string $paymentStatus, string $shippingStatus): void
     {
         $connectionPool = $this->getConnectionPool();
