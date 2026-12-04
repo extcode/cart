@@ -40,6 +40,7 @@ return [
                 payment,
                 shipping,
                 shipments,
+                returns,
                 --palette--;' . $_LLL . ':tx_cart_domain_model_order_item.palettes.documents;pdfs',
         ],
     ],
@@ -461,6 +462,29 @@ return [
                 'type' => 'inline',
                 'readOnly' => 1,
                 'foreign_table' => 'tx_cart_domain_model_order_shipment',
+                'foreign_field' => 'item',
+                'maxitems' => 9999,
+                'appearance' => [
+                    'collapseAll' => 1,
+                    'enabledControls' => [
+                        'info' => false,
+                        'new' => false,
+                        'dragdrop' => false,
+                        'sort' => false,
+                        'hide' => false,
+                        'delete' => false,
+                        'localize' => false,
+                    ],
+                ],
+            ],
+        ],
+        'returns' => [
+            'exclude' => 0,
+            'label' => $_LLL . ':tx_cart_domain_model_order_item.returns',
+            'config' => [
+                'type' => 'inline',
+                'readOnly' => 1,
+                'foreign_table' => 'tx_cart_domain_model_order_return',
                 'foreign_field' => 'item',
                 'maxitems' => 9999,
                 'appearance' => [

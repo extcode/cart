@@ -36,6 +36,7 @@ final class OrderStatusTest extends AbstractOrderStatusTestCase
         ShippingStatus::PARTIALLY_SHIPPED => 'partially shipped',
         ShippingStatus::SHIPPED => 'shipped',
         ShippingStatus::NOT_REQUIRED => 'not required',
+        ShippingStatus::CANCELED => 'canceled',
     ];
 
     #[Test]
