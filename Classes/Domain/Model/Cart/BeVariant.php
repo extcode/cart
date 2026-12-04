@@ -390,7 +390,7 @@ final class BeVariant implements AdditionalDataInterface, BeVariantInterface
     {
         $newBeVariantId = $newBeVariant->getId();
 
-        $beVariant = $this->beVariants[$newBeVariantId];
+        $beVariant = $this->beVariants[$newBeVariantId] ?? null;
 
         if ($beVariant) {
             if ($beVariant->getBeVariants()) {
