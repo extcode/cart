@@ -66,6 +66,11 @@ of the order is derived again:
 
 Returns do not change the shipping status of the order.
 
+The order history in the order details of the backend module shows the
+details of a change in a new column: the shipment, cancellation or return it
+belongs to, the products and counts, the reason of a return and the veto and
+override reasons.
+
 Impact
 ======
 

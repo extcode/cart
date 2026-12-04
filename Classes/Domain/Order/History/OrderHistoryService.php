@@ -12,9 +12,15 @@ namespace Extcode\Cart\Domain\Order\History;
  */
 
 use DateTimeImmutable;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
+use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 /**
@@ -25,27 +31,140 @@ final readonly class OrderHistoryService
 {
     private const LANGUAGE_KEY_PREFIX = 'tx_cart.backend.order.history.';
 
+    private const ORDER_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_product';
+
     public function __construct(
         private OrderChangeRepository $orderChangeRepository,
         private OrderStatusRegistry $orderStatusRegistry,
+        private ShipmentRepository $shipmentRepository,
+        private OrderReturnRepository $orderReturnRepository,
+        private ConnectionPool $connectionPool,
     ) {
     }
 
     /**
-     * @return list<array{date: DateTimeImmutable, type: string, oldValue: string, newValue: string, user: string}> the latest change first
+     * @return list<array{date: DateTimeImmutable, type: string, details: list<string>, oldValue: string, newValue: string, user: string}> the latest change first
      */
     public function getEntries(int $orderItemUid): array
     {
+        $orderChanges = $this->orderChangeRepository->findByOrderItem($orderItemUid);
+
+        $hasDetails = array_filter(
+            $orderChanges,
+            static fn (OrderChange $orderChange): bool => $orderChange->subject !== '' || $orderChange->data !== []
+        ) !== [];
+        $subjects = $hasDetails ? $this->findSubjects($orderItemUid) : [];
+        $orderProductTitles = $hasDetails ? $this->findOrderProductTitles($orderItemUid) : [];
+
         return array_map(
             fn (OrderChange $orderChange): array => [
                 'date' => $orderChange->date,
                 'type' => self::translate('type.' . $orderChange->type) ?? $orderChange->type,
+                'details' => self::getDetails($orderChange, $subjects[$orderChange->subject] ?? null, $orderProductTitles),
                 'oldValue' => $this->getValueLabel($orderChange->type, $orderChange->oldValue),
                 'newValue' => $this->getValueLabel($orderChange->type, $orderChange->newValue),
                 'user' => self::getUser($orderChange),
             ],
-            $this->orderChangeRepository->findByOrderItem($orderItemUid)
+            $orderChanges
         );
+    }
+
+    /**
+     * @return array<string, OrderReturn|Shipment> by the subject of their order changes
+     */
+    private function findSubjects(int $orderItemUid): array
+    {
+        $subjects = [];
+        foreach ($this->shipmentRepository->findByOrderItem($orderItemUid) as $shipment) {
+            $subjects[$shipment->getOrderChangeSubject()] = $shipment;
+        }
+        foreach ($this->orderReturnRepository->findByOrderItem($orderItemUid) as $orderReturn) {
+            $subjects[$orderReturn->getOrderChangeSubject()] = $orderReturn;
+        }
+
+        return $subjects;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function findOrderProductTitles(int $orderItemUid): array
+    {
+        $rows = $this->connectionPool->getConnectionForTable(self::ORDER_PRODUCT_TABLE_NAME)
+            ->select(['uid', 'title'], self::ORDER_PRODUCT_TABLE_NAME, ['item' => $orderItemUid])
+            ->fetchAllAssociative()
+        ;
+
+        $titles = [];
+        foreach ($rows as $row) {
+            $titles[self::toInt($row['uid'] ?? 0)] = self::toString($row['title'] ?? '');
+        }
+
+        return $titles;
+    }
+
+    /**
+     * @param array<int, string> $orderProductTitles
+     *
+     * @return list<string>
+     */
+    private static function getDetails(OrderChange $orderChange, null|OrderReturn|Shipment $subject, array $orderProductTitles): array
+    {
+        $details = [];
+        if ($subject !== null) {
+            $details[] = self::getSubjectLabel($subject);
+        } elseif ($orderChange->subject !== '') {
+            // e.g. the record was deleted or the subject was written by another extension
+            $details[] = $orderChange->subject;
+        }
+
+        $isCreation = $orderChange->oldValue === '';
+        if ($isCreation && $subject instanceof OrderReturn && $subject->reason !== '') {
+            $details[] = self::translate('details.reason', [$subject->reason]) ?? $subject->reason;
+        }
+
+        $products = $orderChange->data['products'] ?? [];
+        foreach (is_array($products) ? $products : [] as $product) {
+            if (!is_array($product)) {
+                continue;
+            }
+            $orderProductUid = self::toInt($product['orderProduct'] ?? 0);
+            $details[] = self::toInt($product['count'] ?? 0) . ' × ' . ($orderProductTitles[$orderProductUid] ?? '#' . $orderProductUid);
+        }
+
+        foreach (['vetoReason' => 'details.veto_reason', 'overrideReason' => 'details.override_reason'] as $dataKey => $languageKey) {
+            $value = self::toString($orderChange->data[$dataKey] ?? '');
+            if ($value !== '') {
+                $details[] = self::translate($languageKey, [$value]) ?? $value;
+            }
+        }
+
+        return $details;
+    }
+
+    private static function getSubjectLabel(OrderReturn|Shipment $subject): string
+    {
+        if ($subject instanceof Shipment) {
+            $carrier = implode(', ', array_filter([$subject->carrier, $subject->trackingNumber], static fn (string $value): bool => $value !== ''));
+            $identifier = '#' . $subject->uid . ($carrier === '' ? '' : ' (' . $carrier . ')');
+
+            return self::translate('subject.shipment', [$identifier]) ?? $identifier;
+        }
+
+        $identifier = $subject->returnNumber === '' ? '#' . $subject->uid : $subject->returnNumber;
+        $languageKey = $subject->type === OrderReturnType::Cancellation ? 'subject.cancellation' : 'subject.return';
+
+        return self::translate($languageKey, [$identifier]) ?? $identifier;
+    }
+
+    private static function toInt(mixed $value): int
+    {
+        return is_int($value) || is_string($value) ? (int) $value : 0;
+    }
+
+    private static function toString(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
     }
 
     private function getValueLabel(string $type, string $value): string
@@ -92,8 +211,11 @@ final readonly class OrderHistoryService
         };
     }
 
-    private static function translate(string $key): ?string
+    /**
+     * @param list<string> $arguments
+     */
+    private static function translate(string $key, array $arguments = []): ?string
     {
-        return LocalizationUtility::translate(self::LANGUAGE_KEY_PREFIX . $key, 'Cart');
+        return LocalizationUtility::translate(self::LANGUAGE_KEY_PREFIX . $key, 'Cart', $arguments === [] ? null : $arguments);
     }
 }
