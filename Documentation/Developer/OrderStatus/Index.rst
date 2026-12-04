@@ -248,6 +248,9 @@ Events
     TypoScript, see :ref:`status-change-emails`. It is experimental and only
     active with the feature toggle ``cart.experimental.statusChangeMails``.
 
+    To notify other systems, e.g. a Slack channel, see
+    :ref:`webhook-notifications`.
+
 Both events are only dispatched by the ``StatusChangeService``, not for an
 unknown or unchanged status.
 
