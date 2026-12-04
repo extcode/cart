@@ -1,5 +1,7 @@
 .. include:: ../../Includes.rst.txt
 
+.. _developer-events:
+
 ======
 Events
 ======

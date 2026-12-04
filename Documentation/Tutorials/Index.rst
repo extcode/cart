@@ -29,6 +29,10 @@ Tutorials
 
         Use own templates in the emails which are sent by EXT:cart.
 
+    ..  card:: :ref:`Notify a Slack channel via webhook <webhook-notifications>`
+
+        Post a message to Slack or another service when an order is finished or paid.
+
 .. toctree::
    :maxdepth: 1
    :titlesonly:
@@ -38,3 +42,4 @@ Tutorials
    PrefillAddress/Index
    RoutingMultistepCheckout/Index
    OverwriteEmailTemplates/Index
+   WebhookNotifications/Index
