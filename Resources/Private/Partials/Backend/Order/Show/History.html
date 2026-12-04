@@ -6,6 +6,7 @@
     <tr>
         <th><f:translate key="tx_cart.backend.order.history.date"/></th>
         <th><f:translate key="tx_cart.backend.order.history.change"/></th>
+        <th><f:translate key="tx_cart.backend.order.history.details"/></th>
         <th><f:translate key="tx_cart.backend.order.history.old_value"/></th>
         <th><f:translate key="tx_cart.backend.order.history.new_value"/></th>
         <th><f:translate key="tx_cart.backend.order.history.user"/></th>
@@ -16,6 +17,7 @@
         <tr>
             <td><f:format.date format="{settings.backend.dateFormat}" date="{entry.date}"/> <f:format.date format="H:i" date="{entry.date}"/></td>
             <td>{entry.type}</td>
+            <td><f:if condition="{entry.details}"><ul class="list-unstyled mb-0"><f:for each="{entry.details}" as="detail"><li>{detail}</li></f:for></ul></f:if></td>
             <td>{entry.oldValue}</td>
             <td>{entry.newValue}</td>
             <td>{entry.user}</td>

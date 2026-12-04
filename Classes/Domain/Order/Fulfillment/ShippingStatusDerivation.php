@@ -15,18 +15,20 @@ use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 
 final class ShippingStatusDerivation
 {
-    private const STATUSES_DERIVED_FROM_SHIPMENTS = [
+    private const DERIVED_STATUSES = [
         ShippingStatus::PARTIALLY_SHIPPED,
         ShippingStatus::SHIPPED,
+        ShippingStatus::CANCELED,
     ];
 
     public static function derive(string $storedStatus, OrderProductQuantities $orderProductQuantities): string
     {
         return match (true) {
             !$orderProductQuantities->hasShippableProducts() => ShippingStatus::NOT_REQUIRED,
+            $orderProductQuantities->isEverythingCanceled() => ShippingStatus::CANCELED,
             $orderProductQuantities->isEverythingShipped() => ShippingStatus::SHIPPED,
             $orderProductQuantities->isAnythingShipped() => ShippingStatus::PARTIALLY_SHIPPED,
-            in_array($storedStatus, self::STATUSES_DERIVED_FROM_SHIPMENTS, true) => ShippingStatus::IN_PROCESS,
+            in_array($storedStatus, self::DERIVED_STATUSES, true) => ShippingStatus::IN_PROCESS,
             default => $storedStatus,
         };
     }

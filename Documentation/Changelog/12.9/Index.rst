@@ -20,6 +20,7 @@ Features
 *  :doc:`#907 - Show and create shipments in the backend order view <Feature-907-ShipmentsInTheBackendOrderView>`
 *  :doc:`#913 - Create shipments for shipped orders <Feature-913-CreateShipmentsForShippedOrders>`
 *  :doc:`#916 - Cancellations and returns with lines <Feature-916-OrderCancellationsAndReturns>`
+*  :doc:`#918 - Create cancellations and returns and change their status <Feature-918-CreateCancellationsAndReturns>`
 
 .. toctree::
    :hidden:

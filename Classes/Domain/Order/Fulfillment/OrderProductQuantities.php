@@ -74,6 +74,17 @@ final readonly class OrderProductQuantities implements Countable, IteratorAggreg
             }
         }
 
+        return $this->isAnythingShipped();
+    }
+
+    public function isEverythingCanceled(): bool
+    {
+        foreach ($this->getShippableQuantities() as $orderProductQuantity) {
+            if (!$orderProductQuantity->isCompletelyCanceled()) {
+                return false;
+            }
+        }
+
         return $this->hasShippableProducts();
     }
 

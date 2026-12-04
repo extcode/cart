@@ -152,7 +152,7 @@ final class StatusChangeTest extends AbstractOrderStatusTestCase
 
         $html = self::normalizeWhitespace((string) self::dispatchShowAction(1)->getBody());
 
-        preg_match_all('/<tr> <td>[^<]*<\/td> <td>([^<]*)<\/td> <td>([^<]*)<\/td> <td>([^<]*)<\/td> <td>([^<]*)<\/td> <\/tr>/', $html, $rowMatches, PREG_SET_ORDER);
+        preg_match_all('/<tr> <td>[^<]*<\/td> <td>([^<]*)<\/td> <td><\/td> <td>([^<]*)<\/td> <td>([^<]*)<\/td> <td>([^<]*)<\/td> <\/tr>/', $html, $rowMatches, PREG_SET_ORDER);
         self::assertSame(
             [
                 // a backend user

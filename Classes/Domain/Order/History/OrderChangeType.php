@@ -22,4 +22,8 @@ final class OrderChangeType
     public const SHIPPING_STATUS = 'shipping_status';
 
     public const SHIPMENT_STATUS = 'shipment_status';
+
+    public const CANCELLATION_STATUS = 'cancellation_status';
+
+    public const RETURN_STATUS = 'return_status';
 }

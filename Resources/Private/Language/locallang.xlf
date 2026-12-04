@@ -659,6 +659,27 @@
             <trans-unit id="tx_cart.backend.order.history.change">
                 <source>Change</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details">
+                <source>Details</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.subject.shipment">
+                <source>Shipment %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.subject.cancellation">
+                <source>Cancellation %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.subject.return">
+                <source>Return %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.reason">
+                <source>Reason: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.veto_reason">
+                <source>Veto: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.override_reason">
+                <source>Override reason: %s</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.old_value">
                 <source>From</source>
             </trans-unit>
@@ -676,6 +697,18 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.type.shipment_status">
                 <source>Shipment status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.cancellation_status">
+                <source>Cancellation status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.return_status">
+                <source>Return status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_return.veto.not_cancelable">
+                <source>A product is not cancelable.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_return.veto.not_returnable">
+                <source>A product is not returnable.</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.source.backend">
                 <source>Backend</source>

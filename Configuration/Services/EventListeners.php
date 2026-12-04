@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Extcode\Cart\Event\Cart\UpdateCountryEvent;
 use Extcode\Cart\Event\Cart\UpdateCurrencyEvent;
 use Extcode\Cart\Event\Order\AfterStatusChangeEvent;
+use Extcode\Cart\Event\Order\BeforeOrderReturnCreationEvent;
 use Extcode\Cart\Event\Order\CreateEvent;
 use Extcode\Cart\Event\Order\ExportEvent;
 use Extcode\Cart\Event\Order\FinishEvent;
@@ -31,6 +32,7 @@ use Extcode\Cart\EventListener\Order\Create\PersistOrder\Taxes;
 use Extcode\Cart\EventListener\Order\Export\FluidTemplate;
 use Extcode\Cart\EventListener\Order\Finish\ClearCart;
 use Extcode\Cart\EventListener\Order\Finish\Email;
+use Extcode\Cart\EventListener\Order\Fulfillment\VetoNotCancelableOrNotReturnableProducts;
 use Extcode\Cart\EventListener\Order\StatusChange\Mail as StatusChangeMail;
 use Extcode\Cart\EventListener\Order\Update\LogServiceUpdate;
 use Extcode\Cart\EventListener\Template\Components\ModifyButtonBar;
@@ -306,6 +308,17 @@ return static function (ContainerConfigurator $containerConfigurator): void {
             [
                 'event' => AfterStatusChangeEvent::class,
                 'identifier' => 'cart--order--status-change--mail',
+            ]
+        )
+    ;
+
+    $services
+        ->set(VetoNotCancelableOrNotReturnableProducts::class)
+        ->tag(
+            'event.listener',
+            [
+                'event' => BeforeOrderReturnCreationEvent::class,
+                'identifier' => 'cart--order--fulfillment--veto-not-cancelable-or-not-returnable-products',
             ]
         )
     ;
