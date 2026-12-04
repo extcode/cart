@@ -24,9 +24,13 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
 {
     private const CART_PAYMENT_STATUS = ['open', 'pending', 'paid', 'canceled'];
 
-    private const CART_SHIPPING_STATUS = ['open', 'on_hold', 'in_process', 'partially_shipped', 'shipped', 'not_required'];
+    private const CART_SHIPPING_STATUS = ['open', 'on_hold', 'in_process', 'partially_shipped', 'shipped', 'not_required', 'canceled'];
 
     private const CART_SHIPMENT_STATUS = ['open', 'in_process', 'shipped', 'delivered', 'canceled'];
+
+    private const CART_CANCELLATION_STATUS = ['requested', 'accepted', 'rejected'];
+
+    private const CART_RETURN_STATUS = ['requested', 'received', 'accepted', 'rejected'];
 
     private OrderStatusConfigurationBuilder $subject;
 
@@ -45,6 +49,8 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
         self::assertSame(self::CART_PAYMENT_STATUS, array_keys($result['payment']));
         self::assertSame(self::CART_SHIPPING_STATUS, array_keys($result['shipping']));
         self::assertSame(self::CART_SHIPMENT_STATUS, array_keys($result['shipment']));
+        self::assertSame(self::CART_CANCELLATION_STATUS, array_keys($result['cancellation']));
+        self::assertSame(self::CART_RETURN_STATUS, array_keys($result['return']));
         self::assertSame(
             'LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_payment.status.paid',
             $result['payment']['paid']
@@ -55,7 +61,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
     public function buildReturnsAllServiceTypesWithoutAnyConfiguration(): void
     {
         self::assertSame(
-            ['payment' => [], 'shipping' => [], 'shipment' => []],
+            ['payment' => [], 'shipping' => [], 'shipment' => [], 'cancellation' => [], 'return' => []],
             $this->subject->build([])
         );
     }
@@ -125,7 +131,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                 ],
             ],
             'expectedPaymentStatus' => self::CART_PAYMENT_STATUS,
-            'expectedShippingStatus' => ['ordered', 'open', 'on_hold', 'in_process', 'partially_shipped', 'shipped', 'not_required'],
+            'expectedShippingStatus' => ['ordered', 'open', 'on_hold', 'in_process', 'partially_shipped', 'shipped', 'not_required', 'canceled'],
         ];
         yield 'shipping status between two status' => [
             'configurations' => [
@@ -136,7 +142,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                 ],
             ],
             'expectedPaymentStatus' => self::CART_PAYMENT_STATUS,
-            'expectedShippingStatus' => ['open', 'on_hold', 'in_process', 'packed', 'partially_shipped', 'shipped', 'not_required'],
+            'expectedShippingStatus' => ['open', 'on_hold', 'in_process', 'packed', 'partially_shipped', 'shipped', 'not_required', 'canceled'],
         ];
         yield 'shipping status after the last status' => [
             'configurations' => [
@@ -147,7 +153,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                 ],
             ],
             'expectedPaymentStatus' => self::CART_PAYMENT_STATUS,
-            'expectedShippingStatus' => ['open', 'on_hold', 'in_process', 'partially_shipped', 'shipped', 'delivered', 'not_required'],
+            'expectedShippingStatus' => ['open', 'on_hold', 'in_process', 'partially_shipped', 'shipped', 'not_required', 'canceled', 'delivered'],
         ];
         yield 'status at all positions of both service types' => [
             'configurations' => [
@@ -165,7 +171,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                 ],
             ],
             'expectedPaymentStatus' => ['new', 'open', 'pending', 'paid', 'refunded', 'canceled', 'chargeback'],
-            'expectedShippingStatus' => ['ordered', 'open', 'on_hold', 'in_process', 'packed', 'partially_shipped', 'shipped', 'delivered', 'not_required'],
+            'expectedShippingStatus' => ['ordered', 'open', 'on_hold', 'in_process', 'packed', 'partially_shipped', 'shipped', 'not_required', 'canceled', 'delivered'],
         ];
         yield 'two status between the same two status' => [
             'configurations' => [
@@ -293,7 +299,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
         yield 'unknown service type' => [
             'configurations' => ['my_ext' => ['invoice' => []]],
             'expectedException' => new UnexpectedValueException(
-                'The Configuration/OrderStatus.php of the package "my_ext" contains the unknown service type "invoice", allowed are "payment", "shipping", "shipment".',
+                'The Configuration/OrderStatus.php of the package "my_ext" contains the unknown service type "invoice", allowed are "payment", "shipping", "shipment", "cancellation", "return".',
                 1795068607
             ),
         ];

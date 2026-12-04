@@ -31,4 +31,6 @@ final class ShippingStatus
     public const SHIPPED = 'shipped';
 
     public const NOT_REQUIRED = 'not_required';
+
+    public const CANCELED = 'canceled';
 }

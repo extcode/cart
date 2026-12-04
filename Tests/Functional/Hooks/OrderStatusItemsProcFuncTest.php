@@ -11,6 +11,9 @@ namespace Extcode\Cart\Tests\Functional\Hooks;
  * LICENSE file that was distributed with this source code.
  */
 
+use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
+use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
@@ -23,7 +26,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * The status field of the payment, the shipping and the shipment in the TCA (e.g. the list
+ * The status field of the payment, the shipping, the shipment and the cancellation or return in the TCA (e.g. the list
  * module) contains the registered status of cart and of other extensions,
  * see Tests/Fixtures/cart_order_status/Configuration/OrderStatus.php.
  */
@@ -40,12 +43,17 @@ final class OrderStatusItemsProcFuncTest extends FunctionalTestCase
      */
     #[DataProvider('tableDataProvider')]
     #[Test]
-    public function itemsProcFuncOfTheStatusFieldAddsTheRegisteredStatusInTheirOrder(string $table, array $expectedItems): void
+    public function itemsProcFuncOfTheStatusFieldAddsTheRegisteredStatusInTheirOrder(string $table, array $expectedItems, string $recordType = ''): void
     {
         $tca = $GLOBALS['TCA'];
         self::assertIsArray($tca);
         $config = ArrayUtility::getValueByPath($tca, [$table, 'columns', 'status', 'config']);
         self::assertIsArray($config);
+        if ($recordType !== '') {
+            $configOverride = ArrayUtility::getValueByPath($tca, [$table, 'types', $recordType, 'columnsOverrides', 'status', 'config']);
+            self::assertIsArray($configOverride);
+            ArrayUtility::mergeRecursiveWithOverrule($config, $configOverride);
+        }
         self::assertSame([], $config['items'] ?? null, 'The items must only be added by the itemsProcFunc.');
         $itemsProcFunc = $config['itemsProcFunc'] ?? null;
         self::assertIsString($itemsProcFunc);
@@ -65,7 +73,7 @@ final class OrderStatusItemsProcFuncTest extends FunctionalTestCase
     }
 
     /**
-     * @return iterable<string, array{table: string, expectedItems: list<array{label: string, value: string}>}>
+     * @return iterable<string, array{table: string, expectedItems: list<array{label: string, value: string}>, recordType?: string}>
      */
     public static function tableDataProvider(): iterable
     {
@@ -94,8 +102,9 @@ final class OrderStatusItemsProcFuncTest extends FunctionalTestCase
                 ['label' => $ownLLL . 'shipping.status.packed', 'value' => 'packed'],
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_shipping.status.partially_shipped', 'value' => ShippingStatus::PARTIALLY_SHIPPED],
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_shipping.status.shipped', 'value' => ShippingStatus::SHIPPED],
-                ['label' => $ownLLL . 'shipping.status.delivered', 'value' => 'delivered'],
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_shipping.status.not_required', 'value' => ShippingStatus::NOT_REQUIRED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_shipping.status.canceled', 'value' => ShippingStatus::CANCELED],
+                ['label' => $ownLLL . 'shipping.status.delivered', 'value' => 'delivered'],
             ],
         ];
         yield 'shipment' => [
@@ -107,6 +116,25 @@ final class OrderStatusItemsProcFuncTest extends FunctionalTestCase
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_shipment.status.delivered', 'value' => ShipmentStatus::DELIVERED],
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_shipment.status.canceled', 'value' => ShipmentStatus::CANCELED],
             ],
+        ];
+        yield 'cancellation' => [
+            'table' => 'tx_cart_domain_model_order_return',
+            'expectedItems' => [
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.requested', 'value' => CancellationStatus::REQUESTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.accepted', 'value' => CancellationStatus::ACCEPTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.rejected', 'value' => CancellationStatus::REJECTED],
+            ],
+            'recordType' => OrderReturnType::Cancellation->value,
+        ];
+        yield 'return' => [
+            'table' => 'tx_cart_domain_model_order_return',
+            'expectedItems' => [
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.requested', 'value' => ReturnStatus::REQUESTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.received', 'value' => ReturnStatus::RECEIVED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.accepted', 'value' => ReturnStatus::ACCEPTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.rejected', 'value' => ReturnStatus::REJECTED],
+            ],
+            'recordType' => OrderReturnType::Return->value,
         ];
     }
 }

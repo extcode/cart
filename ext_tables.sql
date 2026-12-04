@@ -35,6 +35,7 @@ CREATE TABLE tx_cart_domain_model_order_item (
     discounts int(11) unsigned DEFAULT '0' NOT NULL,
     shipping int(11) unsigned DEFAULT '0',
     shipments int(11) unsigned DEFAULT '0' NOT NULL,
+    returns int(11) unsigned DEFAULT '0' NOT NULL,
     payment int(11) unsigned DEFAULT '0',
 
     comment text,
@@ -348,5 +349,38 @@ CREATE TABLE tx_cart_domain_model_order_shipment_product (
     count int(11) unsigned DEFAULT '0' NOT NULL,
 
     KEY shipment (shipment),
+    KEY order_product (order_product),
+);
+
+#
+# Table structure for table 'tx_cart_domain_model_order_return'
+#
+CREATE TABLE tx_cart_domain_model_order_return (
+    item int(11) unsigned DEFAULT '0' NOT NULL,
+
+    type varchar(255) DEFAULT '' NOT NULL,
+    status varchar(255) DEFAULT '' NOT NULL,
+    reason text,
+    return_number varchar(255) DEFAULT '' NOT NULL,
+    received_date int(11) unsigned DEFAULT '0' NOT NULL,
+    override_reason text,
+    note text,
+
+    products int(11) unsigned DEFAULT '0' NOT NULL,
+
+    KEY item (item),
+);
+
+#
+# Table structure for table 'tx_cart_domain_model_order_return_product'
+#
+CREATE TABLE tx_cart_domain_model_order_return_product (
+    order_return int(11) unsigned DEFAULT '0' NOT NULL,
+    order_product int(11) unsigned DEFAULT '0' NOT NULL,
+    count int(11) unsigned DEFAULT '0' NOT NULL,
+    restock tinyint(4) unsigned DEFAULT '0' NOT NULL,
+    item_condition varchar(255) DEFAULT '' NOT NULL,
+
+    KEY order_return (order_return),
     KEY order_product (order_product),
 );

@@ -43,8 +43,9 @@ final class OwnOrderStatusTest extends AbstractOrderStatusTestCase
         'packed' => 'Packed',
         ShippingStatus::PARTIALLY_SHIPPED => 'partially shipped',
         ShippingStatus::SHIPPED => 'shipped',
-        'delivered' => 'Delivered',
         ShippingStatus::NOT_REQUIRED => 'not required',
+        ShippingStatus::CANCELED => 'canceled',
+        'delivered' => 'Delivered',
     ];
 
     protected array $orderStatusExtensionsToLoad = [

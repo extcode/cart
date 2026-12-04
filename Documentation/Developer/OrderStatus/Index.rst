@@ -7,22 +7,26 @@ Payment and shipping status
 ===========================
 
 Every order has a payment status and a shipping status, every shipment
-(partial delivery) of an order has its own status. EXT:cart registers these
-status:
+(partial delivery), cancellation and return of an order has its own status.
+EXT:cart registers these status:
 
-=========  ==================================================================
-Type       Status in their order
-=========  ==================================================================
-payment    ``open``, ``pending``, ``paid``, ``canceled``
-shipping   ``open``, ``on_hold``, ``in_process``, ``partially_shipped``,
-           ``shipped``, ``not_required``
-shipment   ``open``, ``in_process``, ``shipped``, ``delivered``, ``canceled``
-=========  ==================================================================
+============  ===============================================================
+Type          Status in their order
+============  ===============================================================
+payment       ``open``, ``pending``, ``paid``, ``canceled``
+shipping      ``open``, ``on_hold``, ``in_process``, ``partially_shipped``,
+              ``shipped``, ``not_required``, ``canceled``
+shipment      ``open``, ``in_process``, ``shipped``, ``delivered``, ``canceled``
+cancellation  ``requested``, ``accepted``, ``rejected``
+return        ``requested``, ``received``, ``accepted``, ``rejected``
+============  ===============================================================
 
 The identifiers of these status are available as constants of
 ``\Extcode\Cart\Domain\Order\Status\PaymentStatus``,
-``\Extcode\Cart\Domain\Order\Status\ShippingStatus`` and
-``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus``, e.g.
+``\Extcode\Cart\Domain\Order\Status\ShippingStatus``,
+``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus``,
+``\Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus`` and
+``\Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus``, e.g.
 ``PaymentStatus::PAID``. The constants only name the status of EXT:cart.
 
 The payment and the shipping of an order tell whether they have one of the
@@ -48,7 +52,8 @@ Register own status
 ===================
 
 Add a file :file:`Configuration/OrderStatus.php` to your extension. It
-returns the status by type (``payment``, ``shipping`` or ``shipment``) and
+returns the status by type (``payment``, ``shipping``, ``shipment``,
+``cancellation`` or ``return``) and
 identifier. The identifier is stored in the database, it consists of lower
 case letters, digits and underscores and starts with a letter.
 

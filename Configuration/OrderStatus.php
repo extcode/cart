@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
@@ -51,6 +53,10 @@ return [
             'label' => $_LLL . ':tx_cart_domain_model_order_shipping.status.not_required',
             'after' => [ShippingStatus::SHIPPED],
         ],
+        ShippingStatus::CANCELED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_shipping.status.canceled',
+            'after' => [ShippingStatus::NOT_REQUIRED],
+        ],
     ],
     'shipment' => [
         ShipmentStatus::OPEN => [
@@ -71,6 +77,36 @@ return [
         ShipmentStatus::CANCELED => [
             'label' => $_LLL . ':tx_cart_domain_model_order_shipment.status.canceled',
             'after' => [ShipmentStatus::DELIVERED],
+        ],
+    ],
+    'cancellation' => [
+        CancellationStatus::REQUESTED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.requested',
+        ],
+        CancellationStatus::ACCEPTED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.accepted',
+            'after' => [CancellationStatus::REQUESTED],
+        ],
+        CancellationStatus::REJECTED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.rejected',
+            'after' => [CancellationStatus::ACCEPTED],
+        ],
+    ],
+    'return' => [
+        ReturnStatus::REQUESTED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.requested',
+        ],
+        ReturnStatus::RECEIVED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.received',
+            'after' => [ReturnStatus::REQUESTED],
+        ],
+        ReturnStatus::ACCEPTED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.accepted',
+            'after' => [ReturnStatus::RECEIVED],
+        ],
+        ReturnStatus::REJECTED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.rejected',
+            'after' => [ReturnStatus::ACCEPTED],
         ],
     ],
 ];
