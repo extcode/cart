@@ -199,3 +199,7 @@ Asynchronous sending
     of TYPO3 in the listener and send the request in its handler. With an
     asynchronous transport the request is sent by a worker, which can also
     retry failed requests.
+
+.. note::
+   Would a configurable webhook in EXT:cart help you? Give feedback with your
+   use case in `issue #908 <https://github.com/extcode/cart/issues/908>`__.
