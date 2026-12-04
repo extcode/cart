@@ -40,7 +40,9 @@ class ItemRepository extends Repository
     }
 
     /**
-     * Find all orders filtered by $searchArguments
+     * @param array<string, mixed> $searchArguments
+     *
+     * @return QueryResultInterface<int, DomainObjectInterface>|list<DomainObjectInterface>
      */
     public function findAll(array $searchArguments = []): QueryResultInterface|array
     {
