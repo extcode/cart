@@ -39,6 +39,11 @@ class Item extends AbstractEntity
 
     protected bool $shippingSameAsBilling = false;
 
+    /**
+     * The prices were shown net to the customer, e.g. to a business customer.
+     */
+    protected bool $netCart = false;
+
     protected ?BillingAddress $billingAddress = null;
 
     protected ?ShippingAddress $shippingAddress = null;
@@ -249,6 +254,16 @@ class Item extends AbstractEntity
     public function setShippingSameAsBilling(bool $shippingSameAsBilling): void
     {
         $this->shippingSameAsBilling = $shippingSameAsBilling;
+    }
+
+    public function isNetCart(): bool
+    {
+        return $this->netCart;
+    }
+
+    public function setNetCart(bool $netCart): void
+    {
+        $this->netCart = $netCart;
     }
 
     public function getBillingAddress(): ?BillingAddress

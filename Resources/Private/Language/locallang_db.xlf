@@ -126,6 +126,9 @@
             <trans-unit id="tx_cart_domain_model_order_item.currency">
                 <source>Currency</source>
             </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_item.net_cart">
+                <source>Net prices (e.g. business customer)</source>
+            </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_item.currency_code">
                 <source>Currency Code</source>
             </trans-unit>

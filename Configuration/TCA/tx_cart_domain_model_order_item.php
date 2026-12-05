@@ -56,7 +56,7 @@ return [
             'showitem' => 'order_number, order_date, --linebreak--, invoice_number, invoice_date, --linebreak--, delivery_number, delivery_date',
         ],
         'price' => [
-            'showitem' => 'currency, --linebreak--, currency_code, currency_sign, currency_translation, --linebreak--, gross, net, --linebreak--, tax',
+            'showitem' => 'currency, --linebreak--, currency_code, currency_sign, currency_translation, --linebreak--, gross, net, --linebreak--, tax, --linebreak--, net_cart',
         ],
         'total_price' => [
             'showitem' => 'total_gross, total_net, --linebreak--, total_tax',
@@ -322,6 +322,14 @@ return [
                 'readOnly' => 1,
                 'size' => 30,
                 'required' => true,
+            ],
+        ],
+        'net_cart' => [
+            'exclude' => 0,
+            'label' => $_LLL . ':tx_cart_domain_model_order_item.net_cart',
+            'config' => [
+                'type' => 'check',
+                'readOnly' => 1,
             ],
         ],
         'currency_code' => [
