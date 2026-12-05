@@ -46,6 +46,8 @@ return [
         'navigationComponent' => '@typo3/backend/tree/page-tree-element',
         'moduleData' => [
             'search' => [],
+            // empty until the editor chooses a view, so a changed default applies to the others
+            'listView' => '',
         ],
     ],
 ];

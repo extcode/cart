@@ -23,11 +23,18 @@ Features
 *  :doc:`#918 - Create cancellations and returns and change their status <Feature-918-CreateCancellationsAndReturns>`
 *  :doc:`#920 - Restock products of accepted cancellations and returns <Feature-920-RestockProductsOfAcceptedCancellationsAndReturns>`
 *  :doc:`#922 - Show and create cancellations and returns in the backend order view <Feature-922-CancellationsAndReturnsInTheBackendOrderView>`
+*  :doc:`#926 - Compact view of the order list <Feature-926-CompactViewOfTheOrderList>`
+
+Deprecations
+~~~~~~~~~~~~
+
+*  :doc:`#926 - Classic view of the order list as default <Deprecation-926-ClassicViewOfTheOrderList>`
 
 Bugfixes
 ~~~~~~~~
 
 *  Confirm reverting a shipped shipment (`#924 <https://github.com/extcode/cart/issues/924>`__)
+*  Status colors of the order list in dark mode (`#926 <https://github.com/extcode/cart/issues/926>`__)
 
 .. toctree::
    :hidden:

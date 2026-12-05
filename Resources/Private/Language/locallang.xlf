@@ -794,6 +794,30 @@
             <trans-unit id="tx_cart.backend.order.items">
                 <source>Ordered items</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list.customer">
+                <source>Customer</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list.invoice">
+                <source>Invoice</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list.net">
+                <source>net</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list.order">
+                <source>Order</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list.total">
+                <source>Total</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list_view">
+                <source>View</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list_view.classic">
+                <source>Classic view</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.list_view.compact">
+                <source>Compact view</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.order_returns">
                 <source>Cancellations and returns</source>
             </trans-unit>
