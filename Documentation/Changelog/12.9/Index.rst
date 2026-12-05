@@ -24,6 +24,11 @@ Features
 *  :doc:`#920 - Restock products of accepted cancellations and returns <Feature-920-RestockProductsOfAcceptedCancellationsAndReturns>`
 *  :doc:`#922 - Show and create cancellations and returns in the backend order view <Feature-922-CancellationsAndReturnsInTheBackendOrderView>`
 
+Bugfixes
+~~~~~~~~
+
+*  Confirm reverting a shipped shipment (`#924 <https://github.com/extcode/cart/issues/924>`__)
+
 .. toctree::
    :hidden:
    :glob:

@@ -18,6 +18,13 @@ final readonly class ShipmentStatusChangeResult
     public function __construct(
         public StatusChangeResult $shipmentStatusChange,
         public ?StatusChangeResult $shippingStatusChange = null,
+        /**
+         * Products whose returns would exceed their shipped count after a
+         * correction, the correction was not allowed.
+         *
+         * @var list<int>
+         */
+        public array $returnedOrderProductUids = [],
     ) {
     }
 

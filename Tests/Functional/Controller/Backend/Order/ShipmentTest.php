@@ -226,6 +226,82 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
     }
 
     #[Test]
+    public function theOrderDetailsProvideTheOrderNumberToConfirmACorrection(): void
+    {
+        $this->createShippedShipment();
+
+        self::assertStringContainsString(
+            'data-correction-confirmation="O-001"',
+            (string) self::dispatchShowAction(1)->getBody()
+        );
+    }
+
+    #[Test]
+    public function aShippedShipmentIsNotChangedBackWithoutTheOrderNumber(): void
+    {
+        $shipmentUid = $this->createShippedShipment();
+
+        self::submitForm(
+            (string) self::dispatchShowAction(1)->getBody(),
+            'shipmentStatus-' . $shipmentUid,
+            self::SHIPMENT_UPDATE_ROUTE,
+            ['status' => ShipmentStatus::OPEN, 'correctionConfirmation' => 'O-002']
+        );
+
+        self::assertSame(ShipmentStatus::SHIPPED, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
+        self::assertStringContainsString(
+            'Changing a shipped shipment back to "open" corrects a mistake and has to be confirmed with the order number, nothing was changed.',
+            (string) self::dispatchShowAction(1)->getBody()
+        );
+    }
+
+    #[Test]
+    public function aShippedShipmentIsChangedBackWithTheOrderNumber(): void
+    {
+        $shipmentUid = $this->createShippedShipment();
+
+        self::submitForm(
+            (string) self::dispatchShowAction(1)->getBody(),
+            'shipmentStatus-' . $shipmentUid,
+            self::SHIPMENT_UPDATE_ROUTE,
+            ['status' => ShipmentStatus::OPEN, 'correctionConfirmation' => ' O-001 ']
+        );
+
+        self::assertSame(ShipmentStatus::OPEN, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
+        self::assertSame(ShippingStatus::IN_PROCESS, $this->getStoredStatus(self::ORDER_SHIPPING_TABLE_NAME, 1));
+        $html = (string) self::dispatchShowAction(1)->getBody();
+        self::assertStringContainsString('The shipment was successfully updated.', $html);
+        self::assertStringContainsString('<li>Correction of a shipped shipment</li>', $html);
+    }
+
+    #[Test]
+    public function aShippedShipmentIsNotChangedBackIfItsProductsAreReturned(): void
+    {
+        $shipmentUid = $this->createShippedShipment();
+        (new PhpDataSet())->import([
+            'tx_cart_domain_model_order_return' => [
+                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'item' => 1, 'type' => 'return', 'status' => 'received', 'products' => 1],
+            ],
+            'tx_cart_domain_model_order_return_product' => [
+                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'order_return' => 1, 'order_product' => 11, 'count' => 1],
+            ],
+        ]);
+
+        self::submitForm(
+            (string) self::dispatchShowAction(1)->getBody(),
+            'shipmentStatus-' . $shipmentUid,
+            self::SHIPMENT_UPDATE_ROUTE,
+            ['status' => ShipmentStatus::OPEN, 'correctionConfirmation' => 'O-001']
+        );
+
+        self::assertSame(ShipmentStatus::SHIPPED, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
+        self::assertStringContainsString(
+            'The shipment can not be changed back, products of it are in returns which are not rejected, nothing was changed. Reject these returns first: Book',
+            (string) self::dispatchShowAction(1)->getBody()
+        );
+    }
+
+    #[Test]
     public function theStatusFormDoesNotChangeAShipmentOfAnotherOrder(): void
     {
         $this->createOrder(2, PaymentStatus::PAID, ShippingStatus::OPEN);
@@ -310,6 +386,18 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             'All shippable products are in shipments already. Change the status of these shipments to shipped, nothing was changed.',
             (string) self::dispatchShowAction(1)->getBody()
         );
+    }
+
+    private function createShippedShipment(): int
+    {
+        self::submitForm(
+            (string) self::dispatchShowAction(1)->getBody(),
+            'newShipment',
+            self::SHIPMENT_CREATE_ROUTE,
+            ['countsByOrderProductUid[11]' => '3', 'countsByOrderProductUid[12]' => '1', 'status' => ShipmentStatus::SHIPPED]
+        );
+
+        return $this->fetchShipmentUids()[0];
     }
 
     /**

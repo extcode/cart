@@ -273,6 +273,12 @@
             <trans-unit id="tx_cart.controller.order.action.update_shipment_action.vetoed">
                 <source>The shipment status was not changed: %s</source>
             </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.correction_not_confirmed">
+                <source>Changing a shipped shipment back to "%s" corrects a mistake and has to be confirmed with the order number, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_shipment_action.correction_returned_products">
+                <source>The shipment can not be changed back, products of it are in returns which are not rejected, nothing was changed. Reject these returns first: %s</source>
+            </trans-unit>
             <trans-unit id="tx_cart.controller.order.action.create_order_return_action.invalid">
                 <source>The cancellation or return could not be created: %s</source>
             </trans-unit>
@@ -731,6 +737,9 @@
             <trans-unit id="tx_cart.backend.order.history.details.override_reason">
                 <source>Override reason: %s</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.correction">
+                <source>Correction of a shipped shipment</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.details.restock">
                 <source>restock</source>
             </trans-unit>
@@ -871,6 +880,21 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.shipments.carrier">
                 <source>Carrier</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.correction.title">
+                <source>Change a shipped shipment back?</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.correction.message">
+                <source>The products of the shipment do not count as shipped anymore and can be shipped again. Only do this to correct a mistake, a returned product needs a return instead.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.correction.label">
+                <source>Enter the order number %s to confirm:</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.correction.confirm">
+                <source>Change back</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipments.correction.cancel">
+                <source>Cancel</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.shipments.count">
                 <source>Count</source>

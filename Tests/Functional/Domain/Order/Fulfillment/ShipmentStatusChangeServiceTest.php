@@ -15,6 +15,11 @@ use ArrayObject;
 use Closure;
 use Codappix\Typo3PhpDatasets\TestingFramework;
 use DateTimeImmutable;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
+use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
@@ -173,10 +178,62 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
         $shipment = $this->addShipment(ShipmentStatus::SHIPPED, 3);
         $this->setShippingStatus(1, ShippingStatus::PARTIALLY_SHIPPED);
 
-        $result = $this->subject->change($shipment, ShipmentStatus::IN_PROCESS, ShipmentStatus::SHIPPED);
+        $result = $this->subject->change($shipment, ShipmentStatus::IN_PROCESS, ShipmentStatus::SHIPPED, isCorrection: true);
 
         self::assertSame(StatusChangeOutcome::Changed, $result->shippingStatusChange?->outcome);
         self::assertSame(ShippingStatus::IN_PROCESS, $this->fetchShippingStatus(1));
+    }
+
+    #[Test]
+    public function aCorrectionClearsTheShippedDateAndIsMarkedInTheOrderHistory(): void
+    {
+        $shipment = $this->addShipment(ShipmentStatus::DELIVERED, 1, new DateTimeImmutable('2026-11-20 08:00:00'));
+
+        $result = $this->subject->change($shipment, ShipmentStatus::OPEN, ShipmentStatus::DELIVERED, isCorrection: true);
+
+        self::assertTrue($result->isChanged());
+        self::assertNull($this->findShipment($shipment->uid)->shippedDate);
+        self::assertSame(['correction' => true], $result->shipmentStatusChange->orderChange?->data);
+        self::assertSame([['data' => '{"correction":true}']], $this->fetchOrderChangeData());
+    }
+
+    #[Test]
+    public function aChangeWhichIsNoCorrectionIsNotMarkedAsCorrection(): void
+    {
+        $shipment = $this->addShipment(ShipmentStatus::SHIPPED, 1);
+
+        $this->subject->change($shipment, ShipmentStatus::DELIVERED, ShipmentStatus::SHIPPED, isCorrection: true);
+
+        self::assertSame([['data' => '']], $this->fetchOrderChangeData());
+    }
+
+    #[Test]
+    public function aCorrectionIsNotAllowedIfReturnsWouldExceedTheShippedCount(): void
+    {
+        $shipment = $this->addShipment(ShipmentStatus::SHIPPED, 2);
+        $this->addShipment(ShipmentStatus::SHIPPED, 1);
+        $this->addReturn(ReturnStatus::REQUESTED, 2);
+
+        $result = $this->subject->change($shipment, ShipmentStatus::OPEN, ShipmentStatus::SHIPPED, isCorrection: true);
+
+        self::assertSame(StatusChangeOutcome::NotAllowed, $result->shipmentStatusChange->outcome);
+        self::assertSame([11], $result->returnedOrderProductUids);
+        self::assertSame(ShipmentStatus::SHIPPED, $this->fetchShipmentStatus($shipment->uid));
+        self::assertSame([], $this->fetchOrderChanges());
+    }
+
+    #[Test]
+    public function aCorrectionIsAllowedIfTheReturnsAreRejectedOrStillCoveredByOtherShipments(): void
+    {
+        $shipment = $this->addShipment(ShipmentStatus::SHIPPED, 2);
+        $this->addShipment(ShipmentStatus::SHIPPED, 1);
+        $this->addReturn(ReturnStatus::REQUESTED, 1);
+        $this->addReturn(ReturnStatus::REJECTED, 2);
+
+        $result = $this->subject->change($shipment, ShipmentStatus::OPEN, ShipmentStatus::SHIPPED, isCorrection: true);
+
+        self::assertTrue($result->isChanged());
+        self::assertSame([], $result->returnedOrderProductUids);
     }
 
     #[Test]
@@ -214,6 +271,8 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
         yield 'cancel a delivered shipment' => [ShipmentStatus::DELIVERED, ShipmentStatus::CANCELED];
         yield 'reopen a canceled shipment' => [ShipmentStatus::CANCELED, ShipmentStatus::OPEN];
         yield 'ship a canceled shipment' => [ShipmentStatus::CANCELED, ShipmentStatus::SHIPPED];
+        yield 'change a shipped shipment back without correction' => [ShipmentStatus::SHIPPED, ShipmentStatus::OPEN];
+        yield 'change a delivered shipment back without correction' => [ShipmentStatus::DELIVERED, ShipmentStatus::IN_PROCESS];
     }
 
     #[Test]
@@ -332,6 +391,27 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
             products: [new ShipmentProduct(orderProductUid: 11, count: $countOfFirstProduct)],
             shippedDate: $shippedDate,
         )));
+    }
+
+    private function addReturn(string $status, int $count): void
+    {
+        (new OrderReturnRepository($this->getConnectionPool(), GeneralUtility::makeInstance(Context::class)))->add(new OrderReturn(
+            orderItemUid: 1,
+            type: OrderReturnType::Return,
+            status: $status,
+            products: [new OrderReturnProduct(orderProductUid: 11, count: $count)],
+        ));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function fetchOrderChangeData(): array
+    {
+        return $this->getConnectionPool()->getConnectionForTable(self::ORDER_CHANGE_TABLE_NAME)
+            ->select(['data'], self::ORDER_CHANGE_TABLE_NAME, ['type' => OrderChangeType::SHIPMENT_STATUS], [], ['uid' => 'ASC'])
+            ->fetchAllAssociative()
+        ;
     }
 
     private function findShipment(int $shipmentUid): Shipment

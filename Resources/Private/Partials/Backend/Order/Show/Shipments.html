@@ -3,7 +3,14 @@
 
 <f:if condition="{shipments}">
     <f:then>
-        <table class="table shipments">
+        <table class="table shipments"
+               data-shipped-statuses="{shippedShipmentStatuses}"
+               data-correction-confirmation="{shipmentCorrectionConfirmation}"
+               data-correction-title="{f:translate(key: 'tx_cart.backend.order.shipments.correction.title')}"
+               data-correction-message="{f:translate(key: 'tx_cart.backend.order.shipments.correction.message')}"
+               data-correction-label="{f:translate(key: 'tx_cart.backend.order.shipments.correction.label', arguments: {0: shipmentCorrectionConfirmation})}"
+               data-correction-confirm="{f:translate(key: 'tx_cart.backend.order.shipments.correction.confirm')}"
+               data-correction-cancel="{f:translate(key: 'tx_cart.backend.order.shipments.correction.cancel')}">
             <thead>
             <tr>
                 <th><f:translate key="tx_cart.backend.order.shipments.status"/></th>
@@ -25,6 +32,7 @@
                                 <f:form controller="Backend\Order\Shipment" action="update" name="shipmentStatus-{shipment.uid}"
                                         arguments="{orderItem: orderItem, shipment: shipment.uid}">
                                     <f:form.hidden name="fromStatus" value="{shipment.status}"/>
+                                    <f:form.hidden name="correctionConfirmation" value=""/>
                                     <div class="row gap-1">
                                         <f:form.select class="col form-select" name="status" options="{shipmentStatusOptions}"
                                                        value="{shipment.status}"/>

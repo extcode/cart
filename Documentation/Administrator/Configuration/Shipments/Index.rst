@@ -32,6 +32,13 @@ With the feature toggle:
    without partial deliveries ship an order as before.
 *  ``partially_shipped`` and ``shipped`` are derived from the shipments and are
    not offered in the select of the shipping status anymore.
+*  A shipment which was set to ``shipped`` or ``delivered`` by mistake can be
+   changed back, e.g. to ``open``. The editor confirms this correction by
+   entering the order number; the shipped date is cleared and the order
+   history marks the change as correction. It is refused while products of
+   the shipment are in returns which are not rejected. Other extensions pass
+   ``isCorrection: true`` to
+   ``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatusChangeService::change()``.
 *  An order without shippable products gets the shipping status
    ``not_required``. Products are shippable unless they are virtual products
    in the cart; product extensions may change that, e.g. EXT:cart_products
