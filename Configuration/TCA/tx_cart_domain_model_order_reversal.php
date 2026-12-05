@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 use Extcode\Cart\Hooks\OrderStatusItemsProcFunc;
 

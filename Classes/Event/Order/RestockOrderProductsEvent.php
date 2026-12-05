@@ -11,8 +11,8 @@ namespace Extcode\Cart\Event\Order;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\RestockProduct;
-use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\RestockProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
 
 /**
  * Dispatched once when a cancellation or a return becomes accepted, outside of

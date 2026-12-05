@@ -13,11 +13,11 @@ namespace Extcode\Cart\Updates;
 
 use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle;
-use Extcode\Cart\Domain\Order\Fulfillment\RemainingShipmentFactory;
-use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentProduct;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\RemainingShipmentFactory;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\Shipment;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\History\OrderChange;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;

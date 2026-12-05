@@ -11,6 +11,10 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 

@@ -13,13 +13,13 @@ namespace Extcode\Cart\Tests\Functional\Domain\Order\Fulfillment;
 
 use Codappix\Typo3PhpDatasets\PhpDataSet;
 use Codappix\Typo3PhpDatasets\TestingFramework;
-use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantities;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantity;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
-use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;

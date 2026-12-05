@@ -12,12 +12,12 @@ namespace Extcode\Cart\Domain\Order\History;
  */
 
 use DateTimeImmutable;
-use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
-use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
-use Extcode\Cart\Domain\Order\Fulfillment\ReversalRepository;
-use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
-use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\Shipment;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 use TYPO3\CMS\Backend\Utility\BackendUtility;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
 
 defined('TYPO3') or die();
 

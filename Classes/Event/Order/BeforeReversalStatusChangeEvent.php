@@ -11,7 +11,7 @@ namespace Extcode\Cart\Event\Order;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Psr\EventDispatcher\StoppableEventInterface;
 

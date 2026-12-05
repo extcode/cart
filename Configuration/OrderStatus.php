@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 

@@ -12,11 +12,11 @@ namespace Extcode\Cart\Tests\Functional\Controller\Backend\Order;
  */
 
 use Codappix\Typo3PhpDatasets\PhpDataSet;
-use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
-use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
-use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use PHPUnit\Framework\Attributes\Test;

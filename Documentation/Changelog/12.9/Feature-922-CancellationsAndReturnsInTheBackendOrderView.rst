@@ -38,7 +38,7 @@ The condition and the restock flag of the products are often only known when
 a return is received, so they can be changed until the cancellation or return
 is accepted or rejected. The change is written to the order history with the
 type ``reversal_products``. Other extensions change them with
-:php:`\Extcode\Cart\Domain\Order\Fulfillment\ReversalProductChangeService`:
+:php:`\Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalProductChangeService`:
 
 .. code-block:: php
 

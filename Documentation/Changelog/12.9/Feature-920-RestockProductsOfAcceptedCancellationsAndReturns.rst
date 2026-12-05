@@ -17,7 +17,7 @@ as ``accepted`` or by a status change, the new event
 or return.
 
 The event contains the cancellation or return and a
-``\Extcode\Cart\Domain\Order\Fulfillment\RestockProduct`` for each of its
+``\Extcode\Cart\Domain\Order\Fulfillment\Reversal\RestockProduct`` for each of its
 products with the restock flag: the count, the condition and the data of the
 ordered product the product extensions find their stock with (product type,
 product id, identifier of the backend variant, SKU). Whoever creates the

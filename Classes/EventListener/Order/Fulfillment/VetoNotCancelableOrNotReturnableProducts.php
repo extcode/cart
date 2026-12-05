@@ -11,7 +11,7 @@ namespace Extcode\Cart\EventListener\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
 use Extcode\Cart\Event\Order\BeforeReversalCreationEvent;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 

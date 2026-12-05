@@ -24,9 +24,9 @@ return        ``requested``, ``received``, ``accepted``, ``rejected``
 The identifiers of these status are available as constants of
 ``\Extcode\Cart\Domain\Order\Status\PaymentStatus``,
 ``\Extcode\Cart\Domain\Order\Status\ShippingStatus``,
-``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus``,
-``\Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus`` and
-``\Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus``, e.g.
+``\Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus``,
+``\Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus`` and
+``\Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus``, e.g.
 ``PaymentStatus::PAID``. The constants only name the status of EXT:cart.
 
 The payment and the shipping of an order tell whether they have one of the

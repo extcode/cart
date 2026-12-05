@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Extcode\Cart\Configuration;
 
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
-use Extcode\Cart\Domain\Order\Fulfillment\RemainingShipmentFactory;
-use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\ReversalStatusChangeService;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatusChangeService;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalStatusChangeService;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\RemainingShipmentFactory;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatusChangeService;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderHistoryService;
 use Extcode\Cart\Domain\Order\Status\Mail\StatusChangeMailRuleLoader;
