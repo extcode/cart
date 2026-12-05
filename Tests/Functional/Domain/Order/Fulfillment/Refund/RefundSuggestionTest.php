@@ -153,6 +153,24 @@ final class RefundSuggestionTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function aReversalSuggestsOnlyItsOwnCountsWhichAreNotRefundedYet(): void
+    {
+        $cancellation = $this->addReversal(ReversalType::Cancellation, CancellationStatus::ACCEPTED, [14 => 1]);
+        $return = $this->addReversal(ReversalType::Return, ReturnStatus::ACCEPTED, [14 => 1]);
+        $this->addRefund([new RefundLine(RefundLineType::Product, 3.33, 2.80, 0.53, 1, 'Pen', 1, orderProductUid: 14)], $cancellation->uid);
+
+        self::assertSame(
+            [],
+            self::filterProductLines($this->subject->suggestForReversal($cancellation)),
+            'The pen of the cancellation is refunded, the other pens belong to other reversals.'
+        );
+        self::assertEquals(
+            [new RefundLine(RefundLineType::Product, 3.33, 2.80, 0.53, 1, 'Pen', 1, orderProductUid: 14)],
+            self::filterProductLines($this->subject->suggestForReversal($return))
+        );
+    }
+
+    #[Test]
     public function shippingAndPaymentAreSuggestedWhenEverythingShippableIsCanceledOrReturned(): void
     {
         $this->addReversal(ReversalType::Cancellation, CancellationStatus::ACCEPTED, [11 => 2, 12 => 1]);
@@ -203,6 +221,16 @@ final class RefundSuggestionTest extends FunctionalTestCase
      *
      * @return list<RefundLine>
      */
+    private static function filterProductLines(array $lines): array
+    {
+        return array_values(array_filter($lines, static fn (RefundLine $line): bool => $line->type === RefundLineType::Product));
+    }
+
+    /**
+     * @param list<RefundLine> $lines
+     *
+     * @return list<RefundLine>
+     */
     private static function filterServiceLines(array $lines): array
     {
         return array_values(array_filter(
@@ -214,11 +242,11 @@ final class RefundSuggestionTest extends FunctionalTestCase
     /**
      * @param list<RefundLine> $lines
      */
-    private function addRefund(array $lines): void
+    private function addRefund(array $lines, int $reversalUid = 0): void
     {
         $refundRepository = $this->get(RefundRepository::class);
         self::assertInstanceOf(RefundRepository::class, $refundRepository);
-        $refundRepository->add(new Refund(orderItemUid: 1, status: RefundStatus::REFUNDED, lines: $lines));
+        $refundRepository->add(new Refund(orderItemUid: 1, status: RefundStatus::REFUNDED, lines: $lines, reversalUid: $reversalUid));
     }
 
     /**
