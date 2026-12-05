@@ -1,0 +1,12 @@
+categories:
+  extcode.cart.refund: ~
+
+settings:
+  extcode.cart.refund.unpaidOrders:
+    default: false
+    type: bool
+    category: extcode.cart.refund
+  extcode.cart.refund.shippingAmount:
+    default: ''
+    type: string
+    category: extcode.cart.refund

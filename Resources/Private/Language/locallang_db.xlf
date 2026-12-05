@@ -620,6 +620,9 @@
             <trans-unit id="tx_cart_domain_model_order_refund.note">
                 <source>Note</source>
             </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.override_reason">
+                <source>Override reason</source>
+            </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_refund.refund_lines">
                 <source>Lines</source>
             </trans-unit>

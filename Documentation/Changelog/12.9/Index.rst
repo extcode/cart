@@ -25,6 +25,7 @@ Features
 *  :doc:`#922 - Show and create cancellations and returns in the backend order view <Feature-922-CancellationsAndReturnsInTheBackendOrderView>`
 *  :doc:`#926 - Compact view of the order list <Feature-926-CompactViewOfTheOrderList>`
 *  :doc:`#929 - Refunds with lines <Feature-929-OrderRefunds>`
+*  :doc:`#931 - Create refunds and derive the payment status <Feature-931-CreateRefundsAndDeriveThePaymentStatus>`
 
 Deprecations
 ~~~~~~~~~~~~

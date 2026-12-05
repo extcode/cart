@@ -58,6 +58,7 @@ final readonly class RefundRepository
                         'credit_note_number' => $refund->creditNoteNumber,
                         'credit_note_date' => $refund->creditNoteDate?->getTimestamp() ?? 0,
                         'note' => $refund->note,
+                        'override_reason' => $refund->overrideReason,
                         'refund_lines' => count($refund->lines),
                     ],
                     [
@@ -291,6 +292,7 @@ final readonly class RefundRepository
             creditNoteNumber: self::toString($refundRow['credit_note_number'] ?? ''),
             creditNoteDate: $creditNoteTimestamp > 0 ? new DateTimeImmutable('@' . $creditNoteTimestamp) : null,
             note: self::toString($refundRow['note'] ?? ''),
+            overrideReason: self::toString($refundRow['override_reason'] ?? ''),
             uid: self::toInt($refundRow['uid'] ?? 0),
         );
     }

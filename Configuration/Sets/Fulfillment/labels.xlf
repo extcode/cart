@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:cart/Configuration/Sets/Fulfillment/labels.xlf" date="2026-12-05T18:00:00Z" product-name="cart">
+        <header/>
+        <body>
+            <trans-unit id="label">
+                <source>Cart Fulfillment</source>
+            </trans-unit>
+            <trans-unit id="categories.extcode.cart.refund">
+                <source>Cart Refunds</source>
+            </trans-unit>
+            <trans-unit id="settings.extcode.cart.refund.unpaidOrders">
+                <source>Refunds for unpaid orders</source>
+            </trans-unit>
+            <trans-unit id="settings.description.extcode.cart.refund.unpaidOrders">
+                <source>Allows refunds and credit notes for orders which are not paid. Otherwise a cancellation only reduces the amount to pay.</source>
+            </trans-unit>
+            <trans-unit id="settings.extcode.cart.refund.shippingAmount">
+                <source>Suggested shipping costs</source>
+            </trans-unit>
+            <trans-unit id="settings.description.extcode.cart.refund.shippingAmount">
+                <source>The highest gross shipping costs suggested for a refund, e.g. those of the cheapest standard delivery. Empty suggests the full shipping costs.</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

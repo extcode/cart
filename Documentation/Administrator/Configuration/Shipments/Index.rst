@@ -79,3 +79,48 @@ does not create shipments.
 
 Orders with the shipping status ``open``, ``on_hold`` or ``in_process`` need
 no shipments, nothing is shipped there.
+
+Refunds
+=======
+
+A refund pays back a part of an order, e.g. returned products with their share
+of the coupons. Its lines are suggested from the canceled and returned counts:
+
+*  The value of the counts and the share of each coupon. A percentage coupon is
+   shared per tax class, other coupons in their own tax class, like on the
+   invoice. The refund of the last counts gets the remainder, so the refunds of
+   an order add up to its amounts exactly.
+*  The shipping and payment costs only when all shippable products are
+   canceled or returned. After a complete withdrawal the outbound shipping
+   costs are refunded up to the cheapest standard delivery (§ 357 BGB); after a
+   partial withdrawal they are not refunded.
+
+A refund is checked before it is stored: the refunded counts must be canceled
+or returned, the product lines must not exceed the value of the ordered
+products and all refunds must not exceed the paid amount. An editor may
+override the first two checks with a reason, which is written to the order
+history; the paid amount can not be exceeded. When a refund is refunded, the
+payment status of a paid order becomes ``partially_refunded`` or
+``refunded``; an order which was never paid keeps its payment status.
+
+The refunds are configured with the site set ``extcode/cart-fulfillment``. Add
+it to the dependencies of the site of the storage page of the orders, without
+it the defaults apply:
+
+``extcode.cart.refund.unpaidOrders``
+    Allows refunds and credit notes for orders which are not paid (default
+    ``false``). Otherwise a cancellation only reduces the amount to pay.
+
+``extcode.cart.refund.shippingAmount``
+    The highest gross shipping costs suggested for a refund, e.g. those of the
+    cheapest standard delivery for shops with express delivery. Empty (default)
+    suggests the full shipping costs.
+
+.. code-block:: yaml
+   :caption: config/sites/<site>/settings.yaml
+
+   extcode:
+     cart:
+       refund:
+         unpaidOrders: false
+         shippingAmount: '4.95'
