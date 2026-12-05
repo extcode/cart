@@ -26,4 +26,9 @@ final class OrderChangeType
     public const CANCELLATION_STATUS = 'cancellation_status';
 
     public const RETURN_STATUS = 'return_status';
+
+    /**
+     * The condition or the restock flag of products of a cancellation or return.
+     */
+    public const ORDER_RETURN_PRODUCTS = 'order_return_products';
 }

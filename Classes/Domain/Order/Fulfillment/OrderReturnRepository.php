@@ -12,7 +12,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
  */
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use InvalidArgumentException;
+use LogicException;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -163,6 +165,67 @@ final readonly class OrderReturnRepository
         ;
 
         return is_string($status) ? $status : null;
+    }
+
+    /**
+     * Locks the cancellation or return until the end of the transaction, a
+     * status change has to wait until the changes of its products are stored.
+     *
+     * @throws LogicException
+     */
+    public function findStatusForUpdate(int $orderReturnUid): ?string
+    {
+        $connection = $this->connectionPool->getConnectionForTable(self::ORDER_RETURN_TABLE_NAME);
+        if (!$connection->isTransactionActive()) {
+            throw new LogicException('The cancellation or return can only be locked within a transaction.', 1796400020);
+        }
+
+        $queryBuilder = $connection->createQueryBuilder();
+        $queryBuilder
+            ->select('status')
+            ->from(self::ORDER_RETURN_TABLE_NAME)
+            ->where(
+                $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($orderReturnUid, Connection::PARAM_INT))
+            )
+        ;
+        // SQLite does not support SELECT ... FOR UPDATE, the first write of the transaction locks the database
+        if (!$connection->getDatabasePlatform() instanceof SQLitePlatform) {
+            $queryBuilder->getConcreteQueryBuilder()->forUpdate();
+        }
+        $status = $queryBuilder->executeQuery()->fetchOne();
+
+        return is_string($status) ? $status : null;
+    }
+
+    /**
+     * Changes the restock flag and the condition of the given products, the
+     * counts are kept.
+     *
+     * @param list<OrderReturnProduct> $orderReturnProducts
+     */
+    public function changeProducts(int $orderReturnUid, array $orderReturnProducts, DateTimeImmutable $date): void
+    {
+        $connection = $this->connectionPool->getConnectionForTable(self::ORDER_RETURN_PRODUCT_TABLE_NAME);
+        foreach ($orderReturnProducts as $orderReturnProduct) {
+            $connection->update(
+                self::ORDER_RETURN_PRODUCT_TABLE_NAME,
+                [
+                    'restock' => (int) $orderReturnProduct->isRestocked,
+                    'item_condition' => $orderReturnProduct->condition->value ?? '',
+                    'tstamp' => $date->getTimestamp(),
+                ],
+                [
+                    'uid' => $orderReturnProduct->uid,
+                    'order_return' => $orderReturnUid,
+                ],
+                [
+                    'restock' => Connection::PARAM_INT,
+                    'tstamp' => Connection::PARAM_INT,
+                    'uid' => Connection::PARAM_INT,
+                    'order_return' => Connection::PARAM_INT,
+                ]
+            );
+        }
     }
 
     public function findByUid(int $orderReturnUid): ?OrderReturn

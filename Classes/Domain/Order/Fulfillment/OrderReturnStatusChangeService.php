@@ -26,15 +26,6 @@ use Psr\Http\Message\ServerRequestInterface;
 
 final readonly class OrderReturnStatusChangeService
 {
-    /**
-     * Listeners of the after event restock or refund on these status, which
-     * can not be undone by a status change.
-     */
-    private const FINAL_STATUSES = [
-        ReturnStatus::ACCEPTED,
-        ReturnStatus::REJECTED,
-    ];
-
     public function __construct(
         private OrderReturnRepository $orderReturnRepository,
         private OrderStatusRegistry $orderStatusRegistry,
@@ -67,7 +58,7 @@ final readonly class OrderReturnStatusChangeService
             return new OrderReturnStatusChangeResult(new StatusChangeResult(StatusChangeOutcome::Unchanged));
         }
 
-        if (in_array($fromStatus, self::FINAL_STATUSES, true)) {
+        if (ReturnStatus::isFinal($fromStatus)) {
             return new OrderReturnStatusChangeResult(new StatusChangeResult(StatusChangeOutcome::NotAllowed));
         }
 
