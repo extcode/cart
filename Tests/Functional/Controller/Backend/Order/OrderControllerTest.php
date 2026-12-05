@@ -12,6 +12,7 @@ namespace Extcode\Cart\Tests\Functional\Controller\Backend\Order;
  */
 
 use Closure;
+use Codappix\Typo3PhpDatasets\PhpDataSet;
 use Codappix\Typo3PhpDatasets\TestingFramework;
 use Extcode\Cart\Domain\Model\Order\BillingAddress;
 use Extcode\Cart\Event\Order\ExportEvent;
@@ -583,6 +584,121 @@ class OrderControllerTest extends FunctionalTestCase
         );
 
         self::dispatchExportAction(['format' => 'json']);
+    }
+
+    #[Test]
+    public function listActionRendersTheClassicViewByDefault(): void
+    {
+        $this->createOrder('open', 'open');
+
+        $html = (string)self::dispatchListAction()->getBody();
+
+        self::assertStringNotContainsString('cart-list-compact', $html);
+        self::assertStringContainsString('<td class="order-payment-status-open">', $html, 'The classic view keeps its CSS classes.');
+        self::assertStringContainsString('Classic view', $html);
+        self::assertStringContainsString('Compact view', $html);
+    }
+
+    #[Test]
+    public function listActionStoresTheChosenViewForTheEditor(): void
+    {
+        $this->createOrder('open', 'open');
+
+        self::assertStringContainsString('cart-list-compact', (string)self::dispatchListActionWithListView('compact')->getBody());
+        self::assertStringContainsString('cart-list-compact', (string)self::dispatchListAction()->getBody());
+
+        self::assertStringNotContainsString('cart-list-compact', (string)self::dispatchListActionWithListView('classic')->getBody());
+        self::assertStringNotContainsString('cart-list-compact', (string)self::dispatchListAction()->getBody());
+    }
+
+    #[Test]
+    public function listActionReplacesAnUnknownViewByTheDefault(): void
+    {
+        $this->createOrder('open', 'open');
+        self::dispatchListActionWithListView('compact');
+
+        self::assertStringNotContainsString('cart-list-compact', (string)self::dispatchListActionWithListView('wide')->getBody());
+        self::assertStringNotContainsString('cart-list-compact', (string)self::dispatchListAction()->getBody());
+    }
+
+    #[Test]
+    public function listActionLinksTheOrderNumberToTheOrderViewInTheCompactView(): void
+    {
+        $this->createOrder('open', 'open');
+
+        $html = self::normalizeWhitespace((string)self::dispatchListActionWithListView('compact')->getBody());
+
+        self::assertMatchesRegularExpression('/<a href="[^"]*orderItem[^"]*">O-1<\/a>/', $html);
+    }
+
+    #[DataProvider('statusBadgeDataProvider')]
+    #[Test]
+    public function listActionShowsTheStatusAsBadgeInTheCompactView(
+        string $paymentStatus,
+        string $shippingStatus,
+        string $expectedPaymentBadge,
+        string $expectedShippingBadge
+    ): void {
+        $this->createOrder($paymentStatus, $shippingStatus);
+
+        $html = (string)self::dispatchListActionWithListView('compact')->getBody();
+
+        self::assertStringContainsString($expectedPaymentBadge, $html);
+        self::assertStringContainsString($expectedShippingBadge, $html);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string, string}>
+     */
+    public static function statusBadgeDataProvider(): iterable
+    {
+        yield 'open' => [
+            'open',
+            'open',
+            '<span class="badge badge-danger order-payment-status-badge">open</span>',
+            '<span class="badge badge-danger order-shipping-status-badge">open</span>',
+        ];
+        yield 'in progress' => [
+            'pending',
+            'on_hold',
+            '<span class="badge badge-warning order-payment-status-badge">pending</span>',
+            '<span class="badge badge-warning order-shipping-status-badge">on hold</span>',
+        ];
+        yield 'done' => [
+            'paid',
+            'shipped',
+            '<span class="badge badge-success order-payment-status-badge">paid</span>',
+            '<span class="badge badge-success order-shipping-status-badge">shipped</span>',
+        ];
+        yield 'canceled and status of other extensions' => [
+            'canceled',
+            'not_registered',
+            '<span class="badge badge-default order-payment-status-badge">canceled</span>',
+            '<span class="badge badge-default order-shipping-status-badge">not_registered</span>',
+        ];
+    }
+
+    private function createOrder(string $paymentStatus, string $shippingStatus): void
+    {
+        (new PhpDataSet())->import([
+            'tx_cart_domain_model_order_item' => [
+                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'billing_address' => 1, 'payment' => 1, 'shipping' => 1, 'order_number' => 'O-1', 'order_date' => 1769034161, 'currency' => '€'],
+            ],
+            'tx_cart_domain_model_order_address' => [
+                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'item' => 1, 'record_type' => '\\' . BillingAddress::class, 'first_name' => 'Arthur', 'last_name' => 'Dent'],
+            ],
+            'tx_cart_domain_model_order_payment' => [
+                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'item' => 1, 'name' => 'Payment 1', 'status' => $paymentStatus],
+            ],
+            'tx_cart_domain_model_order_shipping' => [
+                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'item' => 1, 'name' => 'Shipping 1', 'status' => $shippingStatus],
+            ],
+        ]);
+    }
+
+    private static function dispatchListActionWithListView(string $listView): ResponseInterface
+    {
+        return self::dispatchRequestWithQueryParameters(['id' => self::ORDER_STORAGE_PID, 'listView' => $listView]);
     }
 
     private function addExportEventListener(Closure $listener): void
