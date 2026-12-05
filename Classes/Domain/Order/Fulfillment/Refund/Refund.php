@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
+
+/*
+ * This file is part of the package extcode/cart.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE file that was distributed with this source code.
+ */
+
+use DateTimeImmutable;
+
+/**
+ * No Extbase model: refunds are only written by services in database
+ * transactions.
+ */
+final readonly class Refund
+{
+    public function __construct(
+        public int $orderItemUid,
+        public string $status,
+        /**
+         * @var list<RefundLine>
+         */
+        public array $lines = [],
+        /**
+         * The cancellation or return the refund belongs to, 0 for none.
+         */
+        public int $reversalUid = 0,
+        /**
+         * The id of the refund at the payment provider.
+         */
+        public string $transactionId = '',
+        public string $creditNoteNumber = '',
+        public ?DateTimeImmutable $creditNoteDate = null,
+        public string $note = '',
+        public int $uid = 0,
+    ) {
+    }
+
+    public function getGross(): float
+    {
+        return self::sum(array_map(static fn (RefundLine $line): float => $line->gross, $this->lines));
+    }
+
+    public function getNet(): float
+    {
+        return self::sum(array_map(static fn (RefundLine $line): float => $line->net, $this->lines));
+    }
+
+    public function getOrderChangeSubject(): string
+    {
+        return 'refund:' . $this->uid;
+    }
+
+    /**
+     * @param list<float> $amounts
+     */
+    private static function sum(array $amounts): float
+    {
+        // the precision of the database columns, avoids float artifacts like 0.30000000000000004
+        return round(array_sum($amounts), 5);
+    }
+}

@@ -202,6 +202,7 @@ final readonly class OrderHistoryService
             OrderChangeType::SHIPMENT_STATUS => ServiceType::Shipment,
             OrderChangeType::CANCELLATION_STATUS => ServiceType::Cancellation,
             OrderChangeType::RETURN_STATUS => ServiceType::Return,
+            OrderChangeType::REFUND_STATUS => ServiceType::Refund,
             default => null,
         };
         if ($serviceType === null) {

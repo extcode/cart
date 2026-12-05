@@ -36,6 +36,7 @@ CREATE TABLE tx_cart_domain_model_order_item (
     shipping int(11) unsigned DEFAULT '0',
     shipments int(11) unsigned DEFAULT '0' NOT NULL,
     reversals int(11) unsigned DEFAULT '0' NOT NULL,
+    refunds int(11) unsigned DEFAULT '0' NOT NULL,
     payment int(11) unsigned DEFAULT '0',
 
     comment text,
@@ -383,5 +384,45 @@ CREATE TABLE tx_cart_domain_model_order_reversal_product (
     item_condition varchar(255) DEFAULT '' NOT NULL,
 
     KEY reversal (reversal),
+    KEY order_product (order_product),
+);
+
+#
+# Table structure for table 'tx_cart_domain_model_order_refund'
+#
+CREATE TABLE tx_cart_domain_model_order_refund (
+    item int(11) unsigned DEFAULT '0' NOT NULL,
+    reversal int(11) unsigned DEFAULT '0' NOT NULL,
+
+    status varchar(255) DEFAULT '' NOT NULL,
+    gross decimal(17,5) DEFAULT '0.00' NOT NULL,
+    net decimal(17,5) DEFAULT '0.00' NOT NULL,
+    transaction_id varchar(255) DEFAULT '' NOT NULL,
+    credit_note_number varchar(255) DEFAULT '' NOT NULL,
+    credit_note_date int(11) unsigned DEFAULT '0' NOT NULL,
+    note text,
+
+    refund_lines int(11) unsigned DEFAULT '0' NOT NULL,
+
+    KEY item (item),
+    KEY reversal (reversal),
+);
+
+#
+# Table structure for table 'tx_cart_domain_model_order_refund_line'
+#
+CREATE TABLE tx_cart_domain_model_order_refund_line (
+    refund int(11) unsigned DEFAULT '0' NOT NULL,
+    type varchar(255) DEFAULT '' NOT NULL,
+    order_product int(11) unsigned DEFAULT '0' NOT NULL,
+    order_discount int(11) unsigned DEFAULT '0' NOT NULL,
+    count int(11) unsigned DEFAULT '0' NOT NULL,
+    title varchar(255) DEFAULT '' NOT NULL,
+    gross decimal(17,5) DEFAULT '0.00' NOT NULL,
+    net decimal(17,5) DEFAULT '0.00' NOT NULL,
+    tax decimal(17,5) DEFAULT '0.00' NOT NULL,
+    tax_class int(11) unsigned DEFAULT '0' NOT NULL,
+
+    KEY refund (refund),
     KEY order_product (order_product),
 );

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
@@ -23,9 +24,18 @@ return [
             'label' => $_LLL . ':tx_cart_domain_model_order_payment.status.paid',
             'after' => [PaymentStatus::PENDING],
         ],
+        PaymentStatus::PARTIALLY_REFUNDED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_payment.status.partially_refunded',
+            'after' => [PaymentStatus::PAID],
+            'before' => [PaymentStatus::REFUNDED],
+        ],
+        PaymentStatus::REFUNDED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_payment.status.refunded',
+            'after' => [PaymentStatus::PARTIALLY_REFUNDED],
+        ],
         PaymentStatus::CANCELED => [
             'label' => $_LLL . ':tx_cart_domain_model_order_payment.status.canceled',
-            'after' => [PaymentStatus::PAID],
+            'after' => [PaymentStatus::REFUNDED],
         ],
     ],
     'shipping' => [
@@ -107,6 +117,19 @@ return [
         ReturnStatus::REJECTED => [
             'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.rejected',
             'after' => [ReturnStatus::ACCEPTED],
+        ],
+    ],
+    'refund' => [
+        RefundStatus::PENDING => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_refund.status.pending',
+        ],
+        RefundStatus::REFUNDED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_refund.status.refunded',
+            'after' => [RefundStatus::PENDING],
+        ],
+        RefundStatus::FAILED => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_refund.status.failed',
+            'after' => [RefundStatus::REFUNDED],
         ],
     ],
 ];

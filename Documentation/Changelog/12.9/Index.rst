@@ -24,6 +24,7 @@ Features
 *  :doc:`#920 - Restock products of accepted cancellations and returns <Feature-920-RestockProductsOfAcceptedCancellationsAndReturns>`
 *  :doc:`#922 - Show and create cancellations and returns in the backend order view <Feature-922-CancellationsAndReturnsInTheBackendOrderView>`
 *  :doc:`#926 - Compact view of the order list <Feature-926-CompactViewOfTheOrderList>`
+*  :doc:`#929 - Refunds with lines <Feature-929-OrderRefunds>`
 
 Deprecations
 ~~~~~~~~~~~~

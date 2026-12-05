@@ -41,6 +41,7 @@ return [
                 shipping,
                 shipments,
                 reversals,
+                refunds,
                 --palette--;' . $_LLL . ':tx_cart_domain_model_order_item.palettes.documents;pdfs',
         ],
     ],
@@ -485,6 +486,29 @@ return [
                 'type' => 'inline',
                 'readOnly' => 1,
                 'foreign_table' => 'tx_cart_domain_model_order_reversal',
+                'foreign_field' => 'item',
+                'maxitems' => 9999,
+                'appearance' => [
+                    'collapseAll' => 1,
+                    'enabledControls' => [
+                        'info' => false,
+                        'new' => false,
+                        'dragdrop' => false,
+                        'sort' => false,
+                        'hide' => false,
+                        'delete' => false,
+                        'localize' => false,
+                    ],
+                ],
+            ],
+        ],
+        'refunds' => [
+            'exclude' => 0,
+            'label' => $_LLL . ':tx_cart_domain_model_order_item.refunds',
+            'config' => [
+                'type' => 'inline',
+                'readOnly' => 1,
+                'foreign_table' => 'tx_cart_domain_model_order_refund',
                 'foreign_field' => 'item',
                 'maxitems' => 9999,
                 'appearance' => [

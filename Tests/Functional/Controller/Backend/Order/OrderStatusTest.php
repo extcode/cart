@@ -26,6 +26,8 @@ final class OrderStatusTest extends AbstractOrderStatusTestCase
         PaymentStatus::OPEN => 'open',
         PaymentStatus::PENDING => 'pending',
         PaymentStatus::PAID => 'paid',
+        PaymentStatus::PARTIALLY_REFUNDED => 'partially refunded',
+        PaymentStatus::REFUNDED => 'refunded',
         PaymentStatus::CANCELED => 'canceled',
     ];
 

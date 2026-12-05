@@ -770,6 +770,9 @@
             <trans-unit id="tx_cart.backend.order.history.type.return_status">
                 <source>Return status</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.refund_status">
+                <source>Refund status</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.type.reversal_products">
                 <source>Condition and restocking</source>
             </trans-unit>

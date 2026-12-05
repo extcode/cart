@@ -180,6 +180,9 @@
             <trans-unit id="tx_cart_domain_model_order_item.reversals">
                 <source>Cancellations and returns</source>
             </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_item.refunds">
+                <source>Refunds</source>
+            </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_item.discounts">
                 <source>Discounts</source>
             </trans-unit>
@@ -581,6 +584,90 @@
             <trans-unit id="tx_cart_domain_model_order_reversal_product.item_condition.damaged">
                 <source>damaged</source>
             </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund">
+                <source>Refund</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.status.pending">
+                <source>pending</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.status.refunded">
+                <source>refunded</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.status.failed">
+                <source>failed</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.gross">
+                <source>Gross</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.net">
+                <source>Net</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.reversal">
+                <source>Cancellation or return</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.transaction_id">
+                <source>Transaction ID of the payment provider</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.credit_note_number">
+                <source>Credit note number</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.credit_note_date">
+                <source>Credit note date</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.note">
+                <source>Note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.refund_lines">
+                <source>Lines</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line">
+                <source>Refund line</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.type">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.type.product">
+                <source>Product</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.type.discount">
+                <source>Discount</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.type.shipping">
+                <source>Shipping</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.type.payment">
+                <source>Payment</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.type.free">
+                <source>Free amount</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.title">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.order_product">
+                <source>Ordered product</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.order_discount">
+                <source>Discount</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.count">
+                <source>Count</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.gross">
+                <source>Gross</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.net">
+                <source>Net</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.tax">
+                <source>Tax</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund_line.tax_class">
+                <source>Tax class</source>
+            </trans-unit>
 
             <trans-unit id="tx_cart_domain_model_order_payment">
                 <source>Payment</source>
@@ -623,6 +710,12 @@
             </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_payment.status.paid">
                 <source>paid</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_payment.status.partially_refunded">
+                <source>partially refunded</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_payment.status.refunded">
+                <source>refunded</source>
             </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_payment.status.canceled">
                 <source>canceled</source>
