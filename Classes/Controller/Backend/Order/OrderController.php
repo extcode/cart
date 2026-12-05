@@ -73,10 +73,23 @@ class OrderController extends ActionController
 
     private const LANG_FILE = 'LLL:EXT:cart/Resources/Private/Language/locallang.xlf:';
 
+    private const LIST_VIEW_CLASSIC = 'classic';
+
+    private const LIST_VIEW_COMPACT = 'compact';
+
+    /**
+     * Integrators may have overridden the templates of the classic view.
+     *
+     * TODO: 13.0.0 Switch the default to the compact view, see Deprecation #926.
+     */
+    private const DEFAULT_LIST_VIEW = self::LIST_VIEW_CLASSIC;
+
     /**
      * @var array<string, string>
      */
     protected array $searchArguments = [];
+
+    private string $listView = self::DEFAULT_LIST_VIEW;
 
     private ModuleTemplate $moduleTemplate;
 
@@ -108,7 +121,14 @@ class OrderController extends ActionController
             $this->getBackendUser()->pushModuleData($moduleData->getModuleIdentifier(), $moduleData->toArray());
         }
 
+        // the BackendModuleValidator stores a listView of the request in the module data, also an unknown one
+        if ($moduleData->clean('listView', ['', self::LIST_VIEW_CLASSIC, self::LIST_VIEW_COMPACT])) {
+            $this->getBackendUser()->pushModuleData($moduleData->getModuleIdentifier(), $moduleData->toArray());
+        }
+
         $this->searchArguments = self::getSearchArgumentsOfModuleData($moduleData);
+        $chosenListView = $moduleData->get('listView', '');
+        $this->listView = is_string($chosenListView) && $chosenListView !== '' ? $chosenListView : self::DEFAULT_LIST_VIEW;
     }
 
     /**
@@ -158,9 +178,12 @@ class OrderController extends ActionController
         $pdfRendererInstalled = ExtensionManagementUtility::isLoaded('cart_pdf');
         $this->moduleTemplate->assign('pdfRendererInstalled', $pdfRendererInstalled);
 
+        $this->addListViewButton();
         $this->dispatchModifyModuleTemplateEvent();
 
-        return $this->moduleTemplate->renderResponse('Backend/Order/Order/List');
+        return $this->moduleTemplate->renderResponse(
+            $this->listView === self::LIST_VIEW_COMPACT ? 'Backend/Order/Order/ListCompact' : 'Backend/Order/Order/List'
+        );
     }
 
     public function showAction(
@@ -455,6 +478,26 @@ class OrderController extends ActionController
             ;
             $buttonBar->addButton($viewButton, ButtonBar::BUTTON_POSITION_LEFT, $button['group']);
         }
+    }
+
+    private function addListViewButton(): void
+    {
+        $languageService = $this->getLanguageService();
+        $listViewButton = $this->componentFactory->createDropDownButton()
+            ->setLabel($languageService->sL(self::LANG_FILE . 'tx_cart.backend.order.list_view'))
+            ->setIcon($this->iconFactory->getIcon('actions-cog', IconSize::SMALL))
+            ->setShowLabelText(true)
+        ;
+        foreach ([self::LIST_VIEW_CLASSIC, self::LIST_VIEW_COMPACT] as $listView) {
+            $listViewButton->addItem(
+                $this->componentFactory->createDropDownRadio()
+                    ->setActive($this->listView === $listView)
+                    ->setHref($this->uriBuilder->reset()->uriFor('list', ['listView' => $listView]))
+                    ->setLabel($languageService->sL(self::LANG_FILE . 'tx_cart.backend.order.list_view.' . $listView))
+            );
+        }
+
+        $this->moduleTemplate->getDocHeaderComponent()->getButtonBar()->addButton($listViewButton, ButtonBar::BUTTON_POSITION_RIGHT, 0);
     }
 
     private function addBackendAssets(): void
