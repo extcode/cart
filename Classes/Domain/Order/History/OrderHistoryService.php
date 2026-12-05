@@ -12,6 +12,8 @@ namespace Extcode\Cart\Domain\Order\History;
  */
 
 use DateTimeImmutable;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\Refund;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
@@ -39,6 +41,7 @@ final readonly class OrderHistoryService
         private OrderStatusRegistry $orderStatusRegistry,
         private ShipmentRepository $shipmentRepository,
         private ReversalRepository $reversalRepository,
+        private RefundRepository $refundRepository,
         private ConnectionPool $connectionPool,
     ) {
     }
@@ -71,7 +74,7 @@ final readonly class OrderHistoryService
     }
 
     /**
-     * @return array<string, Reversal|Shipment> by the subject of their order changes
+     * @return array<string, Refund|Reversal|Shipment> by the subject of their order changes
      */
     private function findSubjects(int $orderItemUid): array
     {
@@ -81,6 +84,9 @@ final readonly class OrderHistoryService
         }
         foreach ($this->reversalRepository->findByOrderItem($orderItemUid) as $reversal) {
             $subjects[$reversal->getOrderChangeSubject()] = $reversal;
+        }
+        foreach ($this->refundRepository->findByOrderItem($orderItemUid) as $refund) {
+            $subjects[$refund->getOrderChangeSubject()] = $refund;
         }
 
         return $subjects;
@@ -109,7 +115,7 @@ final readonly class OrderHistoryService
      *
      * @return list<string>
      */
-    private static function getDetails(OrderChange $orderChange, null|Reversal|Shipment $subject, array $orderProductTitles): array
+    private static function getDetails(OrderChange $orderChange, null|Refund|Reversal|Shipment $subject, array $orderProductTitles): array
     {
         $details = [];
         if ($subject !== null) {
@@ -140,6 +146,11 @@ final readonly class OrderHistoryService
                 $details[] = self::translate($languageKey, [$value]) ?? $value;
             }
         }
+        $gross = $orderChange->data['gross'] ?? null;
+        if (is_float($gross) || is_int($gross)) {
+            $amount = number_format((float) $gross, 2, '.', '');
+            $details[] = self::translate('details.amount', [$amount]) ?? $amount;
+        }
         if (($orderChange->data['correction'] ?? false) === true) {
             $details[] = self::translate('details.correction') ?? 'correction';
         }
@@ -169,8 +180,14 @@ final readonly class OrderHistoryService
         return ' (' . implode(', ', $labels) . ')';
     }
 
-    private static function getSubjectLabel(Reversal|Shipment $subject): string
+    private static function getSubjectLabel(Refund|Reversal|Shipment $subject): string
     {
+        if ($subject instanceof Refund) {
+            $identifier = $subject->creditNoteNumber === '' ? '#' . $subject->uid : $subject->creditNoteNumber;
+
+            return self::translate('subject.refund', [$identifier]) ?? $identifier;
+        }
+
         if ($subject instanceof Shipment) {
             $carrier = implode(', ', array_filter([$subject->carrier, $subject->trackingNumber], static fn (string $value): bool => $value !== ''));
             $identifier = '#' . $subject->uid . ($carrier === '' ? '' : ' (' . $carrier . ')');

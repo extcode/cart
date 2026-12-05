@@ -37,7 +37,7 @@ return [
     ],
     'types' => [
         '1' => [
-            'showitem' => 'status, gross, net, reversal, transaction_id, credit_note_number, credit_note_date, note, refund_lines',
+            'showitem' => 'status, gross, net, reversal, transaction_id, credit_note_number, credit_note_date, note, override_reason, refund_lines',
         ],
     ],
     'columns' => [
@@ -105,6 +105,15 @@ return [
                 'readOnly' => 1,
                 'cols' => 40,
                 'rows' => 5,
+            ],
+        ],
+        'override_reason' => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_refund.override_reason',
+            'config' => [
+                'type' => 'text',
+                'readOnly' => 1,
+                'cols' => 40,
+                'rows' => 3,
             ],
         ],
         'refund_lines' => [

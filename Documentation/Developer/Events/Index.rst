@@ -246,6 +246,31 @@ events:
    the products of their product type back into stock and report problems
    with `addError()`.
 
+.. confval:: \Extcode\Cart\Event\Order\BeforeRefundCreationEvent
+
+   This event is triggered by the `RefundCreationService` before a refund is
+   created, with the amounts of the order and of its refunds. Listeners can
+   prevent the creation with `veto()`; an editor in the backend may override a
+   veto with a reason.
+
+.. confval:: \Extcode\Cart\Event\Order\AfterRefundCreationEvent
+
+   This event is triggered by the `RefundCreationService` after a refund was
+   created and written to the order history, before the payment status of the
+   order is derived.
+
+.. confval:: \Extcode\Cart\Event\Order\BeforeRefundStatusChangeEvent
+
+   This event is triggered by the `RefundStatusChangeService` before the
+   status of a refund is changed. Listeners can prevent the change with
+   `veto()`.
+
+.. confval:: \Extcode\Cart\Event\Order\AfterRefundStatusChangeEvent
+
+   This event is triggered by the `RefundStatusChangeService` after the status
+   of a refund was changed and written to the order history, before the
+   payment status of the order is derived.
+
 .. confval:: `Extcode\Cart\Event\Order\UpdateServiceEvent
 
    This event is triggered when the payment or shipping status of an order is

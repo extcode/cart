@@ -37,8 +37,49 @@ final readonly class Refund
         public string $creditNoteNumber = '',
         public ?DateTimeImmutable $creditNoteDate = null,
         public string $note = '',
+        /**
+         * Why the refund was created although a check failed or a listener vetoed.
+         */
+        public string $overrideReason = '',
         public int $uid = 0,
     ) {
+    }
+
+    public function isFinal(): bool
+    {
+        return RefundStatus::isFinal($this->status);
+    }
+
+    public function withStatus(string $status): self
+    {
+        return new self(
+            $this->orderItemUid,
+            $status,
+            $this->lines,
+            $this->reversalUid,
+            $this->transactionId,
+            $this->creditNoteNumber,
+            $this->creditNoteDate,
+            $this->note,
+            $this->overrideReason,
+            $this->uid,
+        );
+    }
+
+    public function withOverrideReason(string $overrideReason): self
+    {
+        return new self(
+            $this->orderItemUid,
+            $this->status,
+            $this->lines,
+            $this->reversalUid,
+            $this->transactionId,
+            $this->creditNoteNumber,
+            $this->creditNoteDate,
+            $this->note,
+            $overrideReason,
+            $this->uid,
+        );
     }
 
     public function getGross(): float

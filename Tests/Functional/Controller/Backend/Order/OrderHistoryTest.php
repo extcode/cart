@@ -14,6 +14,11 @@ namespace Extcode\Cart\Tests\Functional\Controller\Backend\Order;
 use Codappix\Typo3PhpDatasets\PhpDataSet;
 use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\Refund;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundLine;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundLineType;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
@@ -100,12 +105,20 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
             new OrderChange(1, 'invoice_status', 'open', 'sent', new DateTimeImmutable(), OrderChangeSource::Cli, subject: 'invoice:7')
         );
 
+        $refundCreationService = $this->get(RefundCreationService::class);
+        self::assertInstanceOf(RefundCreationService::class, $refundCreationService);
+        $refundCreationService->create(
+            new Refund(1, RefundStatus::PENDING, [new RefundLine(RefundLineType::Free, 5.0, 4.20, 0.80, 1, 'Goodwill')], creditNoteNumber: 'CN-1'),
+            source: OrderChangeSource::Backend
+        );
+
         $html = self::normalizeWhitespace((string) self::dispatchShowAction(1)->getBody());
 
         preg_match_all('/<tr> <td>[^<]*<\/td> <td>([^<]*)<\/td> <td>(.*?)<\/td> <td>[^<]*<\/td> <td>[^<]*<\/td> <td>[^<]*<\/td> <\/tr>/', $html, $rowMatches, PREG_SET_ORDER);
         self::assertSame(
             [
                 ['invoice_status', ['invoice:7']],
+                ['Refund status', ['Refund CN-1', 'Amount: 5.00']],
                 ['Condition and restocking', ['Return R-1', '1 × Book (used, restock)']],
                 ['Return status', ['Return R-1']],
                 ['Return status', ['Return R-1', 'Reason: Broken on arrival', '1 × Book']],
