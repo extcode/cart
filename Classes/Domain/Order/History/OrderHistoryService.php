@@ -140,6 +140,9 @@ final readonly class OrderHistoryService
                 $details[] = self::translate($languageKey, [$value]) ?? $value;
             }
         }
+        if (($orderChange->data['correction'] ?? false) === true) {
+            $details[] = self::translate('details.correction') ?? 'correction';
+        }
 
         return $details;
     }

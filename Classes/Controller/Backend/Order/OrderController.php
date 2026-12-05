@@ -355,7 +355,10 @@ class OrderController extends ActionController
             'orderProductsByUid' => $orderProductsByUid,
             'shipmentStatusOptions' => $shipmentStatusOptions,
             'newShipmentStatusOptions' => $newShipmentStatusOptions,
+            'shippedShipmentStatuses' => implode(',', ShipmentStatus::SHIPPED_STATUSES),
+            'shipmentCorrectionConfirmation' => ShipmentController::getCorrectionConfirmation($orderItem),
         ]);
+        $this->pageRenderer->loadJavaScriptModule('@extcode/cart/shipment-correction.js');
     }
 
     private function assignOrderReturns(Item $orderItem): void

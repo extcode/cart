@@ -20,6 +20,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\ShipmentProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatusChangeService;
+use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -112,7 +113,8 @@ final class ShipmentController extends AbstractFulfillmentController
         Item $orderItem,
         int $shipment = 0,
         string $status = '',
-        string $fromStatus = ''
+        string $fromStatus = '',
+        string $correctionConfirmation = ''
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
@@ -129,16 +131,47 @@ final class ShipmentController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $result = $this->shipmentStatusChangeService->change($storedShipment, $status, $fromStatus, request: $this->request);
-
-        $this->addFlashMessagesOfStatusChange(
-            $result->shipmentStatusChange,
+        $isConfirmed = trim($correctionConfirmation) === self::getCorrectionConfirmation($orderItem);
+        $result = $this->shipmentStatusChangeService->change(
+            $storedShipment,
             $status,
-            'tx_cart.controller.order.action.update_shipment_action.'
+            $fromStatus,
+            request: $this->request,
+            isCorrection: $isConfirmed
         );
+
+        $labelPrefix = 'tx_cart.controller.order.action.update_shipment_action.';
+        if ($result->returnedOrderProductUids !== []) {
+            $this->addFlashMessage(
+                self::translate(
+                    $labelPrefix . 'correction_returned_products',
+                    [implode(', ', self::findProductTitles($orderItem, $result->returnedOrderProductUids))]
+                ),
+                '',
+                ContextualFeedbackSeverity::WARNING
+            );
+        } elseif (!$isConfirmed && $result->shipmentStatusChange->outcome === StatusChangeOutcome::NotAllowed && ShipmentStatus::isCorrection($fromStatus, $status)) {
+            $this->addFlashMessage(
+                self::translate($labelPrefix . 'correction_not_confirmed', [$status]),
+                '',
+                ContextualFeedbackSeverity::WARNING
+            );
+        } else {
+            $this->addFlashMessagesOfStatusChange($result->shipmentStatusChange, $status, $labelPrefix);
+        }
         $this->reportShippingStatusChange($result->shippingStatusChange, $orderItem);
 
         return $this->redirectToOrder($orderItem);
+    }
+
+    /**
+     * The editor enters it to confirm the correction of a shipped shipment.
+     */
+    public static function getCorrectionConfirmation(Item $orderItem): string
+    {
+        $orderNumber = (string) $orderItem->getOrderNumber();
+
+        return $orderNumber !== '' ? $orderNumber : (string) $orderItem->getUid();
     }
 
     // the tracking URL is rendered as link, e.g. a javascript: URL must not get there
