@@ -22,7 +22,7 @@ use UnexpectedValueException;
 #[CoversClass(OrderStatusConfigurationBuilder::class)]
 final class OrderStatusConfigurationBuilderTest extends UnitTestCase
 {
-    private const CART_PAYMENT_STATUS = ['open', 'pending', 'paid', 'canceled'];
+    private const CART_PAYMENT_STATUS = ['open', 'pending', 'paid', 'partially_refunded', 'refunded', 'canceled'];
 
     private const CART_SHIPPING_STATUS = ['open', 'on_hold', 'in_process', 'partially_shipped', 'shipped', 'not_required', 'canceled'];
 
@@ -61,7 +61,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
     public function buildReturnsAllServiceTypesWithoutAnyConfiguration(): void
     {
         self::assertSame(
-            ['payment' => [], 'shipping' => [], 'shipment' => [], 'cancellation' => [], 'return' => []],
+            ['payment' => [], 'shipping' => [], 'shipment' => [], 'cancellation' => [], 'return' => [], 'refund' => []],
             $this->subject->build([])
         );
     }
@@ -97,18 +97,18 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['new', 'open', 'pending', 'paid', 'canceled'],
+            'expectedPaymentStatus' => ['new', 'open', 'pending', 'paid', 'partially_refunded', 'refunded', 'canceled'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
         yield 'payment status between two status' => [
             'configurations' => [
                 'my_ext' => [
                     'payment' => [
-                        'refunded' => ['label' => 'Refunded', 'after' => ['paid'], 'before' => ['canceled']],
+                        'captured' => ['label' => 'Captured', 'after' => ['paid'], 'before' => ['canceled']],
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'refunded', 'canceled'],
+            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'captured', 'partially_refunded', 'refunded', 'canceled'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
         yield 'payment status after the last status' => [
@@ -119,7 +119,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'canceled', 'chargeback'],
+            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'partially_refunded', 'refunded', 'canceled', 'chargeback'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
         yield 'shipping status before the first status' => [
@@ -160,7 +160,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                 'my_ext' => [
                     'payment' => [
                         'chargeback' => ['label' => 'Chargeback', 'after' => ['canceled']],
-                        'refunded' => ['label' => 'Refunded', 'after' => ['paid'], 'before' => ['canceled']],
+                        'captured' => ['label' => 'Captured', 'after' => ['paid'], 'before' => ['canceled']],
                         'new' => ['label' => 'New', 'before' => ['open']],
                     ],
                     'shipping' => [
@@ -170,51 +170,51 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['new', 'open', 'pending', 'paid', 'refunded', 'canceled', 'chargeback'],
+            'expectedPaymentStatus' => ['new', 'open', 'pending', 'paid', 'captured', 'partially_refunded', 'refunded', 'canceled', 'chargeback'],
             'expectedShippingStatus' => ['ordered', 'open', 'on_hold', 'in_process', 'packed', 'partially_shipped', 'shipped', 'not_required', 'canceled', 'delivered'],
         ];
         yield 'two status between the same two status' => [
             'configurations' => [
                 'my_ext' => [
                     'payment' => [
-                        'refunded' => ['label' => 'Refunded', 'after' => ['partially_refunded'], 'before' => ['canceled']],
-                        'partially_refunded' => ['label' => 'Partially refunded', 'after' => ['paid'], 'before' => ['refunded']],
+                        'captured' => ['label' => 'Captured', 'after' => ['partially_captured'], 'before' => ['canceled']],
+                        'partially_captured' => ['label' => 'Partially captured', 'after' => ['paid'], 'before' => ['captured']],
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'partially_refunded', 'refunded', 'canceled'],
+            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'partially_captured', 'captured', 'partially_refunded', 'refunded', 'canceled'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
         yield 'status relative to the status of another extension' => [
             'configurations' => [
                 'my_ext' => [
                     'payment' => [
-                        'refunded' => ['label' => 'Refunded', 'after' => ['paid'], 'before' => ['canceled']],
+                        'captured' => ['label' => 'Captured', 'after' => ['paid'], 'before' => ['canceled']],
                     ],
                 ],
                 'my_other_ext' => [
                     'payment' => [
-                        'partially_refunded' => ['label' => 'Partially refunded', 'after' => ['paid'], 'before' => ['refunded']],
+                        'partially_captured' => ['label' => 'Partially captured', 'after' => ['paid'], 'before' => ['captured']],
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'partially_refunded', 'refunded', 'canceled'],
+            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'partially_captured', 'captured', 'partially_refunded', 'refunded', 'canceled'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
         yield 'status relative to the status of an extension loaded later' => [
             'configurations' => [
                 'my_ext' => [
                     'payment' => [
-                        'partially_refunded' => ['label' => 'Partially refunded', 'after' => ['paid'], 'before' => ['refunded']],
+                        'partially_captured' => ['label' => 'Partially captured', 'after' => ['paid'], 'before' => ['captured']],
                     ],
                 ],
                 'my_other_ext' => [
                     'payment' => [
-                        'refunded' => ['label' => 'Refunded', 'after' => ['paid'], 'before' => ['canceled']],
+                        'captured' => ['label' => 'Captured', 'after' => ['paid'], 'before' => ['canceled']],
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'partially_refunded', 'refunded', 'canceled'],
+            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'partially_captured', 'captured', 'partially_refunded', 'refunded', 'canceled'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
         yield 'status of cart moved by another extension' => [
@@ -225,7 +225,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['open', 'canceled', 'pending', 'paid'],
+            'expectedPaymentStatus' => ['open', 'canceled', 'pending', 'paid', 'partially_refunded', 'refunded'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
         yield 'status of cart with a changed label keeps its position' => [
@@ -239,15 +239,26 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
             'expectedPaymentStatus' => self::CART_PAYMENT_STATUS,
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
+        yield 'status of cart which an extension registered before keeps the position of the extension' => [
+            'configurations' => [
+                'my_ext' => [
+                    'payment' => [
+                        'refunded' => ['label' => 'Refunded', 'after' => ['paid'], 'before' => ['canceled']],
+                    ],
+                ],
+            ],
+            'expectedPaymentStatus' => self::CART_PAYMENT_STATUS,
+            'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
+        ];
         yield 'reference to a status which is not registered is ignored' => [
             'configurations' => [
                 'my_ext' => [
                     'payment' => [
-                        'refunded' => ['label' => 'Refunded', 'after' => ['paid', 'not_registered'], 'before' => ['canceled']],
+                        'captured' => ['label' => 'Captured', 'after' => ['paid', 'not_registered'], 'before' => ['canceled']],
                     ],
                 ],
             ],
-            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'refunded', 'canceled'],
+            'expectedPaymentStatus' => ['open', 'pending', 'paid', 'captured', 'partially_refunded', 'refunded', 'canceled'],
             'expectedShippingStatus' => self::CART_SHIPPING_STATUS,
         ];
     }
@@ -299,42 +310,42 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
         yield 'unknown service type' => [
             'configurations' => ['my_ext' => ['invoice' => []]],
             'expectedException' => new UnexpectedValueException(
-                'The Configuration/OrderStatus.php of the package "my_ext" contains the unknown service type "invoice", allowed are "payment", "shipping", "shipment", "cancellation", "return".',
+                'The Configuration/OrderStatus.php of the package "my_ext" contains the unknown service type "invoice", allowed are "payment", "shipping", "shipment", "cancellation", "return", "refund".',
                 1795068607
             ),
         ];
         yield 'status of a service type are no array' => [
-            'configurations' => ['my_ext' => ['payment' => 'refunded']],
+            'configurations' => ['my_ext' => ['payment' => 'captured']],
             'expectedException' => new UnexpectedValueException(
                 'The payment status of the Configuration/OrderStatus.php of the package "my_ext" must be an array.',
                 1795068608
             ),
         ];
         yield 'status without label' => [
-            'configurations' => ['my_ext' => ['payment' => ['refunded' => ['after' => ['paid']]]]],
+            'configurations' => ['my_ext' => ['payment' => ['captured' => ['after' => ['paid']]]]],
             'expectedException' => new UnexpectedValueException(
-                'The payment status "refunded" has no label.',
+                'The payment status "captured" has no label.',
                 1795068609
             ),
         ];
         yield 'invalid identifier' => [
-            'configurations' => ['my_ext' => ['payment' => ['Refunded' => ['label' => 'Refunded']]]],
+            'configurations' => ['my_ext' => ['payment' => ['Captured' => ['label' => 'Captured']]]],
             'expectedException' => new UnexpectedValueException(
-                'The payment status "Refunded" of the Configuration/OrderStatus.php of the package "my_ext" has an invalid identifier, it must match /^[a-z][a-z0-9_]*$/.',
+                'The payment status "Captured" of the Configuration/OrderStatus.php of the package "my_ext" has an invalid identifier, it must match /^[a-z][a-z0-9_]*$/.',
                 1795068610
             ),
         ];
         yield 'status is no array' => [
-            'configurations' => ['my_ext' => ['payment' => ['refunded' => 'Refunded']]],
+            'configurations' => ['my_ext' => ['payment' => ['captured' => 'Captured']]],
             'expectedException' => new UnexpectedValueException(
-                'The payment status "refunded" of the Configuration/OrderStatus.php of the package "my_ext" must be an array.',
+                'The payment status "captured" of the Configuration/OrderStatus.php of the package "my_ext" must be an array.',
                 1795068611
             ),
         ];
         yield 'unknown key' => [
-            'configurations' => ['my_ext' => ['payment' => ['refunded' => ['label' => 'Refunded', 'sorting' => 10]]]],
+            'configurations' => ['my_ext' => ['payment' => ['captured' => ['label' => 'Captured', 'sorting' => 10]]]],
             'expectedException' => new UnexpectedValueException(
-                'The payment status "refunded" of the Configuration/OrderStatus.php of the package "my_ext" contains the unknown keys "sorting", allowed are "label", "before", "after".',
+                'The payment status "captured" of the Configuration/OrderStatus.php of the package "my_ext" contains the unknown keys "sorting", allowed are "label", "before", "after".',
                 1795068612
             ),
         ];
@@ -353,7 +364,7 @@ final class OrderStatusConfigurationBuilderTest extends UnitTestCase
             ),
         ];
         yield 'cycle' => [
-            'configurations' => ['my_ext' => ['payment' => ['refunded' => ['label' => 'Refunded', 'after' => ['canceled'], 'before' => ['paid']]]]],
+            'configurations' => ['my_ext' => ['payment' => ['captured' => ['label' => 'Captured', 'after' => ['canceled'], 'before' => ['paid']]]]],
             'expectedException' => new UnexpectedValueException(
                 'The payment status cannot be ordered: Your dependencies have cycles.',
                 1795068615

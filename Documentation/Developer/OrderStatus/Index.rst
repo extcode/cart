@@ -7,26 +7,29 @@ Payment and shipping status
 ===========================
 
 Every order has a payment status and a shipping status, every shipment
-(partial delivery), cancellation and return of an order has its own status.
-EXT:cart registers these status:
+(partial delivery), cancellation, return and refund of an order has its own
+status. EXT:cart registers these status:
 
 ============  ===============================================================
 Type          Status in their order
 ============  ===============================================================
-payment       ``open``, ``pending``, ``paid``, ``canceled``
+payment       ``open``, ``pending``, ``paid``, ``partially_refunded``,
+              ``refunded``, ``canceled``
 shipping      ``open``, ``on_hold``, ``in_process``, ``partially_shipped``,
               ``shipped``, ``not_required``, ``canceled``
 shipment      ``open``, ``in_process``, ``shipped``, ``delivered``, ``canceled``
 cancellation  ``requested``, ``accepted``, ``rejected``
 return        ``requested``, ``received``, ``accepted``, ``rejected``
+refund        ``pending``, ``refunded``, ``failed``
 ============  ===============================================================
 
 The identifiers of these status are available as constants of
 ``\Extcode\Cart\Domain\Order\Status\PaymentStatus``,
 ``\Extcode\Cart\Domain\Order\Status\ShippingStatus``,
-``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus``,
-``\Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus`` and
-``\Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus``, e.g.
+``\Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus``,
+``\Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus``,
+``\Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus`` and
+``\Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatus``, e.g.
 ``PaymentStatus::PAID``. The constants only name the status of EXT:cart.
 
 The payment and the shipping of an order tell whether they have one of the
@@ -42,7 +45,7 @@ shipping   ``isOpen()``, ``isOnHold()``, ``isInProcess()``, ``isShipped()``
 Compare the status registered by other extensions with ``getStatus()``.
 
 The status are no enum, so your own extension can register further status,
-e.g. ``refunded`` for the payment or ``delivered`` for the shipping. The
+e.g. ``authorized`` for the payment or ``delivered`` for the shipping. The
 registered status are used in the backend module (the filter of the order
 list, the label in the order list and the select in the order details), in
 the order details in the frontend and in the TCA of the payment and the
@@ -53,7 +56,7 @@ Register own status
 
 Add a file :file:`Configuration/OrderStatus.php` to your extension. It
 returns the status by type (``payment``, ``shipping``, ``shipment``,
-``cancellation`` or ``return``) and
+``cancellation``, ``return`` or ``refund``) and
 identifier. The identifier is stored in the database, it consists of lower
 case letters, digits and underscores and starts with a letter.
 
@@ -67,10 +70,10 @@ case letters, digits and underscores and starts with a letter.
 
     return [
         'payment' => [
-            'refunded' => [
-                'label' => 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:payment.status.refunded',
-                'after' => [PaymentStatus::PAID],
-                'before' => [PaymentStatus::CANCELED],
+            'authorized' => [
+                'label' => 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:payment.status.authorized',
+                'after' => [PaymentStatus::PENDING],
+                'before' => [PaymentStatus::PAID],
             ],
         ],
         'shipping' => [

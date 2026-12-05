@@ -17,7 +17,7 @@ as ``accepted`` or by a status change, the new event
 or return.
 
 The event contains the cancellation or return and a
-``\Extcode\Cart\Domain\Order\Fulfillment\RestockProduct`` for each of its
+``\Extcode\Cart\Domain\Order\Fulfillment\Reversal\RestockProduct`` for each of its
 products with the restock flag: the count, the condition and the data of the
 ordered product the product extensions find their stock with (product type,
 product id, identifier of the backend variant, SKU). Whoever creates the
@@ -25,8 +25,8 @@ cancellation or return decides per product whether it is restocked.
 
 The event is dispatched after the database transaction. Listeners report
 problems with ``addError()``, e.g. a product which no longer exists. The
-errors are returned in the result of the ``OrderReturnCreationService`` and
-the ``OrderReturnStatusChangeService``, the cancellation or return stays
+errors are returned in the result of the ``ReversalCreationService`` and
+the ``ReversalStatusChangeService``, the cancellation or return stays
 ``accepted``.
 
 Ordered products of backend variants store the product id of their product

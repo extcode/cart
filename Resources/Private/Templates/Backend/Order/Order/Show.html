@@ -46,9 +46,9 @@
             </div>
             <div class="card p-4 mt-3">
                 <h4>
-                    <f:translate key="tx_cart.backend.order.order_returns"/>
+                    <f:translate key="tx_cart.backend.order.reversals"/>
                 </h4>
-                <f:render partial="Backend/Order/Show/OrderReturns" arguments="{_all}"/>
+                <f:render partial="Backend/Order/Show/Reversals" arguments="{_all}"/>
             </div>
         </f:if>
         <f:if condition="{orderHistory}">

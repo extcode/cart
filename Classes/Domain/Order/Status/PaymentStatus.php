@@ -26,5 +26,9 @@ final class PaymentStatus
 
     public const PAID = 'paid';
 
+    public const PARTIALLY_REFUNDED = 'partially_refunded';
+
+    public const REFUNDED = 'refunded';
+
     public const CANCELED = 'canceled';
 }

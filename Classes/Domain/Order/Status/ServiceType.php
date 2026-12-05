@@ -22,4 +22,5 @@ enum ServiceType: string
     case Shipment = 'shipment';
     case Cancellation = 'cancellation';
     case Return = 'return';
+    case Refund = 'refund';
 }

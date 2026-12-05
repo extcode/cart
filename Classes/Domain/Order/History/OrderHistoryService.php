@@ -12,12 +12,12 @@ namespace Extcode\Cart\Domain\Order\History;
  */
 
 use DateTimeImmutable;
-use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
-use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\Shipment;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
@@ -38,7 +38,7 @@ final readonly class OrderHistoryService
         private OrderChangeRepository $orderChangeRepository,
         private OrderStatusRegistry $orderStatusRegistry,
         private ShipmentRepository $shipmentRepository,
-        private OrderReturnRepository $orderReturnRepository,
+        private ReversalRepository $reversalRepository,
         private ConnectionPool $connectionPool,
     ) {
     }
@@ -71,7 +71,7 @@ final readonly class OrderHistoryService
     }
 
     /**
-     * @return array<string, OrderReturn|Shipment> by the subject of their order changes
+     * @return array<string, Reversal|Shipment> by the subject of their order changes
      */
     private function findSubjects(int $orderItemUid): array
     {
@@ -79,8 +79,8 @@ final readonly class OrderHistoryService
         foreach ($this->shipmentRepository->findByOrderItem($orderItemUid) as $shipment) {
             $subjects[$shipment->getOrderChangeSubject()] = $shipment;
         }
-        foreach ($this->orderReturnRepository->findByOrderItem($orderItemUid) as $orderReturn) {
-            $subjects[$orderReturn->getOrderChangeSubject()] = $orderReturn;
+        foreach ($this->reversalRepository->findByOrderItem($orderItemUid) as $reversal) {
+            $subjects[$reversal->getOrderChangeSubject()] = $reversal;
         }
 
         return $subjects;
@@ -109,7 +109,7 @@ final readonly class OrderHistoryService
      *
      * @return list<string>
      */
-    private static function getDetails(OrderChange $orderChange, null|OrderReturn|Shipment $subject, array $orderProductTitles): array
+    private static function getDetails(OrderChange $orderChange, null|Reversal|Shipment $subject, array $orderProductTitles): array
     {
         $details = [];
         if ($subject !== null) {
@@ -120,7 +120,7 @@ final readonly class OrderHistoryService
         }
 
         $isCreation = $orderChange->oldValue === '' && $orderChange->newValue !== '';
-        if ($isCreation && $subject instanceof OrderReturn && $subject->reason !== '') {
+        if ($isCreation && $subject instanceof Reversal && $subject->reason !== '') {
             $details[] = self::translate('details.reason', [$subject->reason]) ?? $subject->reason;
         }
 
@@ -160,7 +160,7 @@ final readonly class OrderHistoryService
         $condition = ItemCondition::tryFrom(self::toString($product['condition'] ?? ''));
         if ($condition !== null) {
             $labels[] = LocalizationUtility::translate(
-                'LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_return_product.item_condition.' . $condition->value
+                'LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_reversal_product.item_condition.' . $condition->value
             ) ?? $condition->value;
         }
         $restockKey = $product['restock'] === true ? 'details.restock' : 'details.no_restock';
@@ -169,7 +169,7 @@ final readonly class OrderHistoryService
         return ' (' . implode(', ', $labels) . ')';
     }
 
-    private static function getSubjectLabel(OrderReturn|Shipment $subject): string
+    private static function getSubjectLabel(Reversal|Shipment $subject): string
     {
         if ($subject instanceof Shipment) {
             $carrier = implode(', ', array_filter([$subject->carrier, $subject->trackingNumber], static fn (string $value): bool => $value !== ''));
@@ -179,7 +179,7 @@ final readonly class OrderHistoryService
         }
 
         $identifier = $subject->returnNumber === '' ? '#' . $subject->uid : $subject->returnNumber;
-        $languageKey = $subject->type === OrderReturnType::Cancellation ? 'subject.cancellation' : 'subject.return';
+        $languageKey = $subject->type === ReversalType::Cancellation ? 'subject.cancellation' : 'subject.return';
 
         return self::translate($languageKey, [$identifier]) ?? $identifier;
     }
@@ -202,6 +202,7 @@ final readonly class OrderHistoryService
             OrderChangeType::SHIPMENT_STATUS => ServiceType::Shipment,
             OrderChangeType::CANCELLATION_STATUS => ServiceType::Cancellation,
             OrderChangeType::RETURN_STATUS => ServiceType::Return,
+            OrderChangeType::REFUND_STATUS => ServiceType::Refund,
             default => null,
         };
         if ($serviceType === null) {

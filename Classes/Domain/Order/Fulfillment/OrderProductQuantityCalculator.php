@@ -11,6 +11,10 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
@@ -21,7 +25,7 @@ final readonly class OrderProductQuantityCalculator
     public function __construct(
         private ConnectionPool $connectionPool,
         private ShipmentRepository $shipmentRepository,
-        private OrderReturnRepository $orderReturnRepository,
+        private ReversalRepository $reversalRepository,
     ) {
     }
 
@@ -39,18 +43,18 @@ final readonly class OrderProductQuantityCalculator
                 }
             }
         }
-        foreach ($this->orderReturnRepository->findByOrderItem($orderItemUid) as $orderReturn) {
-            if ($orderReturn->isRejected()) {
+        foreach ($this->reversalRepository->findByOrderItem($orderItemUid) as $reversal) {
+            if ($reversal->isRejected()) {
                 continue;
             }
-            [$unrejectedCountName, $acceptedCountName] = match ($orderReturn->type) {
-                OrderReturnType::Cancellation => ['countInUnrejectedCancellations', 'canceledCount'],
-                OrderReturnType::Return => ['countInUnrejectedReturns', 'returnedCount'],
+            [$unrejectedCountName, $acceptedCountName] = match ($reversal->type) {
+                ReversalType::Cancellation => ['countInUnrejectedCancellations', 'canceledCount'],
+                ReversalType::Return => ['countInUnrejectedReturns', 'returnedCount'],
             };
-            foreach ($orderReturn->products as $orderReturnProduct) {
-                self::addCount($counts, $unrejectedCountName, $orderReturnProduct->orderProductUid, $orderReturnProduct->count);
-                if ($orderReturn->isAccepted()) {
-                    self::addCount($counts, $acceptedCountName, $orderReturnProduct->orderProductUid, $orderReturnProduct->count);
+            foreach ($reversal->products as $reversalProduct) {
+                self::addCount($counts, $unrejectedCountName, $reversalProduct->orderProductUid, $reversalProduct->count);
+                if ($reversal->isAccepted()) {
+                    self::addCount($counts, $acceptedCountName, $reversalProduct->orderProductUid, $reversalProduct->count);
                 }
             }
         }

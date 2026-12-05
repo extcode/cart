@@ -214,28 +214,28 @@ events:
    status of a shipment was changed and written to the order history, before
    the shipping status of the order is derived from its shipments.
 
-.. confval:: \Extcode\Cart\Event\Order\BeforeOrderReturnCreationEvent
+.. confval:: \Extcode\Cart\Event\Order\BeforeReversalCreationEvent
 
-   This event is triggered by the `OrderReturnCreationService` before a
+   This event is triggered by the `ReversalCreationService` before a
    cancellation or a return is created. Listeners can prevent the creation
    with `veto()`; an editor in the backend may override a veto with a reason.
    EXT:cart vetoes products which are not cancelable or not returnable with
    the listener `cart--order--fulfillment--veto-not-cancelable-or-not-returnable-products`.
 
-.. confval:: \Extcode\Cart\Event\Order\AfterOrderReturnCreationEvent
+.. confval:: \Extcode\Cart\Event\Order\AfterReversalCreationEvent
 
-   This event is triggered by the `OrderReturnCreationService` after a
+   This event is triggered by the `ReversalCreationService` after a
    cancellation or a return was created and written to the order history.
 
-.. confval:: \Extcode\Cart\Event\Order\BeforeOrderReturnStatusChangeEvent
+.. confval:: \Extcode\Cart\Event\Order\BeforeReversalStatusChangeEvent
 
-   This event is triggered by the `OrderReturnStatusChangeService` before the
+   This event is triggered by the `ReversalStatusChangeService` before the
    status of a cancellation or a return is changed. Listeners can prevent the
    change with `veto()`.
 
-.. confval:: \Extcode\Cart\Event\Order\AfterOrderReturnStatusChangeEvent
+.. confval:: \Extcode\Cart\Event\Order\AfterReversalStatusChangeEvent
 
-   This event is triggered by the `OrderReturnStatusChangeService` after the
+   This event is triggered by the `ReversalStatusChangeService` after the
    status of a cancellation or a return was changed and written to the order
    history, before the shipping status of the order is derived.
 

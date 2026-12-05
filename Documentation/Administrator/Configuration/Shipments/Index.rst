@@ -38,7 +38,7 @@ With the feature toggle:
    history marks the change as correction. It is refused while products of
    the shipment are in returns which are not rejected. Other extensions pass
    ``isCorrection: true`` to
-   ``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatusChangeService::change()``.
+   ``\Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatusChangeService::change()``.
 *  An order without shippable products gets the shipping status
    ``not_required``. Products are shippable unless they are virtual products
    in the cart; product extensions may change that, e.g. EXT:cart_products

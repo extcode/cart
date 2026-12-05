@@ -11,29 +11,29 @@ namespace Extcode\Cart\EventListener\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
-use Extcode\Cart\Event\Order\BeforeOrderReturnCreationEvent;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Event\Order\BeforeReversalCreationEvent;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 final readonly class VetoNotCancelableOrNotReturnableProducts
 {
-    private const LANGUAGE_KEY_PREFIX = 'tx_cart.backend.order.order_return.veto.';
+    private const LANGUAGE_KEY_PREFIX = 'tx_cart.backend.order.reversal.veto.';
 
-    public function __invoke(BeforeOrderReturnCreationEvent $event): void
+    public function __invoke(BeforeReversalCreationEvent $event): void
     {
-        $orderReturn = $event->getOrderReturn();
+        $reversal = $event->getReversal();
         $orderProductQuantities = $event->getOrderProductQuantities();
-        foreach ($orderReturn->products as $orderReturnProduct) {
-            $orderProductQuantity = $orderProductQuantities->findByOrderProductUid($orderReturnProduct->orderProductUid);
+        foreach ($reversal->products as $reversalProduct) {
+            $orderProductQuantity = $orderProductQuantities->findByOrderProductUid($reversalProduct->orderProductUid);
             if ($orderProductQuantity === null) {
                 continue;
             }
-            if ($orderReturn->type === OrderReturnType::Cancellation && !$orderProductQuantity->isCancelable) {
+            if ($reversal->type === ReversalType::Cancellation && !$orderProductQuantity->isCancelable) {
                 $event->veto(self::translate('not_cancelable'));
 
                 return;
             }
-            if ($orderReturn->type === OrderReturnType::Return && !$orderProductQuantity->isReturnable) {
+            if ($reversal->type === ReversalType::Return && !$orderProductQuantity->isReturnable) {
                 $event->veto(self::translate('not_returnable'));
 
                 return;

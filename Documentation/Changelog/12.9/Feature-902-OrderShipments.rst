@@ -22,16 +22,16 @@ the backend UI in :doc:`Feature-907-ShipmentsInTheBackendOrderView`.
 
 Shipments are no Extbase models. They are only written by services in
 database transactions, so integrators cannot change them by accident. The
-readonly objects ``\Extcode\Cart\Domain\Order\Fulfillment\Shipment`` and
-``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentProduct`` are read and stored by
-``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository``. The TCA of both
+readonly objects ``\Extcode\Cart\Domain\Order\Fulfillment\Shipment\Shipment`` and
+``\Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentProduct`` are read and stored by
+``\Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository``. The TCA of both
 tables is read only, the shipments are shown in the order item record.
 
 New status (see :ref:`developer-order-status`):
 
 *  The new type ``shipment`` with the status ``open``, ``in_process``,
    ``shipped``, ``delivered`` and ``canceled``
-   (``\Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus``). Extensions
+   (``\Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus``). Extensions
    register further shipment status in :file:`Configuration/OrderStatus.php`.
 *  The shipping status ``partially_shipped`` and ``not_required`` (no ordered
    product is shippable).

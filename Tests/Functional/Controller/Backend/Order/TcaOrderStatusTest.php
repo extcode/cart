@@ -30,6 +30,8 @@ final class TcaOrderStatusTest extends AbstractOrderStatusTestCase
         PaymentStatus::OPEN => 'open',
         PaymentStatus::PENDING => 'pending',
         PaymentStatus::PAID => 'paid',
+        PaymentStatus::PARTIALLY_REFUNDED => 'partially refunded',
+        PaymentStatus::REFUNDED => 'refunded',
         PaymentStatus::CANCELED => 'canceled',
         'refunded_via_tca' => 'Refunded via TCA',
     ];

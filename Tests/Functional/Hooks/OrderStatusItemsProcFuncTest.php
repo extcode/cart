@@ -11,10 +11,11 @@ namespace Extcode\Cart\Tests\Functional\Hooks;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
-use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use Extcode\Cart\Hooks\OrderStatusItemsProcFunc;
@@ -26,7 +27,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * The status field of the payment, the shipping, the shipment and the cancellation or return in the TCA (e.g. the list
+ * The status field of the payment, the shipping, the shipment, the cancellation or return and the refund in the TCA (e.g. the list
  * module) contains the registered status of cart and of other extensions,
  * see Tests/Fixtures/cart_order_status/Configuration/OrderStatus.php.
  */
@@ -87,6 +88,7 @@ final class OrderStatusItemsProcFuncTest extends FunctionalTestCase
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_payment.status.open', 'value' => PaymentStatus::OPEN],
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_payment.status.pending', 'value' => PaymentStatus::PENDING],
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_payment.status.paid', 'value' => PaymentStatus::PAID],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_payment.status.partially_refunded', 'value' => PaymentStatus::PARTIALLY_REFUNDED],
                 ['label' => $ownLLL . 'payment.status.refunded', 'value' => 'refunded'],
                 ['label' => $cartLLL . 'tx_cart_domain_model_order_payment.status.canceled', 'value' => PaymentStatus::CANCELED],
                 ['label' => $ownLLL . 'payment.status.chargeback', 'value' => 'chargeback'],
@@ -118,23 +120,31 @@ final class OrderStatusItemsProcFuncTest extends FunctionalTestCase
             ],
         ];
         yield 'cancellation' => [
-            'table' => 'tx_cart_domain_model_order_return',
+            'table' => 'tx_cart_domain_model_order_reversal',
             'expectedItems' => [
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.requested', 'value' => CancellationStatus::REQUESTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.accepted', 'value' => CancellationStatus::ACCEPTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.rejected', 'value' => CancellationStatus::REJECTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.requested', 'value' => CancellationStatus::REQUESTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.accepted', 'value' => CancellationStatus::ACCEPTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.rejected', 'value' => CancellationStatus::REJECTED],
             ],
-            'recordType' => OrderReturnType::Cancellation->value,
+            'recordType' => ReversalType::Cancellation->value,
         ];
         yield 'return' => [
-            'table' => 'tx_cart_domain_model_order_return',
+            'table' => 'tx_cart_domain_model_order_reversal',
             'expectedItems' => [
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.requested', 'value' => ReturnStatus::REQUESTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.received', 'value' => ReturnStatus::RECEIVED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.accepted', 'value' => ReturnStatus::ACCEPTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.rejected', 'value' => ReturnStatus::REJECTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.requested', 'value' => ReturnStatus::REQUESTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.received', 'value' => ReturnStatus::RECEIVED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.accepted', 'value' => ReturnStatus::ACCEPTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.rejected', 'value' => ReturnStatus::REJECTED],
             ],
-            'recordType' => OrderReturnType::Return->value,
+            'recordType' => ReversalType::Return->value,
+        ];
+        yield 'refund' => [
+            'table' => 'tx_cart_domain_model_order_refund',
+            'expectedItems' => [
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_refund.status.pending', 'value' => RefundStatus::PENDING],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_refund.status.refunded', 'value' => RefundStatus::REFUNDED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_refund.status.failed', 'value' => RefundStatus::FAILED],
+            ],
         ];
     }
 }

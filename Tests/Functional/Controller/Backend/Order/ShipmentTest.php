@@ -13,7 +13,7 @@ namespace Extcode\Cart\Tests\Functional\Controller\Backend\Order;
 
 use Codappix\Typo3PhpDatasets\PhpDataSet;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
-use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use PHPUnit\Framework\Attributes\Test;
@@ -279,11 +279,11 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
     {
         $shipmentUid = $this->createShippedShipment();
         (new PhpDataSet())->import([
-            'tx_cart_domain_model_order_return' => [
+            'tx_cart_domain_model_order_reversal' => [
                 ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'item' => 1, 'type' => 'return', 'status' => 'received', 'products' => 1],
             ],
-            'tx_cart_domain_model_order_return_product' => [
-                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'order_return' => 1, 'order_product' => 11, 'count' => 1],
+            'tx_cart_domain_model_order_reversal_product' => [
+                ['uid' => 1, 'pid' => self::ORDER_STORAGE_PID, 'reversal' => 1, 'order_product' => 11, 'count' => 1],
             ],
         ]);
 

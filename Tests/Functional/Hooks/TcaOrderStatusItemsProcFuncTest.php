@@ -74,6 +74,8 @@ final class TcaOrderStatusItemsProcFuncTest extends FunctionalTestCase
                 ['label' => $cartLLL . 'open', 'value' => PaymentStatus::OPEN],
                 ['label' => $cartLLL . 'pending', 'value' => PaymentStatus::PENDING],
                 ['label' => $cartLLL . 'paid', 'value' => PaymentStatus::PAID],
+                ['label' => $cartLLL . 'partially_refunded', 'value' => PaymentStatus::PARTIALLY_REFUNDED],
+                ['label' => $cartLLL . 'refunded', 'value' => PaymentStatus::REFUNDED],
                 ['label' => $cartLLL . 'canceled', 'value' => PaymentStatus::CANCELED],
                 ['label' => 'Refunded via TCA', 'value' => 'refunded_via_tca'],
                 ['label' => 'Added by page TSconfig', 'value' => 'page_tsconfig'],
