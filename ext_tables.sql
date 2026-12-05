@@ -35,7 +35,7 @@ CREATE TABLE tx_cart_domain_model_order_item (
     discounts int(11) unsigned DEFAULT '0' NOT NULL,
     shipping int(11) unsigned DEFAULT '0',
     shipments int(11) unsigned DEFAULT '0' NOT NULL,
-    returns int(11) unsigned DEFAULT '0' NOT NULL,
+    reversals int(11) unsigned DEFAULT '0' NOT NULL,
     payment int(11) unsigned DEFAULT '0',
 
     comment text,
@@ -354,9 +354,9 @@ CREATE TABLE tx_cart_domain_model_order_shipment_product (
 );
 
 #
-# Table structure for table 'tx_cart_domain_model_order_return'
+# Table structure for table 'tx_cart_domain_model_order_reversal'
 #
-CREATE TABLE tx_cart_domain_model_order_return (
+CREATE TABLE tx_cart_domain_model_order_reversal (
     item int(11) unsigned DEFAULT '0' NOT NULL,
 
     type varchar(255) DEFAULT '' NOT NULL,
@@ -373,15 +373,15 @@ CREATE TABLE tx_cart_domain_model_order_return (
 );
 
 #
-# Table structure for table 'tx_cart_domain_model_order_return_product'
+# Table structure for table 'tx_cart_domain_model_order_reversal_product'
 #
-CREATE TABLE tx_cart_domain_model_order_return_product (
-    order_return int(11) unsigned DEFAULT '0' NOT NULL,
+CREATE TABLE tx_cart_domain_model_order_reversal_product (
+    reversal int(11) unsigned DEFAULT '0' NOT NULL,
     order_product int(11) unsigned DEFAULT '0' NOT NULL,
     count int(11) unsigned DEFAULT '0' NOT NULL,
     restock tinyint(4) unsigned DEFAULT '0' NOT NULL,
     item_condition varchar(255) DEFAULT '' NOT NULL,
 
-    KEY order_return (order_return),
+    KEY reversal (reversal),
     KEY order_product (order_product),
 );

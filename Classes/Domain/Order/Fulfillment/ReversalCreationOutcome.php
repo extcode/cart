@@ -11,15 +11,15 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
-enum OrderReturnCreationOutcome
+enum ReversalCreationOutcome
 {
     case Created;
 
     case QuantityExceeded;
 
     /**
-     * A listener of the BeforeOrderReturnCreationEvent vetoed the creation and
-     * the veto was not overridden, see OrderReturnCreationResult::$vetoReason.
+     * A listener of the BeforeReversalCreationEvent vetoed the creation and
+     * the veto was not overridden, see ReversalCreationResult::$vetoReason.
      */
     case Vetoed;
 }

@@ -16,11 +16,11 @@ use Extcode\Cart\Tests\Acceptance\Support\Tester;
 /**
  * An editor cancels the book of the order O-1007 which is not shipped yet and
  * accepts the return of the shipped one, see
- * Tests/Acceptance/Fixtures/OrderReturnsDatabase.php for the order.
+ * Tests/Acceptance/Fixtures/ReversalsDatabase.php for the order.
  */
-class OrderReturnCest
+class ReversalCest
 {
-    private const ORDER_RETURNS_TABLE = 'table.order-returns';
+    private const REVERSALS_TABLE = 'table.reversals';
 
     public function _before(Tester $I): void
     {
@@ -42,7 +42,7 @@ class OrderReturnCest
         $I->click('Cancel products');
 
         $I->waitForText('The products were successfully canceled.', 10, '.cart-order');
-        $I->waitForText('1 × Book (restock)', 10, self::ORDER_RETURNS_TABLE);
+        $I->waitForText('1 × Book (restock)', 10, self::REVERSALS_TABLE);
         $I->dontSeeElement('#new-cancellation-count-71');
         $I->seeElement('#new-cancellation-count-72');
 
@@ -52,18 +52,18 @@ class OrderReturnCest
         $I->click('Create return');
 
         $I->waitForText('The return was successfully created.', 10, '.cart-order');
-        $I->waitForText('R-1007', 10, self::ORDER_RETURNS_TABLE);
-        $I->selectOption(self::ORDER_RETURNS_TABLE . ' select[name*="conditionsByOrderReturnProductUid"]', 'used');
-        $I->checkOption(self::ORDER_RETURNS_TABLE . ' input[type="checkbox"][name*="restockByOrderReturnProductUid"]');
-        $I->click('Update products', self::ORDER_RETURNS_TABLE);
+        $I->waitForText('R-1007', 10, self::REVERSALS_TABLE);
+        $I->selectOption(self::REVERSALS_TABLE . ' select[name*="conditionsByReversalProductUid"]', 'used');
+        $I->checkOption(self::REVERSALS_TABLE . ' input[type="checkbox"][name*="restockByReversalProductUid"]');
+        $I->click('Update products', self::REVERSALS_TABLE);
 
         $I->waitForText('The products were successfully updated.', 10, '.cart-order');
-        $I->selectOption(self::ORDER_RETURNS_TABLE . ' form[name^="orderReturnStatus-"] select', 'accepted');
-        $I->click('update status', self::ORDER_RETURNS_TABLE);
+        $I->selectOption(self::REVERSALS_TABLE . ' form[name^="reversalStatus-"] select', 'accepted');
+        $I->click('update status', self::REVERSALS_TABLE);
 
         $I->waitForText('The status of the cancellation or return was successfully updated.', 10, '.cart-order');
-        $I->waitForText('1 × Book (used, restock)', 10, self::ORDER_RETURNS_TABLE);
-        $I->dontSeeElement(self::ORDER_RETURNS_TABLE . ' form');
+        $I->waitForText('1 × Book (used, restock)', 10, self::REVERSALS_TABLE);
+        $I->dontSeeElement(self::REVERSALS_TABLE . ' form');
         $I->dontSeeElement('form[name="newReturn"]');
     }
 }

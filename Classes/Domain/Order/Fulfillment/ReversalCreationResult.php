@@ -14,11 +14,11 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
 use Extcode\Cart\Domain\Order\History\OrderChange;
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 
-final readonly class OrderReturnCreationResult
+final readonly class ReversalCreationResult
 {
     public function __construct(
-        public OrderReturnCreationOutcome $outcome,
-        public ?OrderReturn $orderReturn = null,
+        public ReversalCreationOutcome $outcome,
+        public ?Reversal $reversal = null,
         public ?OrderChange $orderChange = null,
         /**
          * @var list<int>
@@ -38,6 +38,6 @@ final readonly class OrderReturnCreationResult
 
     public function isCreated(): bool
     {
-        return $this->outcome === OrderReturnCreationOutcome::Created;
+        return $this->outcome === ReversalCreationOutcome::Created;
     }
 }

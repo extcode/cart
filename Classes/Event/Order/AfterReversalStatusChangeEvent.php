@@ -11,7 +11,7 @@ namespace Extcode\Cart\Event\Order;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 use Extcode\Cart\Domain\Order\History\OrderChange;
 
 /**
@@ -19,7 +19,7 @@ use Extcode\Cart\Domain\Order\History\OrderChange;
  * e.g. to send an email. The shipping status of the order is derived after
  * this event if a cancellation changed.
  */
-final class AfterOrderReturnStatusChangeEvent
+final class AfterReversalStatusChangeEvent
 {
     /**
      * @var list<string>
@@ -27,7 +27,7 @@ final class AfterOrderReturnStatusChangeEvent
     private array $errors = [];
 
     public function __construct(
-        private readonly OrderReturn $orderReturn,
+        private readonly Reversal $reversal,
         private readonly OrderChange $orderChange,
     ) {
     }
@@ -45,9 +45,9 @@ final class AfterOrderReturnStatusChangeEvent
         return $this->errors;
     }
 
-    public function getOrderReturnWithNewStatus(): OrderReturn
+    public function getReversalWithNewStatus(): Reversal
     {
-        return $this->orderReturn;
+        return $this->reversal;
     }
 
     public function getOrderChange(): OrderChange

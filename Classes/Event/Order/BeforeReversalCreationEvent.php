@@ -12,26 +12,26 @@ namespace Extcode\Cart\Event\Order;
  */
 
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantities;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
  * Use it for checks only, not for side effects: the creation can still fail
  * afterwards, e.g. if another request canceled the products in the meantime.
- * Side effects belong to the AfterOrderReturnCreationEvent.
+ * Side effects belong to the AfterReversalCreationEvent.
  *
  * An editor in the backend may override a veto with a reason, then the
  * cancellation or return is created anyway.
  */
-final class BeforeOrderReturnCreationEvent implements StoppableEventInterface
+final class BeforeReversalCreationEvent implements StoppableEventInterface
 {
     private string $vetoReason = '';
 
     private bool $vetoed = false;
 
     public function __construct(
-        private readonly OrderReturn $orderReturn,
+        private readonly Reversal $reversal,
         private readonly OrderProductQuantities $orderProductQuantities,
         private readonly OrderChangeSource $source,
         private readonly string $initiator,
@@ -39,9 +39,9 @@ final class BeforeOrderReturnCreationEvent implements StoppableEventInterface
     ) {
     }
 
-    public function getOrderReturn(): OrderReturn
+    public function getReversal(): Reversal
     {
-        return $this->orderReturn;
+        return $this->reversal;
     }
 
     public function getOrderProductQuantities(): OrderProductQuantities

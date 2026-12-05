@@ -12,8 +12,8 @@ namespace Extcode\Cart\Tests\Functional\Hooks;
  */
 
 use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
@@ -118,23 +118,23 @@ final class OrderStatusItemsProcFuncTest extends FunctionalTestCase
             ],
         ];
         yield 'cancellation' => [
-            'table' => 'tx_cart_domain_model_order_return',
+            'table' => 'tx_cart_domain_model_order_reversal',
             'expectedItems' => [
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.requested', 'value' => CancellationStatus::REQUESTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.accepted', 'value' => CancellationStatus::ACCEPTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.rejected', 'value' => CancellationStatus::REJECTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.requested', 'value' => CancellationStatus::REQUESTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.accepted', 'value' => CancellationStatus::ACCEPTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.rejected', 'value' => CancellationStatus::REJECTED],
             ],
-            'recordType' => OrderReturnType::Cancellation->value,
+            'recordType' => ReversalType::Cancellation->value,
         ];
         yield 'return' => [
-            'table' => 'tx_cart_domain_model_order_return',
+            'table' => 'tx_cart_domain_model_order_reversal',
             'expectedItems' => [
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.requested', 'value' => ReturnStatus::REQUESTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.received', 'value' => ReturnStatus::RECEIVED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.accepted', 'value' => ReturnStatus::ACCEPTED],
-                ['label' => $cartLLL . 'tx_cart_domain_model_order_return.status.rejected', 'value' => ReturnStatus::REJECTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.requested', 'value' => ReturnStatus::REQUESTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.received', 'value' => ReturnStatus::RECEIVED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.accepted', 'value' => ReturnStatus::ACCEPTED],
+                ['label' => $cartLLL . 'tx_cart_domain_model_order_reversal.status.rejected', 'value' => ReturnStatus::REJECTED],
             ],
-            'recordType' => OrderReturnType::Return->value,
+            'recordType' => ReversalType::Return->value,
         ];
     }
 }

@@ -17,20 +17,20 @@ use Codappix\Typo3PhpDatasets\PhpDataSet;
 use Codappix\Typo3PhpDatasets\TestingFramework;
 use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationOutcome;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationResult;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationOutcome;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationResult;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
-use Extcode\Cart\Event\Order\AfterOrderReturnCreationEvent;
-use Extcode\Cart\Event\Order\BeforeOrderReturnCreationEvent;
+use Extcode\Cart\Event\Order\AfterReversalCreationEvent;
+use Extcode\Cart\Event\Order\BeforeReversalCreationEvent;
 use Extcode\Cart\EventListener\Order\Fulfillment\VetoNotCancelableOrNotReturnableProducts;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,20 +43,20 @@ use TYPO3\CMS\Core\EventDispatcher\ListenerProvider;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
-#[CoversClass(OrderReturnCreationService::class)]
-#[CoversClass(OrderReturnCreationResult::class)]
-#[CoversClass(BeforeOrderReturnCreationEvent::class)]
-#[CoversClass(AfterOrderReturnCreationEvent::class)]
+#[CoversClass(ReversalCreationService::class)]
+#[CoversClass(ReversalCreationResult::class)]
+#[CoversClass(BeforeReversalCreationEvent::class)]
+#[CoversClass(AfterReversalCreationEvent::class)]
 #[CoversClass(VetoNotCancelableOrNotReturnableProducts::class)]
-final class OrderReturnCreationServiceTest extends FunctionalTestCase
+final class ReversalCreationServiceTest extends FunctionalTestCase
 {
     use TestingFramework;
 
     private const NOW = '2026-12-04 10:30:00';
 
-    private const ORDER_RETURN_TABLE_NAME = 'tx_cart_domain_model_order_return';
+    private const REVERSAL_TABLE_NAME = 'tx_cart_domain_model_order_reversal';
 
-    private const ORDER_RETURN_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_return_product';
+    private const REVERSAL_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_reversal_product';
 
     private const ORDER_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_product';
 
@@ -68,7 +68,7 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
         'extcode/cart',
     ];
 
-    private OrderReturnCreationService $subject;
+    private ReversalCreationService $subject;
 
     protected function setUp(): void
     {
@@ -82,8 +82,8 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
             new DateTimeAspect(new DateTimeImmutable(self::NOW))
         );
 
-        $subject = $this->get(OrderReturnCreationService::class);
-        self::assertInstanceOf(OrderReturnCreationService::class, $subject);
+        $subject = $this->get(ReversalCreationService::class);
+        self::assertInstanceOf(ReversalCreationService::class, $subject);
         $this->subject = $subject;
     }
 
@@ -91,13 +91,13 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     public function createStoresTheCancellationAndWritesItToTheOrderHistory(): void
     {
         $result = $this->subject->create(
-            new OrderReturn(
+            new Reversal(
                 orderItemUid: 1,
-                type: OrderReturnType::Cancellation,
+                type: ReversalType::Cancellation,
                 status: CancellationStatus::REQUESTED,
                 products: [
-                    new OrderReturnProduct(orderProductUid: 11, count: 2),
-                    new OrderReturnProduct(orderProductUid: 13, count: 1),
+                    new ReversalProduct(orderProductUid: 11, count: 2),
+                    new ReversalProduct(orderProductUid: 13, count: 1),
                 ],
                 reason: 'ordered twice',
             ),
@@ -105,16 +105,16 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
             source: OrderChangeSource::Api
         );
 
-        self::assertSame(OrderReturnCreationOutcome::Created, $result->outcome);
+        self::assertSame(ReversalCreationOutcome::Created, $result->outcome);
         self::assertTrue($result->isCreated());
-        self::assertNotNull($result->orderReturn);
-        self::assertGreaterThan(0, $result->orderReturn->uid);
-        self::assertSame('ordered twice', $result->orderReturn->reason);
+        self::assertNotNull($result->reversal);
+        self::assertGreaterThan(0, $result->reversal->uid);
+        self::assertSame('ordered twice', $result->reversal->reason);
         self::assertSame(
             [[11, 2], [13, 1]],
             array_map(
-                static fn (OrderReturnProduct $orderReturnProduct): array => [$orderReturnProduct->orderProductUid, $orderReturnProduct->count],
-                $result->orderReturn->products
+                static fn (ReversalProduct $reversalProduct): array => [$reversalProduct->orderProductUid, $reversalProduct->count],
+                $result->reversal->products
             )
         );
         self::assertSame(
@@ -122,7 +122,7 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
                 [
                     'item' => 1,
                     'type' => OrderChangeType::CANCELLATION_STATUS,
-                    'subject' => 'return:' . $result->orderReturn->uid,
+                    'subject' => 'reversal:' . $result->reversal->uid,
                     'old_value' => '',
                     'new_value' => CancellationStatus::REQUESTED,
                     'data' => '{"products":[{"orderProduct":11,"count":2},{"orderProduct":13,"count":1}]}',
@@ -142,11 +142,11 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     #[Test]
     public function createChangesTheShippingStatusOfTheOrderToCanceledIfEveryShippableProductIsCanceled(): void
     {
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 3), new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 3), new ReversalProduct(orderProductUid: 12, count: 1)],
         ));
 
         self::assertTrue($result->isCreated());
@@ -158,27 +158,27 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     public function createStoresNothingIfACancellationExceedsTheCountAvailableForCancellation(): void
     {
         self::addShipment(ShipmentStatus::OPEN, 2);
-        $this->subject->create(new OrderReturn(
+        $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::REQUESTED,
-            products: [new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 12, count: 1)],
         ));
         $orderChangeUids = $this->fetchOrderChangeUids();
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 2), new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 2), new ReversalProduct(orderProductUid: 12, count: 1)],
         ));
 
-        self::assertSame(OrderReturnCreationOutcome::QuantityExceeded, $result->outcome);
+        self::assertSame(ReversalCreationOutcome::QuantityExceeded, $result->outcome);
         self::assertFalse($result->isCreated());
         self::assertSame([11, 12], $result->exceededOrderProductUids);
-        self::assertNull($result->orderReturn);
-        self::assertCount(1, $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
-        self::assertCount(1, $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME));
+        self::assertNull($result->reversal);
+        self::assertCount(1, $this->fetchRows(self::REVERSAL_TABLE_NAME));
+        self::assertCount(1, $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME));
         self::assertSame($orderChangeUids, $this->fetchOrderChangeUids());
     }
 
@@ -186,19 +186,19 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     public function theCountOfARejectedCancellationIsAvailableForCancellationAgain(): void
     {
         (new PhpDataSet())->import([
-            self::ORDER_RETURN_TABLE_NAME => [
-                ['uid' => 1, 'pid' => 105, 'item' => 1, 'type' => OrderReturnType::Cancellation->value, 'status' => CancellationStatus::REJECTED, 'products' => 1],
+            self::REVERSAL_TABLE_NAME => [
+                ['uid' => 1, 'pid' => 105, 'item' => 1, 'type' => ReversalType::Cancellation->value, 'status' => CancellationStatus::REJECTED, 'products' => 1],
             ],
-            self::ORDER_RETURN_PRODUCT_TABLE_NAME => [
-                ['uid' => 1, 'pid' => 105, 'order_return' => 1, 'order_product' => 11, 'count' => 3],
+            self::REVERSAL_PRODUCT_TABLE_NAME => [
+                ['uid' => 1, 'pid' => 105, 'reversal' => 1, 'order_product' => 11, 'count' => 3],
             ],
         ]);
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 3)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 3)],
         ));
 
         self::assertTrue($result->isCreated());
@@ -210,17 +210,17 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
         self::addShipment(ShipmentStatus::SHIPPED, 2);
         $this->setShippingStatus(1, ShippingStatus::PARTIALLY_SHIPPED);
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Return,
+            type: ReversalType::Return,
             status: ReturnStatus::REQUESTED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 2)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 2)],
             returnNumber: 'R-1',
         ));
 
         self::assertTrue($result->isCreated());
-        self::assertSame('R-1', $result->orderReturn?->returnNumber);
-        self::assertNull($result->orderReturn->receivedDate);
+        self::assertSame('R-1', $result->reversal?->returnNumber);
+        self::assertNull($result->reversal->receivedDate);
         self::assertSame(OrderChangeType::RETURN_STATUS, $result->orderChange?->type);
         self::assertNull($result->shippingStatusChange);
         self::assertSame(ShippingStatus::PARTIALLY_SHIPPED, $this->fetchShippingStatus(1));
@@ -230,23 +230,23 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     public function createStoresNothingIfAReturnExceedsTheShippedCount(): void
     {
         self::addShipment(ShipmentStatus::SHIPPED, 2);
-        $this->subject->create(new OrderReturn(
+        $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Return,
+            type: ReversalType::Return,
             status: ReturnStatus::REQUESTED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 1)],
         ));
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Return,
+            type: ReversalType::Return,
             status: ReturnStatus::REQUESTED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 2), new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 2), new ReversalProduct(orderProductUid: 12, count: 1)],
         ));
 
-        self::assertSame(OrderReturnCreationOutcome::QuantityExceeded, $result->outcome);
+        self::assertSame(ReversalCreationOutcome::QuantityExceeded, $result->outcome);
         self::assertSame([11, 12], $result->exceededOrderProductUids);
-        self::assertCount(1, $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
+        self::assertCount(1, $this->fetchRows(self::REVERSAL_TABLE_NAME));
     }
 
     #[Test]
@@ -254,20 +254,20 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     {
         self::addShipment(ShipmentStatus::SHIPPED, 1);
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Return,
+            type: ReversalType::Return,
             status: ReturnStatus::RECEIVED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 1)],
         ));
 
-        self::assertSame((new DateTimeImmutable(self::NOW))->getTimestamp(), $result->orderReturn?->receivedDate?->getTimestamp());
+        self::assertSame((new DateTimeImmutable(self::NOW))->getTimestamp(), $result->reversal?->receivedDate?->getTimestamp());
     }
 
     #[DataProvider('notCancelableOrNotReturnableDataProvider')]
     #[Test]
     public function createDoesNotStoreACancellationOfAProductWhichIsNotCancelableOrAReturnOfAProductWhichIsNotReturnable(
-        OrderReturnType $type,
+        ReversalType $type,
         string $status,
         string $flag,
         string $expectedVetoReason
@@ -275,27 +275,27 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
         self::addShipment(ShipmentStatus::SHIPPED, 1);
         $this->setOrderProductFlag(12, $flag);
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
             type: $type,
             status: $status,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 1), new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 1), new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
         ), source: OrderChangeSource::Frontend);
 
-        self::assertSame(OrderReturnCreationOutcome::Vetoed, $result->outcome);
+        self::assertSame(ReversalCreationOutcome::Vetoed, $result->outcome);
         self::assertSame($expectedVetoReason, $result->vetoReason);
-        self::assertSame([], $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
+        self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
         self::assertSame([], $this->fetchOrderChangeUids());
     }
 
     /**
-     * @return iterable<string, array{OrderReturnType, string, string, string}>
+     * @return iterable<string, array{ReversalType, string, string, string}>
      */
     public static function notCancelableOrNotReturnableDataProvider(): iterable
     {
-        yield 'cancellation' => [OrderReturnType::Cancellation, CancellationStatus::ACCEPTED, 'cancelable', 'A product is not cancelable.'];
-        yield 'return' => [OrderReturnType::Return, ReturnStatus::REQUESTED, 'returnable', 'A product is not returnable.'];
+        yield 'cancellation' => [ReversalType::Cancellation, CancellationStatus::ACCEPTED, 'cancelable', 'A product is not cancelable.'];
+        yield 'return' => [ReversalType::Return, ReturnStatus::REQUESTED, 'returnable', 'A product is not returnable.'];
     }
 
     #[Test]
@@ -303,17 +303,17 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     {
         $this->setOrderProductFlag(12, 'cancelable');
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
         ), source: OrderChangeSource::Backend);
 
         self::assertTrue($result->isCreated());
         self::assertSame('A product is not cancelable.', $result->vetoReason);
-        self::assertSame('goodwill', $result->orderReturn?->overrideReason);
+        self::assertSame('goodwill', $result->reversal?->overrideReason);
         self::assertSame(
             '{"products":[{"orderProduct":12,"count":1}],"vetoReason":"A product is not cancelable.","overrideReason":"goodwill"}',
             $this->fetchOrderChanges()[0]['data'] ?? null
@@ -325,30 +325,30 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     {
         $this->setOrderProductFlag(12, 'cancelable');
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: ' ',
         ), source: OrderChangeSource::Backend);
 
-        self::assertSame(OrderReturnCreationOutcome::Vetoed, $result->outcome);
+        self::assertSame(ReversalCreationOutcome::Vetoed, $result->outcome);
     }
 
     #[Test]
     public function createDoesNotStoreTheOverrideReasonWithoutAVeto(): void
     {
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
         ), source: OrderChangeSource::Backend);
 
         self::assertTrue($result->isCreated());
-        self::assertSame('', $result->orderReturn?->overrideReason);
+        self::assertSame('', $result->reversal?->overrideReason);
         self::assertSame('{"products":[{"orderProduct":12,"count":1}]}', $this->fetchOrderChanges()[0]['data'] ?? null);
     }
 
@@ -360,29 +360,29 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
         $listener = static function (object $event) use ($events): void {
             $events->append($event);
         };
-        $this->addEventListener(BeforeOrderReturnCreationEvent::class, $listener, 'before');
-        $this->addEventListener(AfterOrderReturnCreationEvent::class, $listener, 'after');
+        $this->addEventListener(BeforeReversalCreationEvent::class, $listener, 'before');
+        $this->addEventListener(AfterReversalCreationEvent::class, $listener, 'after');
 
-        $orderReturn = new OrderReturn(
+        $reversal = new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
         );
-        $result = $this->subject->create($orderReturn, 'erp_sync', source: OrderChangeSource::Api);
+        $result = $this->subject->create($reversal, 'erp_sync', source: OrderChangeSource::Api);
 
         self::assertCount(2, $events);
         [$beforeEvent, $afterEvent] = $events->getArrayCopy();
-        self::assertInstanceOf(BeforeOrderReturnCreationEvent::class, $beforeEvent);
-        self::assertSame($orderReturn->products, $beforeEvent->getOrderReturn()->products);
-        self::assertSame('', $beforeEvent->getOrderReturn()->overrideReason, 'A listener does not know whether the veto is overridden.');
+        self::assertInstanceOf(BeforeReversalCreationEvent::class, $beforeEvent);
+        self::assertSame($reversal->products, $beforeEvent->getReversal()->products);
+        self::assertSame('', $beforeEvent->getReversal()->overrideReason, 'A listener does not know whether the veto is overridden.');
         self::assertSame(1, $beforeEvent->getOrderProductQuantities()->findByOrderProductUid(12)?->getCountAvailableForCancellation());
         self::assertSame(OrderChangeSource::Api, $beforeEvent->getSource());
         self::assertSame('erp_sync', $beforeEvent->getInitiator());
         self::assertSame(0, $beforeEvent->getBackendUserUid());
-        self::assertInstanceOf(AfterOrderReturnCreationEvent::class, $afterEvent);
-        self::assertSame($result->orderReturn, $afterEvent->getOrderReturn());
+        self::assertInstanceOf(AfterReversalCreationEvent::class, $afterEvent);
+        self::assertSame($result->reversal, $afterEvent->getReversal());
         self::assertSame($result->orderChange, $afterEvent->getOrderChange());
     }
 
@@ -390,73 +390,73 @@ final class OrderReturnCreationServiceTest extends FunctionalTestCase
     public function errorsOfAfterEventListenersAreReturnedAndTheCancellationIsStoredAnyway(): void
     {
         $this->addEventListener(
-            AfterOrderReturnCreationEvent::class,
-            static function (AfterOrderReturnCreationEvent $event): void {
+            AfterReversalCreationEvent::class,
+            static function (AfterReversalCreationEvent $event): void {
                 $event->addError('The confirmation could not be sent.');
             }
         );
 
-        $result = $this->subject->create(new OrderReturn(
+        $result = $this->subject->create(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::ACCEPTED,
-            products: [new OrderReturnProduct(orderProductUid: 12, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 12, count: 1)],
         ));
 
         self::assertTrue($result->isCreated());
         self::assertSame(['The confirmation could not be sent.'], $result->errors);
-        self::assertCount(1, $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
+        self::assertCount(1, $this->fetchRows(self::REVERSAL_TABLE_NAME));
     }
 
-    #[DataProvider('invalidOrderReturnDataProvider')]
+    #[DataProvider('invalidReversalDataProvider')]
     #[Test]
-    public function createThrowsExceptionForAnInvalidCancellationOrReturn(OrderReturn $orderReturn, int $expectedExceptionCode): void
+    public function createThrowsExceptionForAnInvalidCancellationOrReturn(Reversal $reversal, int $expectedExceptionCode): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionCode($expectedExceptionCode);
 
         try {
-            $this->subject->create($orderReturn);
+            $this->subject->create($reversal);
         } finally {
-            self::assertSame([], $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
+            self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
             self::assertSame([], $this->fetchOrderChangeUids());
         }
     }
 
     /**
-     * @return iterable<string, array{OrderReturn, int}>
+     * @return iterable<string, array{Reversal, int}>
      */
-    public static function invalidOrderReturnDataProvider(): iterable
+    public static function invalidReversalDataProvider(): iterable
     {
-        $products = [new OrderReturnProduct(orderProductUid: 11, count: 1)];
-        $cancellation = OrderReturnType::Cancellation;
+        $products = [new ReversalProduct(orderProductUid: 11, count: 1)];
+        $cancellation = ReversalType::Cancellation;
 
         yield 'stored already' => [
-            new OrderReturn(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED, products: $products, uid: 5),
+            new Reversal(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED, products: $products, uid: 5),
             1796400001,
         ];
         yield 'rejected' => [
-            new OrderReturn(orderItemUid: 1, type: $cancellation, status: CancellationStatus::REJECTED, products: $products),
+            new Reversal(orderItemUid: 1, type: $cancellation, status: CancellationStatus::REJECTED, products: $products),
             1796400002,
         ];
         yield 'status of a return' => [
-            new OrderReturn(orderItemUid: 1, type: $cancellation, status: ReturnStatus::RECEIVED, products: $products),
+            new Reversal(orderItemUid: 1, type: $cancellation, status: ReturnStatus::RECEIVED, products: $products),
             1796400002,
         ];
         yield 'without products' => [
-            new OrderReturn(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED),
+            new Reversal(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED),
             1796400003,
         ];
         yield 'count 0' => [
-            new OrderReturn(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED, products: [new OrderReturnProduct(orderProductUid: 11, count: 0)]),
+            new Reversal(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED, products: [new ReversalProduct(orderProductUid: 11, count: 0)]),
             1796400004,
         ];
         yield 'product of another order' => [
-            new OrderReturn(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED, products: [new OrderReturnProduct(orderProductUid: 21, count: 1)]),
+            new Reversal(orderItemUid: 1, type: $cancellation, status: CancellationStatus::ACCEPTED, products: [new ReversalProduct(orderProductUid: 21, count: 1)]),
             1796400006,
         ];
         yield 'order which does not exist' => [
-            new OrderReturn(orderItemUid: 99, type: $cancellation, status: CancellationStatus::ACCEPTED, products: $products),
+            new Reversal(orderItemUid: 99, type: $cancellation, status: CancellationStatus::ACCEPTED, products: $products),
             1796400006,
         ];
     }

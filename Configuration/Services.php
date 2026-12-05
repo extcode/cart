@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Extcode\Cart\Configuration;
 
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnStatusChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\RemainingShipmentFactory;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalStatusChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentCreationService;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatusChangeService;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
@@ -60,8 +60,8 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
     ;
 
     $services->set(OrderProductQuantityCalculator::class)->public();
-    $services->set(OrderReturnCreationService::class)->public();
-    $services->set(OrderReturnStatusChangeService::class)->public();
+    $services->set(ReversalCreationService::class)->public();
+    $services->set(ReversalStatusChangeService::class)->public();
     $services->set(RemainingShipmentFactory::class)->public();
     $services->set(ShipmentCreationService::class)->public();
     $services->set(ShipmentStatusChangeService::class)->public();

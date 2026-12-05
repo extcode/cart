@@ -6,7 +6,7 @@ use Extcode\Cart\Domain\Model\Order\BillingAddress;
 
 /*
  * An order outside the period of the dashboard widgets and not paid, so the
- * cancellations and returns created by OrderReturnCest do not change the
+ * cancellations and returns created by ReversalCest do not change the
  * widgets. One of the two books is shipped already.
  */
 $timestamp = (int) strtotime('-60 days 10:00');

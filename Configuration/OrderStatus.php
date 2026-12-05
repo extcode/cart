@@ -81,31 +81,31 @@ return [
     ],
     'cancellation' => [
         CancellationStatus::REQUESTED => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.requested',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.requested',
         ],
         CancellationStatus::ACCEPTED => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.accepted',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.accepted',
             'after' => [CancellationStatus::REQUESTED],
         ],
         CancellationStatus::REJECTED => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.rejected',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.rejected',
             'after' => [CancellationStatus::ACCEPTED],
         ],
     ],
     'return' => [
         ReturnStatus::REQUESTED => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.requested',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.requested',
         ],
         ReturnStatus::RECEIVED => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.received',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.received',
             'after' => [ReturnStatus::REQUESTED],
         ],
         ReturnStatus::ACCEPTED => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.accepted',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.accepted',
             'after' => [ReturnStatus::RECEIVED],
         ],
         ReturnStatus::REJECTED => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status.rejected',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status.rejected',
             'after' => [ReturnStatus::ACCEPTED],
         ],
     ],

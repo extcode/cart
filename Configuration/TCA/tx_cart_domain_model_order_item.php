@@ -40,7 +40,7 @@ return [
                 payment,
                 shipping,
                 shipments,
-                returns,
+                reversals,
                 --palette--;' . $_LLL . ':tx_cart_domain_model_order_item.palettes.documents;pdfs',
         ],
     ],
@@ -478,13 +478,13 @@ return [
                 ],
             ],
         ],
-        'returns' => [
+        'reversals' => [
             'exclude' => 0,
-            'label' => $_LLL . ':tx_cart_domain_model_order_item.returns',
+            'label' => $_LLL . ':tx_cart_domain_model_order_item.reversals',
             'config' => [
                 'type' => 'inline',
                 'readOnly' => 1,
-                'foreign_table' => 'tx_cart_domain_model_order_return',
+                'foreign_table' => 'tx_cart_domain_model_order_reversal',
                 'foreign_field' => 'item',
                 'maxitems' => 9999,
                 'appearance' => [

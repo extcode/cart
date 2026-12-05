@@ -177,7 +177,7 @@
             <trans-unit id="tx_cart_domain_model_order_item.shipments">
                 <source>Shipments</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_item.returns">
+            <trans-unit id="tx_cart_domain_model_order_item.reversals">
                 <source>Cancellations and returns</source>
             </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_item.discounts">
@@ -506,79 +506,79 @@
             <trans-unit id="tx_cart_domain_model_order_shipment_product.count">
                 <source>Count</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return">
+            <trans-unit id="tx_cart_domain_model_order_reversal">
                 <source>Cancellation or return</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.item">
+            <trans-unit id="tx_cart_domain_model_order_reversal.item">
                 <source>Order</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.type">
+            <trans-unit id="tx_cart_domain_model_order_reversal.type">
                 <source>Type</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.type.cancellation">
+            <trans-unit id="tx_cart_domain_model_order_reversal.type.cancellation">
                 <source>Cancellation</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.type.return">
+            <trans-unit id="tx_cart_domain_model_order_reversal.type.return">
                 <source>Return</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.status">
+            <trans-unit id="tx_cart_domain_model_order_reversal.status">
                 <source>Status</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.status.requested">
+            <trans-unit id="tx_cart_domain_model_order_reversal.status.requested">
                 <source>requested</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.status.received">
+            <trans-unit id="tx_cart_domain_model_order_reversal.status.received">
                 <source>received</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.status.accepted">
+            <trans-unit id="tx_cart_domain_model_order_reversal.status.accepted">
                 <source>accepted</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.status.rejected">
+            <trans-unit id="tx_cart_domain_model_order_reversal.status.rejected">
                 <source>rejected</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.reason">
+            <trans-unit id="tx_cart_domain_model_order_reversal.reason">
                 <source>Reason</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.return_number">
+            <trans-unit id="tx_cart_domain_model_order_reversal.return_number">
                 <source>Return number</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.received_date">
+            <trans-unit id="tx_cart_domain_model_order_reversal.received_date">
                 <source>Received date</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.override_reason">
+            <trans-unit id="tx_cart_domain_model_order_reversal.override_reason">
                 <source>Reason for the exception</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.note">
+            <trans-unit id="tx_cart_domain_model_order_reversal.note">
                 <source>Note</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return.products">
+            <trans-unit id="tx_cart_domain_model_order_reversal.products">
                 <source>Products</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product">
                 <source>Canceled or returned product</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.order_return">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.reversal">
                 <source>Cancellation or return</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.order_product">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.order_product">
                 <source>Product</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.count">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.count">
                 <source>Count</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.restock">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.restock">
                 <source>Restock</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.item_condition">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.item_condition">
                 <source>Condition</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.item_condition.new">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.item_condition.new">
                 <source>new</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.item_condition.used">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.item_condition.used">
                 <source>used</source>
             </trans-unit>
-            <trans-unit id="tx_cart_domain_model_order_return_product.item_condition.damaged">
+            <trans-unit id="tx_cart_domain_model_order_reversal_product.item_condition.damaged">
                 <source>damaged</source>
             </trans-unit>
 

@@ -37,23 +37,23 @@ the backend module shows the cancellations and returns of the order (see
 The condition and the restock flag of the products are often only known when
 a return is received, so they can be changed until the cancellation or return
 is accepted or rejected. The change is written to the order history with the
-type ``order_return_products``. Other extensions change them with
-:php:`\Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProductChangeService`:
+type ``reversal_products``. Other extensions change them with
+:php:`\Extcode\Cart\Domain\Order\Fulfillment\ReversalProductChangeService`:
 
 .. code-block:: php
 
-   $result = $orderReturnProductChangeService->change(
-       $orderReturn,
+   $result = $reversalProductChangeService->change(
+       $reversal,
        [
-           new OrderReturnProduct(
-               orderProductUid: $orderReturnProduct->orderProductUid,
-               count: $orderReturnProduct->count,
+           new ReversalProduct(
+               orderProductUid: $reversalProduct->orderProductUid,
+               count: $reversalProduct->count,
                isRestocked: true,
                condition: ItemCondition::Used,
-               uid: $orderReturnProduct->uid,
+               uid: $reversalProduct->uid,
            ),
        ],
-       fromStatus: $orderReturn->status,
+       fromStatus: $reversal->status,
        initiator: 'erp_sync',
    );
 

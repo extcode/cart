@@ -17,9 +17,9 @@ use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\History\OrderHistoryService;
@@ -104,7 +104,7 @@ class OrderController extends ActionController
         private readonly OrderHistoryService $orderHistoryService,
         private readonly Features $features,
         private readonly ShipmentRepository $shipmentRepository,
-        private readonly OrderReturnRepository $orderReturnRepository,
+        private readonly ReversalRepository $reversalRepository,
         private readonly OrderProductQuantityCalculator $orderProductQuantityCalculator,
     ) {
     }
@@ -205,7 +205,7 @@ class OrderController extends ActionController
         $this->moduleTemplate->assign('shippingStatusOptions', $this->getShippingStatusOptions($orderItem));
         if ($this->isFulfillmentEnabled()) {
             $this->assignShipments($orderItem);
-            $this->assignOrderReturns($orderItem);
+            $this->assignReversals($orderItem);
         }
         $this->moduleTemplate->assign(
             'orderHistory',
@@ -384,24 +384,24 @@ class OrderController extends ActionController
         $this->pageRenderer->loadJavaScriptModule('@extcode/cart/shipment-correction.js');
     }
 
-    private function assignOrderReturns(Item $orderItem): void
+    private function assignReversals(Item $orderItem): void
     {
         $returnStatusOptions = $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Return);
         $newReturnStatusOptions = $returnStatusOptions;
         unset($newReturnStatusOptions[ReturnStatus::REJECTED]);
 
-        $itemConditionOptions = ['' => LocalizationUtility::translate('tx_cart.backend.order.order_returns.condition.unknown', 'Cart') ?? ''];
+        $itemConditionOptions = ['' => LocalizationUtility::translate('tx_cart.backend.order.reversals.condition.unknown', 'Cart') ?? ''];
         foreach (ItemCondition::cases() as $itemCondition) {
             $itemConditionOptions[$itemCondition->value] = LocalizationUtility::translate(
-                'LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_return_product.item_condition.' . $itemCondition->value
+                'LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_reversal_product.item_condition.' . $itemCondition->value
             ) ?? $itemCondition->value;
         }
 
         $this->moduleTemplate->assignMultiple([
-            'orderReturns' => $this->orderReturnRepository->findByOrderItem((int) $orderItem->getUid()),
-            'orderReturnStatusOptions' => [
-                OrderReturnType::Cancellation->value => $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Cancellation),
-                OrderReturnType::Return->value => $returnStatusOptions,
+            'reversals' => $this->reversalRepository->findByOrderItem((int) $orderItem->getUid()),
+            'reversalStatusOptions' => [
+                ReversalType::Cancellation->value => $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Cancellation),
+                ReversalType::Return->value => $returnStatusOptions,
             ],
             'newReturnStatusOptions' => $newReturnStatusOptions,
             'itemConditionOptions' => $itemConditionOptions,

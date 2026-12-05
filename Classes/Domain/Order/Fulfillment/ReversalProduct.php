@@ -11,7 +11,7 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
-final readonly class OrderReturnProduct
+final readonly class ReversalProduct
 {
     public function __construct(
         public int $orderProductUid,

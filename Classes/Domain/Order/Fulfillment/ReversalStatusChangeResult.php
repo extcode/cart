@@ -13,16 +13,16 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
 
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 
-final readonly class OrderReturnStatusChangeResult
+final readonly class ReversalStatusChangeResult
 {
     public function __construct(
-        public StatusChangeResult $orderReturnStatusChange,
+        public StatusChangeResult $reversalStatusChange,
         public ?StatusChangeResult $shippingStatusChange = null,
     ) {
     }
 
     public function isChanged(): bool
     {
-        return $this->orderReturnStatusChange->isChanged();
+        return $this->reversalStatusChange->isChanged();
     }
 }

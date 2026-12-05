@@ -11,23 +11,23 @@ namespace Extcode\Cart\Event\Order;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
  * Use it for checks only, not for side effects: the change can still fail
  * afterwards, e.g. if another request changed the status in the meantime.
- * Side effects belong to the AfterOrderReturnStatusChangeEvent.
+ * Side effects belong to the AfterReversalStatusChangeEvent.
  */
-final class BeforeOrderReturnStatusChangeEvent implements StoppableEventInterface
+final class BeforeReversalStatusChangeEvent implements StoppableEventInterface
 {
     private string $vetoReason = '';
 
     private bool $vetoed = false;
 
     public function __construct(
-        private readonly OrderReturn $orderReturn,
+        private readonly Reversal $reversal,
         private readonly string $fromStatus,
         private readonly string $toStatus,
         private readonly OrderChangeSource $source,
@@ -36,9 +36,9 @@ final class BeforeOrderReturnStatusChangeEvent implements StoppableEventInterfac
     ) {
     }
 
-    public function getOrderReturnWithStoredStatus(): OrderReturn
+    public function getReversalWithStoredStatus(): Reversal
     {
-        return $this->orderReturn;
+        return $this->reversal;
     }
 
     public function getFromStatus(): string

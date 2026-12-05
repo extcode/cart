@@ -10,7 +10,7 @@ $_LLL = 'LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf';
 
 return [
     'ctrl' => [
-        'title' => $_LLL . ':tx_cart_domain_model_order_return_product',
+        'title' => $_LLL . ':tx_cart_domain_model_order_reversal_product',
         'label' => 'order_product',
         'label_alt' => 'count',
         'label_alt_force' => true,
@@ -30,7 +30,7 @@ return [
     ],
     'columns' => [
         'order_product' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return_product.order_product',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal_product.order_product',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
@@ -42,7 +42,7 @@ return [
             ],
         ],
         'count' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return_product.count',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal_product.count',
             'config' => [
                 'type' => 'number',
                 'readOnly' => 1,
@@ -51,29 +51,29 @@ return [
             ],
         ],
         'restock' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return_product.restock',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal_product.restock',
             'config' => [
                 'type' => 'check',
                 'readOnly' => 1,
             ],
         ],
         'item_condition' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return_product.item_condition',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal_product.item_condition',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
                 'readOnly' => 1,
                 'items' => [
                     ['label' => '', 'value' => ''],
-                    ['label' => $_LLL . ':tx_cart_domain_model_order_return_product.item_condition.new', 'value' => ItemCondition::New->value],
-                    ['label' => $_LLL . ':tx_cart_domain_model_order_return_product.item_condition.used', 'value' => ItemCondition::Used->value],
-                    ['label' => $_LLL . ':tx_cart_domain_model_order_return_product.item_condition.damaged', 'value' => ItemCondition::Damaged->value],
+                    ['label' => $_LLL . ':tx_cart_domain_model_order_reversal_product.item_condition.new', 'value' => ItemCondition::New->value],
+                    ['label' => $_LLL . ':tx_cart_domain_model_order_reversal_product.item_condition.used', 'value' => ItemCondition::Used->value],
+                    ['label' => $_LLL . ':tx_cart_domain_model_order_reversal_product.item_condition.damaged', 'value' => ItemCondition::Damaged->value],
                 ],
                 'size' => 1,
                 'maxitems' => 1,
             ],
         ],
-        'order_return' => [
+        'reversal' => [
             'config' => [
                 'type' => 'passthrough',
             ],

@@ -15,7 +15,7 @@ are created and changed by services in
 :doc:`Feature-905-CreateShipmentsAndDeriveShippingStatus`). The backend UI and
 the restocking follow separately.
 
-``OrderReturnCreationService::create()`` stores a cancellation or a return
+``ReversalCreationService::create()`` stores a cancellation or a return
 with its products in one database transaction. The order is locked while the
 quantities are checked:
 
@@ -28,26 +28,26 @@ quantities are checked:
 *  A return must not exceed the shipped count minus the counts in returns
    which are not rejected.
 *  If a count is exceeded, nothing is stored and the outcome is
-   ``OrderReturnCreationOutcome::QuantityExceeded``.
+   ``ReversalCreationOutcome::QuantityExceeded``.
 *  The creation is written to the order history with the type
    ``cancellation_status`` or ``return_status``, the subject
    ``return:<uid>`` and the products and counts as data.
 
 Listeners of the new event
-``\Extcode\Cart\Event\Order\BeforeOrderReturnCreationEvent`` can prevent the
+``\Extcode\Cart\Event\Order\BeforeReversalCreationEvent`` can prevent the
 creation with ``veto()``. EXT:cart vetoes products which are not cancelable
 or not returnable. If the request comes from the backend and the
 cancellation or return has an override reason, it is created anyway; the veto
 reason and the override reason are written to the order history. A frontend
 or API request never overrides a veto
-(``OrderReturnCreationOutcome::Vetoed``). Listeners of the new event
-``\Extcode\Cart\Event\Order\AfterOrderReturnCreationEvent`` react to the
+(``ReversalCreationOutcome::Vetoed``). Listeners of the new event
+``\Extcode\Cart\Event\Order\AfterReversalCreationEvent`` react to the
 creation.
 
-``OrderReturnStatusChangeService::change()`` changes the status of a
+``ReversalStatusChangeService::change()`` changes the status of a
 cancellation or a return atomically, with the new events
-``BeforeOrderReturnStatusChangeEvent`` (with veto) and
-``AfterOrderReturnStatusChangeEvent``. ``accepted`` and ``rejected`` are
+``BeforeReversalStatusChangeEvent`` (with veto) and
+``AfterReversalStatusChangeEvent``. ``accepted`` and ``rejected`` are
 final, a change from them is ``StatusChangeOutcome::NotAllowed``. A return
 gets the received date when it becomes ``received`` without one.
 
@@ -77,7 +77,7 @@ Impact
 Without the feature toggle ``cart.orderFulfillment`` nothing changes for
 existing shops.
 
-``OrderProductQuantityCalculator`` needs the ``OrderReturnRepository`` as
+``OrderProductQuantityCalculator`` needs the ``ReversalRepository`` as
 new constructor argument.
 
 .. index:: PHP-API

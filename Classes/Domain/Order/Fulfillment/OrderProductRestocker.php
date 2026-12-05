@@ -22,7 +22,7 @@ final readonly class OrderProductRestocker
 
     public function __construct(
         private ConnectionPool $connectionPool,
-        private OrderReturnRepository $orderReturnRepository,
+        private ReversalRepository $reversalRepository,
         private EventDispatcherInterface $eventDispatcher,
     ) {
     }
@@ -30,38 +30,38 @@ final readonly class OrderProductRestocker
     /**
      * @return list<string> the errors of the listeners
      */
-    public function restockIfAccepted(OrderReturn $orderReturn): array
+    public function restockIfAccepted(Reversal $reversal): array
     {
-        if (!$orderReturn->isAccepted()) {
+        if (!$reversal->isAccepted()) {
             return [];
         }
 
         // the given cancellation or return may lack its products, e.g. when only its status is changed
-        $storedOrderReturn = $this->orderReturnRepository->findByUid($orderReturn->uid) ?? $orderReturn;
-        $orderReturnProducts = array_values(array_filter(
-            $storedOrderReturn->products,
-            static fn (OrderReturnProduct $orderReturnProduct): bool => $orderReturnProduct->isRestocked
+        $storedReversal = $this->reversalRepository->findByUid($reversal->uid) ?? $reversal;
+        $reversalProducts = array_values(array_filter(
+            $storedReversal->products,
+            static fn (ReversalProduct $reversalProduct): bool => $reversalProduct->isRestocked
         ));
-        if ($orderReturnProducts === []) {
+        if ($reversalProducts === []) {
             return [];
         }
 
         $orderProductRows = $this->findOrderProductRows(
-            array_map(static fn (OrderReturnProduct $orderReturnProduct): int => $orderReturnProduct->orderProductUid, $orderReturnProducts)
+            array_map(static fn (ReversalProduct $reversalProduct): int => $reversalProduct->orderProductUid, $reversalProducts)
         );
         $restockOrderProductsEvent = new RestockOrderProductsEvent(
-            $storedOrderReturn,
+            $storedReversal,
             array_map(
-                static fn (OrderReturnProduct $orderReturnProduct): RestockProduct => new RestockProduct(
-                    orderProductUid: $orderReturnProduct->orderProductUid,
-                    count: $orderReturnProduct->count,
-                    productType: self::toString($orderProductRows[$orderReturnProduct->orderProductUid]['product_type'] ?? ''),
-                    productId: self::toInt($orderProductRows[$orderReturnProduct->orderProductUid]['product_id'] ?? 0),
-                    beVariantIdentifier: self::toString($orderProductRows[$orderReturnProduct->orderProductUid]['be_variant_identifier'] ?? ''),
-                    sku: self::toString($orderProductRows[$orderReturnProduct->orderProductUid]['sku'] ?? ''),
-                    condition: $orderReturnProduct->condition,
+                static fn (ReversalProduct $reversalProduct): RestockProduct => new RestockProduct(
+                    orderProductUid: $reversalProduct->orderProductUid,
+                    count: $reversalProduct->count,
+                    productType: self::toString($orderProductRows[$reversalProduct->orderProductUid]['product_type'] ?? ''),
+                    productId: self::toInt($orderProductRows[$reversalProduct->orderProductUid]['product_id'] ?? 0),
+                    beVariantIdentifier: self::toString($orderProductRows[$reversalProduct->orderProductUid]['be_variant_identifier'] ?? ''),
+                    sku: self::toString($orderProductRows[$reversalProduct->orderProductUid]['sku'] ?? ''),
+                    condition: $reversalProduct->condition,
                 ),
-                $orderReturnProducts
+                $reversalProducts
             )
         );
         $this->eventDispatcher->dispatch($restockOrderProductsEvent);

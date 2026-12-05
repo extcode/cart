@@ -15,21 +15,22 @@ data model, like :doc:`Feature-902-OrderShipments` did for shipments.
 Creating cancellations and returns, the quantities, deriving the shipping
 status, restocking and the backend UI follow separately.
 
-*  ``tx_cart_domain_model_order_return``: order item, type (``cancellation``
+*  ``tx_cart_domain_model_order_reversal``: order item, type (``cancellation``
    or ``return``), status, reason, return number, received date, the reason
    why a product was canceled or returned although it is not cancelable or
    not returnable, and a note.
-*  ``tx_cart_domain_model_order_return_product``: the products of a
+*  ``tx_cart_domain_model_order_reversal_product``: the products of a
    cancellation or return, the count of an ordered product, whether it is
    restocked and its condition (``new``, ``used`` or ``damaged``).
 
 Cancellations and returns are stored in one table, because they share their
-fields and their products; "return" alone is a reserved word in PHP and
-MySQL. They are no Extbase models. The readonly objects
-``\Extcode\Cart\Domain\Order\Fulfillment\OrderReturn`` and
-``\Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct`` are read and
-stored by ``\Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository``.
-The type is the enum ``\Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType``,
+fields and their products. Both reverse a part of the order on the side of
+the goods, so they are called reversals in the code, while refunds pay money
+back. They are no Extbase models. The readonly objects
+``\Extcode\Cart\Domain\Order\Fulfillment\Reversal`` and
+``\Extcode\Cart\Domain\Order\Fulfillment\ReversalProduct`` are read and
+stored by ``\Extcode\Cart\Domain\Order\Fulfillment\ReversalRepository``.
+The type is the enum ``\Extcode\Cart\Domain\Order\Fulfillment\ReversalType``,
 the condition the enum ``\Extcode\Cart\Domain\Order\Fulfillment\ItemCondition``.
 The TCA of both tables is read only, the cancellations and returns are shown
 in the order item record.

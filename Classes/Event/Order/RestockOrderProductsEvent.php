@@ -11,8 +11,8 @@ namespace Extcode\Cart\Event\Order;
  * LICENSE file that was distributed with this source code.
  */
 
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
 use Extcode\Cart\Domain\Order\Fulfillment\RestockProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 
 /**
  * Dispatched once when a cancellation or a return becomes accepted, outside of
@@ -31,7 +31,7 @@ final class RestockOrderProductsEvent
      * @param list<RestockProduct> $restockProducts
      */
     public function __construct(
-        private readonly OrderReturn $orderReturn,
+        private readonly Reversal $reversal,
         private readonly array $restockProducts,
     ) {
     }
@@ -49,9 +49,9 @@ final class RestockOrderProductsEvent
         return $this->errors;
     }
 
-    public function getOrderReturn(): OrderReturn
+    public function getReversal(): Reversal
     {
-        return $this->orderReturn;
+        return $this->reversal;
     }
 
     /**

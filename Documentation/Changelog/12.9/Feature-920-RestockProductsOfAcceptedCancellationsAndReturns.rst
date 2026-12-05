@@ -25,8 +25,8 @@ cancellation or return decides per product whether it is restocked.
 
 The event is dispatched after the database transaction. Listeners report
 problems with ``addError()``, e.g. a product which no longer exists. The
-errors are returned in the result of the ``OrderReturnCreationService`` and
-the ``OrderReturnStatusChangeService``, the cancellation or return stays
+errors are returned in the result of the ``ReversalCreationService`` and
+the ``ReversalStatusChangeService``, the cancellation or return stays
 ``accepted``.
 
 Ordered products of backend variants store the product id of their product

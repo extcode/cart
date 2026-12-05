@@ -15,15 +15,15 @@ use Extcode\Cart\Domain\Log\LogServiceInterface;
 use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationOutcome;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationResult;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProductChangeService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnStatusChangeService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationOutcome;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationResult;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProductChangeService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalStatusChangeService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -31,16 +31,16 @@ use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
 
-final class OrderReturnController extends AbstractFulfillmentController
+final class ReversalController extends AbstractFulfillmentController
 {
     public function __construct(
         StatusChangeService $statusChangeService,
         LogServiceInterface $logService,
         Features $features,
-        private readonly OrderReturnRepository $orderReturnRepository,
-        private readonly OrderReturnCreationService $orderReturnCreationService,
-        private readonly OrderReturnStatusChangeService $orderReturnStatusChangeService,
-        private readonly OrderReturnProductChangeService $orderReturnProductChangeService,
+        private readonly ReversalRepository $reversalRepository,
+        private readonly ReversalCreationService $reversalCreationService,
+        private readonly ReversalStatusChangeService $reversalStatusChangeService,
+        private readonly ReversalProductChangeService $reversalProductChangeService,
     ) {
         parent::__construct($statusChangeService, $logService, $features);
     }
@@ -70,10 +70,10 @@ final class OrderReturnController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $orderReturnType = OrderReturnType::tryFrom($type);
-        if ($orderReturnType === null) {
+        $reversalType = ReversalType::tryFrom($type);
+        if ($reversalType === null) {
             $this->addFlashMessage(
-                self::translate('tx_cart.controller.order.action.create_order_return_action.invalid', ['Unknown type "' . $type . '".']),
+                self::translate('tx_cart.controller.order.action.create_reversal_action.invalid', ['Unknown type "' . $type . '".']),
                 '',
                 ContextualFeedbackSeverity::ERROR
             );
@@ -81,15 +81,15 @@ final class OrderReturnController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $orderReturnProducts = self::createOrderReturnProducts(
-            $orderReturnType,
+        $reversalProducts = self::createReversalProducts(
+            $reversalType,
             $countsByOrderProductUid,
             $restockByOrderProductUid,
             $conditionsByOrderProductUid
         );
-        if ($orderReturnProducts === []) {
+        if ($reversalProducts === []) {
             $this->addFlashMessage(
-                self::translate('tx_cart.controller.order.action.create_order_return_action.no_products'),
+                self::translate('tx_cart.controller.order.action.create_reversal_action.no_products'),
                 '',
                 ContextualFeedbackSeverity::WARNING
             );
@@ -97,11 +97,11 @@ final class OrderReturnController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $orderReturn = new OrderReturn(
+        $reversal = new Reversal(
             orderItemUid: (int) $orderItem->getUid(),
-            type: $orderReturnType,
-            status: $orderReturnType === OrderReturnType::Cancellation ? CancellationStatus::ACCEPTED : $status,
-            products: $orderReturnProducts,
+            type: $reversalType,
+            status: $reversalType === ReversalType::Cancellation ? CancellationStatus::ACCEPTED : $status,
+            products: $reversalProducts,
             reason: trim($reason),
             returnNumber: trim($returnNumber),
             overrideReason: trim($overrideReason),
@@ -109,10 +109,10 @@ final class OrderReturnController extends AbstractFulfillmentController
         );
 
         try {
-            $result = $this->orderReturnCreationService->create($orderReturn, request: $this->request);
+            $result = $this->reversalCreationService->create($reversal, request: $this->request);
         } catch (InvalidArgumentException $exception) {
             $this->addFlashMessage(
-                self::translate('tx_cart.controller.order.action.create_order_return_action.invalid', [$exception->getMessage()]),
+                self::translate('tx_cart.controller.order.action.create_reversal_action.invalid', [$exception->getMessage()]),
                 '',
                 ContextualFeedbackSeverity::ERROR
             );
@@ -120,7 +120,7 @@ final class OrderReturnController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $this->reportOrderReturnCreation($result, $orderReturnType, $orderItem);
+        $this->reportReversalCreation($result, $reversalType, $orderItem);
         $this->reportShippingStatusChange($result->shippingStatusChange, $orderItem);
 
         return $this->redirectToOrder($orderItem);
@@ -129,7 +129,7 @@ final class OrderReturnController extends AbstractFulfillmentController
     public function updateAction(
         #[IgnoreValidation]
         Item $orderItem,
-        int $orderReturn = 0,
+        int $reversal = 0,
         string $status = '',
         string $fromStatus = ''
     ): ResponseInterface {
@@ -137,17 +137,17 @@ final class OrderReturnController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $storedOrderReturn = $this->findOrderReturnOfOrder($orderReturn, $orderItem);
-        if ($storedOrderReturn === null) {
+        $storedReversal = $this->findReversalOfOrder($reversal, $orderItem);
+        if ($storedReversal === null) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $result = $this->orderReturnStatusChangeService->change($storedOrderReturn, $status, $fromStatus, request: $this->request);
+        $result = $this->reversalStatusChangeService->change($storedReversal, $status, $fromStatus, request: $this->request);
 
         $this->addFlashMessagesOfStatusChange(
-            $result->orderReturnStatusChange,
+            $result->reversalStatusChange,
             $status,
-            'tx_cart.controller.order.action.update_order_return_action.'
+            'tx_cart.controller.order.action.update_reversal_action.'
         );
         $this->reportShippingStatusChange($result->shippingStatusChange, $orderItem);
 
@@ -155,59 +155,59 @@ final class OrderReturnController extends AbstractFulfillmentController
     }
 
     /**
-     * @param array<array-key, mixed> $restockByOrderReturnProductUid
-     * @param array<array-key, mixed> $conditionsByOrderReturnProductUid
+     * @param array<array-key, mixed> $restockByReversalProductUid
+     * @param array<array-key, mixed> $conditionsByReversalProductUid
      */
     public function updateProductsAction(
         #[IgnoreValidation]
         Item $orderItem,
-        int $orderReturn = 0,
+        int $reversal = 0,
         string $fromStatus = '',
-        array $restockByOrderReturnProductUid = [],
-        array $conditionsByOrderReturnProductUid = []
+        array $restockByReversalProductUid = [],
+        array $conditionsByReversalProductUid = []
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $storedOrderReturn = $this->findOrderReturnOfOrder($orderReturn, $orderItem);
-        if ($storedOrderReturn === null) {
+        $storedReversal = $this->findReversalOfOrder($reversal, $orderItem);
+        if ($storedReversal === null) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $orderReturnProducts = [];
-        foreach ($storedOrderReturn->products as $storedOrderReturnProduct) {
-            $orderReturnProducts[] = new OrderReturnProduct(
-                orderProductUid: $storedOrderReturnProduct->orderProductUid,
-                count: $storedOrderReturnProduct->count,
-                isRestocked: self::isChecked($restockByOrderReturnProductUid, $storedOrderReturnProduct->uid),
-                condition: $storedOrderReturn->type === OrderReturnType::Return
-                    ? self::findCondition($conditionsByOrderReturnProductUid, $storedOrderReturnProduct->uid)
+        $reversalProducts = [];
+        foreach ($storedReversal->products as $storedReversalProduct) {
+            $reversalProducts[] = new ReversalProduct(
+                orderProductUid: $storedReversalProduct->orderProductUid,
+                count: $storedReversalProduct->count,
+                isRestocked: self::isChecked($restockByReversalProductUid, $storedReversalProduct->uid),
+                condition: $storedReversal->type === ReversalType::Return
+                    ? self::findCondition($conditionsByReversalProductUid, $storedReversalProduct->uid)
                     : null,
-                uid: $storedOrderReturnProduct->uid,
+                uid: $storedReversalProduct->uid,
             );
         }
 
-        $result = $this->orderReturnProductChangeService->change($storedOrderReturn, $orderReturnProducts, $fromStatus, request: $this->request);
+        $result = $this->reversalProductChangeService->change($storedReversal, $reversalProducts, $fromStatus, request: $this->request);
 
         $this->addFlashMessagesOfStatusChange(
             $result,
             $fromStatus,
-            'tx_cart.controller.order.action.update_order_return_products_action.'
+            'tx_cart.controller.order.action.update_reversal_products_action.'
         );
 
         return $this->redirectToOrder($orderItem);
     }
 
-    private function findOrderReturnOfOrder(int $orderReturnUid, Item $orderItem): ?OrderReturn
+    private function findReversalOfOrder(int $reversalUid, Item $orderItem): ?Reversal
     {
-        $orderReturn = $this->orderReturnRepository->findByUid($orderReturnUid);
-        if ($orderReturn !== null && $orderReturn->orderItemUid === $orderItem->getUid()) {
-            return $orderReturn;
+        $reversal = $this->reversalRepository->findByUid($reversalUid);
+        if ($reversal !== null && $reversal->orderItemUid === $orderItem->getUid()) {
+            return $reversal;
         }
 
         $this->addFlashMessage(
-            self::translate('tx_cart.controller.order.action.update_order_return_action.not_found'),
+            self::translate('tx_cart.controller.order.action.update_reversal_action.not_found'),
             '',
             ContextualFeedbackSeverity::ERROR
         );
@@ -220,30 +220,30 @@ final class OrderReturnController extends AbstractFulfillmentController
      * @param array<array-key, mixed> $restockByOrderProductUid
      * @param array<array-key, mixed> $conditionsByOrderProductUid
      *
-     * @return list<OrderReturnProduct>
+     * @return list<ReversalProduct>
      */
-    private static function createOrderReturnProducts(
-        OrderReturnType $orderReturnType,
+    private static function createReversalProducts(
+        ReversalType $reversalType,
         array $countsByOrderProductUid,
         array $restockByOrderProductUid,
         array $conditionsByOrderProductUid
     ): array {
-        $orderReturnProducts = [];
+        $reversalProducts = [];
         foreach ($countsByOrderProductUid as $orderProductUid => $count) {
             if (!is_numeric($orderProductUid) || !is_numeric($count) || (int) $count <= 0) {
                 continue;
             }
-            $orderReturnProducts[] = new OrderReturnProduct(
+            $reversalProducts[] = new ReversalProduct(
                 orderProductUid: (int) $orderProductUid,
                 count: (int) $count,
                 isRestocked: self::isChecked($restockByOrderProductUid, (int) $orderProductUid),
-                condition: $orderReturnType === OrderReturnType::Return
+                condition: $reversalType === ReversalType::Return
                     ? self::findCondition($conditionsByOrderProductUid, (int) $orderProductUid)
                     : null,
             );
         }
 
-        return $orderReturnProducts;
+        return $reversalProducts;
     }
 
     /**
@@ -264,15 +264,15 @@ final class OrderReturnController extends AbstractFulfillmentController
         return is_string($condition) ? ItemCondition::tryFrom($condition) : null;
     }
 
-    private function reportOrderReturnCreation(OrderReturnCreationResult $result, OrderReturnType $orderReturnType, Item $orderItem): void
+    private function reportReversalCreation(ReversalCreationResult $result, ReversalType $reversalType, Item $orderItem): void
     {
-        $labelPrefix = 'tx_cart.controller.order.action.create_order_return_action.';
+        $labelPrefix = 'tx_cart.controller.order.action.create_reversal_action.';
 
         match ($result->outcome) {
-            OrderReturnCreationOutcome::Created => $this->addFlashMessage(
-                self::translate($labelPrefix . 'success.' . $orderReturnType->value)
+            ReversalCreationOutcome::Created => $this->addFlashMessage(
+                self::translate($labelPrefix . 'success.' . $reversalType->value)
             ),
-            OrderReturnCreationOutcome::QuantityExceeded => $this->addFlashMessage(
+            ReversalCreationOutcome::QuantityExceeded => $this->addFlashMessage(
                 self::translate(
                     $labelPrefix . 'quantity_exceeded_for_products',
                     [implode(', ', self::findProductTitles($orderItem, $result->exceededOrderProductUids))]
@@ -280,7 +280,7 @@ final class OrderReturnController extends AbstractFulfillmentController
                 '',
                 ContextualFeedbackSeverity::WARNING
             ),
-            OrderReturnCreationOutcome::Vetoed => $this->addFlashMessage(
+            ReversalCreationOutcome::Vetoed => $this->addFlashMessage(
                 self::translate($labelPrefix . 'vetoed', [$result->vetoReason]),
                 '',
                 ContextualFeedbackSeverity::WARNING

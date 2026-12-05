@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 use Extcode\Cart\Hooks\OrderStatusItemsProcFunc;
 
@@ -20,7 +20,7 @@ $statusConfiguration = static fn (ServiceType $serviceType): array => [
 
 return [
     'ctrl' => [
-        'title' => $_LLL . ':tx_cart_domain_model_order_return',
+        'title' => $_LLL . ':tx_cart_domain_model_order_reversal',
         'label' => 'type',
         'label_alt' => 'status, return_number',
         'label_alt_force' => true,
@@ -35,13 +35,13 @@ return [
         'iconfile' => 'EXT:cart/Resources/Public/Icons/Order/Shipping.svg',
     ],
     'types' => [
-        OrderReturnType::Cancellation->value => [
+        ReversalType::Cancellation->value => [
             'showitem' => 'type, status, reason, override_reason, note, products',
             'columnsOverrides' => [
                 'status' => $statusConfiguration(ServiceType::Cancellation),
             ],
         ],
-        OrderReturnType::Return->value => [
+        ReversalType::Return->value => [
             'showitem' => 'type, status, return_number, received_date, reason, override_reason, note, products',
             'columnsOverrides' => [
                 'status' => $statusConfiguration(ServiceType::Return),
@@ -50,21 +50,21 @@ return [
     ],
     'columns' => [
         'type' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.type',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.type',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
                 'readOnly' => 1,
                 'items' => [
-                    ['label' => $_LLL . ':tx_cart_domain_model_order_return.type.cancellation', 'value' => OrderReturnType::Cancellation->value],
-                    ['label' => $_LLL . ':tx_cart_domain_model_order_return.type.return', 'value' => OrderReturnType::Return->value],
+                    ['label' => $_LLL . ':tx_cart_domain_model_order_reversal.type.cancellation', 'value' => ReversalType::Cancellation->value],
+                    ['label' => $_LLL . ':tx_cart_domain_model_order_reversal.type.return', 'value' => ReversalType::Return->value],
                 ],
                 'size' => 1,
                 'maxitems' => 1,
             ],
         ],
         'status' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.status',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.status',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
@@ -79,7 +79,7 @@ return [
             ],
         ],
         'reason' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.reason',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.reason',
             'config' => [
                 'type' => 'text',
                 'readOnly' => 1,
@@ -88,7 +88,7 @@ return [
             ],
         ],
         'return_number' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.return_number',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.return_number',
             'config' => [
                 'type' => 'input',
                 'readOnly' => 1,
@@ -96,7 +96,7 @@ return [
             ],
         ],
         'received_date' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.received_date',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.received_date',
             'config' => [
                 'type' => 'datetime',
                 'readOnly' => 1,
@@ -104,7 +104,7 @@ return [
             ],
         ],
         'override_reason' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.override_reason',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.override_reason',
             'config' => [
                 'type' => 'text',
                 'readOnly' => 1,
@@ -113,7 +113,7 @@ return [
             ],
         ],
         'note' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.note',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.note',
             'config' => [
                 'type' => 'text',
                 'readOnly' => 1,
@@ -122,12 +122,12 @@ return [
             ],
         ],
         'products' => [
-            'label' => $_LLL . ':tx_cart_domain_model_order_return.products',
+            'label' => $_LLL . ':tx_cart_domain_model_order_reversal.products',
             'config' => [
                 'type' => 'inline',
                 'readOnly' => 1,
-                'foreign_table' => 'tx_cart_domain_model_order_return_product',
-                'foreign_field' => 'order_return',
+                'foreign_table' => 'tx_cart_domain_model_order_reversal_product',
+                'foreign_field' => 'reversal',
                 'maxitems' => 9999,
                 'appearance' => [
                     'collapseAll' => 1,

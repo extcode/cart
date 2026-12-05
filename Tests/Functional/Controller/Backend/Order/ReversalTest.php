@@ -26,17 +26,17 @@ use TYPO3\CMS\Core\Utility\ArrayUtility;
  * Creates cancellations and returns and changes them with the forms of the
  * order details in the backend module, like a click of an editor does.
  */
-final class OrderReturnTest extends AbstractOrderStatusTestCase
+final class ReversalTest extends AbstractOrderStatusTestCase
 {
-    private const ORDER_RETURN_CREATE_ROUTE = 'cart_cart_orders.Backend\Order\OrderReturn_create';
+    private const REVERSAL_CREATE_ROUTE = 'cart_cart_orders.Backend\Order\Reversal_create';
 
-    private const ORDER_RETURN_UPDATE_ROUTE = 'cart_cart_orders.Backend\Order\OrderReturn_update';
+    private const REVERSAL_UPDATE_ROUTE = 'cart_cart_orders.Backend\Order\Reversal_update';
 
-    private const ORDER_RETURN_UPDATE_PRODUCTS_ROUTE = 'cart_cart_orders.Backend\Order\OrderReturn_updateProducts';
+    private const REVERSAL_UPDATE_PRODUCTS_ROUTE = 'cart_cart_orders.Backend\Order\Reversal_updateProducts';
 
-    private const ORDER_RETURN_TABLE_NAME = 'tx_cart_domain_model_order_return';
+    private const REVERSAL_TABLE_NAME = 'tx_cart_domain_model_order_reversal';
 
-    private const ORDER_RETURN_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_return_product';
+    private const REVERSAL_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_reversal_product';
 
     private const ORDER_SHIPPING_TABLE_NAME = 'tx_cart_domain_model_order_shipping';
 
@@ -97,7 +97,7 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         $response = self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
             'newCancellation',
-            self::ORDER_RETURN_CREATE_ROUTE,
+            self::REVERSAL_CREATE_ROUTE,
             [
                 'countsByOrderProductUid[11]' => '1',
                 'countsByOrderProductUid[12]' => '0',
@@ -109,17 +109,17 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         self::assertSame(303, $response->getStatusCode(), 'The form must redirect to the order details.');
         self::assertSame(
             [['item' => 1, 'type' => 'cancellation', 'status' => CancellationStatus::ACCEPTED, 'reason' => 'Ordered twice', 'note' => 'By phone', 'override_reason' => '']],
-            $this->fetchRows(self::ORDER_RETURN_TABLE_NAME, ['item', 'type', 'status', 'reason', 'note', 'override_reason'])
+            $this->fetchRows(self::REVERSAL_TABLE_NAME, ['item', 'type', 'status', 'reason', 'note', 'override_reason'])
         );
         self::assertSame(
             [['order_product' => 11, 'count' => 1, 'restock' => 0, 'item_condition' => '']],
-            $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME, ['order_product', 'count', 'restock', 'item_condition']),
+            $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME, ['order_product', 'count', 'restock', 'item_condition']),
             'The restock flag is only stored if it is checked.'
         );
         $html = (string) self::dispatchShowAction(1)->getBody();
         self::assertStringContainsString('The products were successfully canceled.', $html);
         self::assertStringContainsString('1 × Book (no restock)', self::normalizeWhitespace($html));
-        self::assertStringNotContainsString('name="orderReturnStatus-', $html, 'An accepted cancellation can not be changed anymore.');
+        self::assertStringNotContainsString('name="reversalStatus-', $html, 'An accepted cancellation can not be changed anymore.');
     }
 
     #[Test]
@@ -128,11 +128,11 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
             'newCancellation',
-            self::ORDER_RETURN_CREATE_ROUTE,
+            self::REVERSAL_CREATE_ROUTE,
             ['countsByOrderProductUid[12]' => '1']
         );
 
-        self::assertSame([], $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
+        self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
         self::assertStringContainsString(
             'Nothing was created: A product is not cancelable. Enter an override reason to create it anyway.',
             (string) self::dispatchShowAction(1)->getBody()
@@ -145,7 +145,7 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
             'newCancellation',
-            self::ORDER_RETURN_CREATE_ROUTE,
+            self::REVERSAL_CREATE_ROUTE,
             [
                 'countsByOrderProductUid[11]' => '3',
                 'countsByOrderProductUid[12]' => '1',
@@ -155,10 +155,10 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
             ]
         );
 
-        self::assertSame([['override_reason' => 'Agreed by phone']], $this->fetchRows(self::ORDER_RETURN_TABLE_NAME, ['override_reason']));
+        self::assertSame([['override_reason' => 'Agreed by phone']], $this->fetchRows(self::REVERSAL_TABLE_NAME, ['override_reason']));
         self::assertSame(
             [['order_product' => 11, 'restock' => 1], ['order_product' => 12, 'restock' => 1]],
-            $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME, ['order_product', 'restock'])
+            $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME, ['order_product', 'restock'])
         );
         self::assertSame(ShippingStatus::CANCELED, $this->getStoredStatus(self::ORDER_SHIPPING_TABLE_NAME, 1));
         $html = (string) self::dispatchShowAction(1)->getBody();
@@ -174,11 +174,11 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
             'newCancellation',
-            self::ORDER_RETURN_CREATE_ROUTE,
+            self::REVERSAL_CREATE_ROUTE,
             ['countsByOrderProductUid[11]' => '0', 'countsByOrderProductUid[12]' => '']
         );
 
-        self::assertSame([], $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
+        self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
         self::assertStringContainsString(
             'Enter a count for at least one product, nothing was canceled or returned.',
             (string) self::dispatchShowAction(1)->getBody()
@@ -211,7 +211,7 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
             'newReturn',
-            self::ORDER_RETURN_CREATE_ROUTE,
+            self::REVERSAL_CREATE_ROUTE,
             [
                 'countsByOrderProductUid[11]' => '1',
                 'conditionsByOrderProductUid[11]' => ItemCondition::Used->value,
@@ -224,11 +224,11 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
 
         self::assertSame(
             [['type' => 'return', 'status' => ReturnStatus::RECEIVED, 'return_number' => 'R-1', 'reason' => 'Too small']],
-            $this->fetchRows(self::ORDER_RETURN_TABLE_NAME, ['type', 'status', 'return_number', 'reason'])
+            $this->fetchRows(self::REVERSAL_TABLE_NAME, ['type', 'status', 'return_number', 'reason'])
         );
         self::assertSame(
             [['order_product' => 11, 'count' => 1, 'restock' => 1, 'item_condition' => ItemCondition::Used->value]],
-            $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME, ['order_product', 'count', 'restock', 'item_condition'])
+            $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME, ['order_product', 'count', 'restock', 'item_condition'])
         );
         self::assertSame(ShippingStatus::OPEN, $this->getStoredStatus(self::ORDER_SHIPPING_TABLE_NAME, 1), 'A return does not change the shipping status.');
         self::assertStringContainsString('The return was successfully created.', (string) self::dispatchShowAction(1)->getBody());
@@ -242,11 +242,11 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
             'newReturn',
-            self::ORDER_RETURN_CREATE_ROUTE,
+            self::REVERSAL_CREATE_ROUTE,
             ['countsByOrderProductUid[11]' => '3', 'status' => ReturnStatus::REQUESTED]
         );
 
-        self::assertSame([], $this->fetchRows(self::ORDER_RETURN_TABLE_NAME));
+        self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
         self::assertStringContainsString(
             'The counts must not exceed the counts available for a cancellation or return, nothing was created: Book',
             (string) self::dispatchShowAction(1)->getBody()
@@ -256,68 +256,68 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
     #[Test]
     public function theStatusFormOfAReturnChangesItsStatus(): void
     {
-        $orderReturnUid = $this->createReturn(ReturnStatus::REQUESTED);
+        $reversalUid = $this->createReturn(ReturnStatus::REQUESTED);
 
         self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
-            'orderReturnStatus-' . $orderReturnUid,
-            self::ORDER_RETURN_UPDATE_ROUTE,
+            'reversalStatus-' . $reversalUid,
+            self::REVERSAL_UPDATE_ROUTE,
             ['status' => ReturnStatus::ACCEPTED]
         );
 
-        self::assertSame(ReturnStatus::ACCEPTED, $this->getStoredStatus(self::ORDER_RETURN_TABLE_NAME, $orderReturnUid));
+        self::assertSame(ReturnStatus::ACCEPTED, $this->getStoredStatus(self::REVERSAL_TABLE_NAME, $reversalUid));
         $html = (string) self::dispatchShowAction(1)->getBody();
         self::assertStringContainsString('The status of the cancellation or return was successfully updated.', $html);
-        self::assertStringNotContainsString('name="orderReturnStatus-' . $orderReturnUid . '"', $html);
-        self::assertStringNotContainsString('name="orderReturnProducts-' . $orderReturnUid . '"', $html);
+        self::assertStringNotContainsString('name="reversalStatus-' . $reversalUid . '"', $html);
+        self::assertStringNotContainsString('name="reversalProducts-' . $reversalUid . '"', $html);
     }
 
     #[Test]
     public function theProductsFormOfAReturnChangesTheConditionAndTheRestockFlag(): void
     {
-        $orderReturnUid = $this->createReturn(ReturnStatus::REQUESTED);
-        $orderReturnProductUid = $this->fetchOrderReturnProductUid();
+        $reversalUid = $this->createReturn(ReturnStatus::REQUESTED);
+        $reversalProductUid = $this->fetchReversalProductUid();
         $html = (string) self::dispatchShowAction(1)->getBody();
-        self::assertSame('', self::getSelectedOptionOfSelect($html, 'conditionsByOrderReturnProductUid[' . $orderReturnProductUid . ']', 'orderReturnProducts-' . $orderReturnUid) ?? '');
+        self::assertSame('', self::getSelectedOptionOfSelect($html, 'conditionsByReversalProductUid[' . $reversalProductUid . ']', 'reversalProducts-' . $reversalUid) ?? '');
 
         self::submitForm(
             $html,
-            'orderReturnProducts-' . $orderReturnUid,
-            self::ORDER_RETURN_UPDATE_PRODUCTS_ROUTE,
+            'reversalProducts-' . $reversalUid,
+            self::REVERSAL_UPDATE_PRODUCTS_ROUTE,
             [
-                'conditionsByOrderReturnProductUid[' . $orderReturnProductUid . ']' => ItemCondition::Damaged->value,
-                'restockByOrderReturnProductUid[' . $orderReturnProductUid . ']' => '1',
+                'conditionsByReversalProductUid[' . $reversalProductUid . ']' => ItemCondition::Damaged->value,
+                'restockByReversalProductUid[' . $reversalProductUid . ']' => '1',
             ]
         );
 
         self::assertSame(
             [['restock' => 1, 'item_condition' => ItemCondition::Damaged->value]],
-            $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME, ['restock', 'item_condition'])
+            $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME, ['restock', 'item_condition'])
         );
         $html = (string) self::dispatchShowAction(1)->getBody();
         self::assertStringContainsString('The products were successfully updated.', $html);
         self::assertSame(
             ItemCondition::Damaged->value,
-            self::getSelectedOptionOfSelect($html, 'conditionsByOrderReturnProductUid[' . $orderReturnProductUid . ']', 'orderReturnProducts-' . $orderReturnUid)
+            self::getSelectedOptionOfSelect($html, 'conditionsByReversalProductUid[' . $reversalProductUid . ']', 'reversalProducts-' . $reversalUid)
         );
     }
 
     #[Test]
     public function theProductsFormChangesNothingIfTheStatusWasChangedInTheMeantime(): void
     {
-        $orderReturnUid = $this->createReturn(ReturnStatus::REQUESTED);
-        $orderReturnProductUid = $this->fetchOrderReturnProductUid();
+        $reversalUid = $this->createReturn(ReturnStatus::REQUESTED);
+        $reversalProductUid = $this->fetchReversalProductUid();
         $html = (string) self::dispatchShowAction(1)->getBody();
-        self::submitForm($html, 'orderReturnStatus-' . $orderReturnUid, self::ORDER_RETURN_UPDATE_ROUTE, ['status' => ReturnStatus::ACCEPTED]);
+        self::submitForm($html, 'reversalStatus-' . $reversalUid, self::REVERSAL_UPDATE_ROUTE, ['status' => ReturnStatus::ACCEPTED]);
 
         self::submitForm(
             $html,
-            'orderReturnProducts-' . $orderReturnUid,
-            self::ORDER_RETURN_UPDATE_PRODUCTS_ROUTE,
-            ['restockByOrderReturnProductUid[' . $orderReturnProductUid . ']' => '1']
+            'reversalProducts-' . $reversalUid,
+            self::REVERSAL_UPDATE_PRODUCTS_ROUTE,
+            ['restockByReversalProductUid[' . $reversalProductUid . ']' => '1']
         );
 
-        self::assertSame([['restock' => 0]], $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME, ['restock']));
+        self::assertSame([['restock' => 0]], $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME, ['restock']));
         self::assertStringContainsString(
             'The status of the cancellation or return was changed in the meantime, e.g. in another tab. Nothing was changed, please check the current products.',
             (string) self::dispatchShowAction(1)->getBody()
@@ -329,18 +329,18 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
     {
         $this->createOrder(2, PaymentStatus::PAID, ShippingStatus::OPEN);
         (new PhpDataSet())->import([
-            self::ORDER_RETURN_TABLE_NAME => [
+            self::REVERSAL_TABLE_NAME => [
                 ['uid' => 7, 'pid' => self::ORDER_STORAGE_PID, 'item' => 2, 'type' => 'return', 'status' => ReturnStatus::REQUESTED],
             ],
         ]);
 
         self::dispatchRequestWithQueryParameters(
-            ['id' => self::ORDER_STORAGE_PID, 'orderItem' => 1, 'orderReturn' => 7],
-            self::ORDER_RETURN_UPDATE_ROUTE,
+            ['id' => self::ORDER_STORAGE_PID, 'orderItem' => 1, 'reversal' => 7],
+            self::REVERSAL_UPDATE_ROUTE,
             ['status' => ReturnStatus::RECEIVED, 'fromStatus' => ReturnStatus::REQUESTED]
         );
 
-        self::assertSame(ReturnStatus::REQUESTED, $this->getStoredStatus(self::ORDER_RETURN_TABLE_NAME, 7));
+        self::assertSame(ReturnStatus::REQUESTED, $this->getStoredStatus(self::REVERSAL_TABLE_NAME, 7));
         self::assertStringContainsString(
             'The cancellation or return does not belong to this order, nothing was changed.',
             (string) self::dispatchShowAction(1)->getBody()
@@ -365,22 +365,22 @@ final class OrderReturnTest extends AbstractOrderStatusTestCase
         self::submitForm(
             (string) self::dispatchShowAction(1)->getBody(),
             'newReturn',
-            self::ORDER_RETURN_CREATE_ROUTE,
+            self::REVERSAL_CREATE_ROUTE,
             ['countsByOrderProductUid[11]' => '1', 'status' => $status]
         );
 
-        $orderReturnUid = $this->fetchRows(self::ORDER_RETURN_TABLE_NAME, ['uid'])[0]['uid'] ?? 0;
-        self::assertIsInt($orderReturnUid);
+        $reversalUid = $this->fetchRows(self::REVERSAL_TABLE_NAME, ['uid'])[0]['uid'] ?? 0;
+        self::assertIsInt($reversalUid);
 
-        return $orderReturnUid;
+        return $reversalUid;
     }
 
-    private function fetchOrderReturnProductUid(): int
+    private function fetchReversalProductUid(): int
     {
-        $orderReturnProductUid = $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME, ['uid'])[0]['uid'] ?? 0;
-        self::assertIsInt($orderReturnProductUid);
+        $reversalProductUid = $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME, ['uid'])[0]['uid'] ?? 0;
+        self::assertIsInt($reversalProductUid);
 
-        return $orderReturnProductUid;
+        return $reversalProductUid;
     }
 
     /**

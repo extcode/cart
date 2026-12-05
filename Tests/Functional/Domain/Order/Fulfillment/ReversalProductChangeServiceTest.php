@@ -15,12 +15,12 @@ use Codappix\Typo3PhpDatasets\TestingFramework;
 use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProductChangeService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProductChangeService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
@@ -33,8 +33,8 @@ use TYPO3\CMS\Core\Context\DateTimeAspect;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
-#[CoversClass(OrderReturnProductChangeService::class)]
-final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
+#[CoversClass(ReversalProductChangeService::class)]
+final class ReversalProductChangeServiceTest extends FunctionalTestCase
 {
     use TestingFramework;
 
@@ -46,7 +46,7 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
         'extcode/cart',
     ];
 
-    private OrderReturnProductChangeService $subject;
+    private ReversalProductChangeService $subject;
 
     protected function setUp(): void
     {
@@ -60,22 +60,22 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
             new DateTimeAspect(new DateTimeImmutable(self::NOW))
         );
 
-        $subject = $this->get(OrderReturnProductChangeService::class);
-        self::assertInstanceOf(OrderReturnProductChangeService::class, $subject);
+        $subject = $this->get(ReversalProductChangeService::class);
+        self::assertInstanceOf(ReversalProductChangeService::class, $subject);
         $this->subject = $subject;
     }
 
     #[Test]
     public function changeChangesTheConditionAndTheRestockFlagAndWritesTheChangedProductsToTheOrderHistory(): void
     {
-        $orderReturn = $this->addReturn(ReturnStatus::RECEIVED);
-        [$book, $mug] = $orderReturn->products;
+        $reversal = $this->addReturn(ReturnStatus::RECEIVED);
+        [$book, $mug] = $reversal->products;
 
         $result = $this->subject->change(
-            $orderReturn,
+            $reversal,
             [
-                new OrderReturnProduct($book->orderProductUid, 99, isRestocked: true, condition: ItemCondition::New, uid: $book->uid),
-                new OrderReturnProduct($mug->orderProductUid, $mug->count, isRestocked: false, condition: ItemCondition::Damaged, uid: $mug->uid),
+                new ReversalProduct($book->orderProductUid, 99, isRestocked: true, condition: ItemCondition::New, uid: $book->uid),
+                new ReversalProduct($mug->orderProductUid, $mug->count, isRestocked: false, condition: ItemCondition::Damaged, uid: $mug->uid),
             ],
             ReturnStatus::RECEIVED,
             'erp_sync',
@@ -85,18 +85,18 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
         self::assertSame(StatusChangeOutcome::Changed, $result->outcome);
         self::assertEquals(
             [
-                new OrderReturnProduct(11, 2, isRestocked: true, condition: ItemCondition::New, uid: $book->uid),
-                new OrderReturnProduct(12, 1, isRestocked: false, condition: ItemCondition::Damaged, uid: $mug->uid),
+                new ReversalProduct(11, 2, isRestocked: true, condition: ItemCondition::New, uid: $book->uid),
+                new ReversalProduct(12, 1, isRestocked: false, condition: ItemCondition::Damaged, uid: $mug->uid),
             ],
-            $this->findOrderReturn($orderReturn->uid)->products,
+            $this->findReversal($reversal->uid)->products,
             'The counts are kept.'
         );
         self::assertSame(
             [
                 [
                     'item' => 1,
-                    'type' => OrderChangeType::ORDER_RETURN_PRODUCTS,
-                    'subject' => 'return:' . $orderReturn->uid,
+                    'type' => OrderChangeType::REVERSAL_PRODUCTS,
+                    'subject' => 'reversal:' . $reversal->uid,
                     'old_value' => '',
                     'new_value' => '',
                     'crdate' => (new DateTimeImmutable(self::NOW))->getTimestamp(),
@@ -113,9 +113,9 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
     #[Test]
     public function changeChangesNothingIfTheProductsAreUnchanged(): void
     {
-        $orderReturn = $this->addReturn(ReturnStatus::REQUESTED);
+        $reversal = $this->addReturn(ReturnStatus::REQUESTED);
 
-        $result = $this->subject->change($orderReturn, $orderReturn->products, ReturnStatus::REQUESTED);
+        $result = $this->subject->change($reversal, $reversal->products, ReturnStatus::REQUESTED);
 
         self::assertSame(StatusChangeOutcome::Unchanged, $result->outcome);
         self::assertSame([], $this->fetchOrderChanges());
@@ -125,12 +125,12 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
     #[Test]
     public function changeChangesNothingOfAnAcceptedOrRejectedReturn(string $status): void
     {
-        $orderReturn = $this->addReturn($status);
+        $reversal = $this->addReturn($status);
 
-        $result = $this->subject->change($orderReturn, self::withRestockFlag($orderReturn->products), $status);
+        $result = $this->subject->change($reversal, self::withRestockFlag($reversal->products), $status);
 
         self::assertSame(StatusChangeOutcome::NotAllowed, $result->outcome);
-        self::assertEquals($orderReturn->products, $this->findOrderReturn($orderReturn->uid)->products);
+        self::assertEquals($reversal->products, $this->findReversal($reversal->uid)->products);
     }
 
     /**
@@ -145,38 +145,38 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
     #[Test]
     public function changeChangesNothingIfTheStatusWasChangedInTheMeantime(): void
     {
-        $orderReturn = $this->addReturn(ReturnStatus::ACCEPTED);
+        $reversal = $this->addReturn(ReturnStatus::ACCEPTED);
 
-        $result = $this->subject->change($orderReturn, self::withRestockFlag($orderReturn->products), ReturnStatus::RECEIVED);
+        $result = $this->subject->change($reversal, self::withRestockFlag($reversal->products), ReturnStatus::RECEIVED);
 
         self::assertSame(StatusChangeOutcome::Stale, $result->outcome);
         self::assertSame(ReturnStatus::ACCEPTED, $result->storedStatus);
-        self::assertEquals($orderReturn->products, $this->findOrderReturn($orderReturn->uid)->products);
+        self::assertEquals($reversal->products, $this->findReversal($reversal->uid)->products);
         self::assertSame([], $this->fetchOrderChanges());
     }
 
     #[Test]
     public function changeThrowsAnExceptionForAProductOfAnotherReturn(): void
     {
-        $orderReturn = $this->addReturn(ReturnStatus::REQUESTED);
-        $otherOrderReturn = $this->addReturn(ReturnStatus::REQUESTED);
+        $reversal = $this->addReturn(ReturnStatus::REQUESTED);
+        $otherReversal = $this->addReturn(ReturnStatus::REQUESTED);
 
         $this->expectExceptionObject(new InvalidArgumentException(
-            'The product ' . $otherOrderReturn->products[0]->uid . ' does not belong to the return ' . $orderReturn->uid . '.',
+            'The product ' . $otherReversal->products[0]->uid . ' does not belong to the return ' . $reversal->uid . '.',
             1796400022
         ));
 
-        $this->subject->change($orderReturn, self::withRestockFlag($otherOrderReturn->products), ReturnStatus::REQUESTED);
+        $this->subject->change($reversal, self::withRestockFlag($otherReversal->products), ReturnStatus::REQUESTED);
     }
 
     #[Test]
     public function changeThrowsAnExceptionForAConditionOfACancellation(): void
     {
-        $cancellation = $this->findOrderReturn($this->createOrderReturnRepository()->add(new OrderReturn(
+        $cancellation = $this->findReversal($this->createReversalRepository()->add(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Cancellation,
+            type: ReversalType::Cancellation,
             status: CancellationStatus::REQUESTED,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: 1)],
+            products: [new ReversalProduct(orderProductUid: 11, count: 1)],
         )));
         $cancellationProduct = $cancellation->products[0];
 
@@ -184,7 +184,7 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
 
         $this->subject->change(
             $cancellation,
-            [new OrderReturnProduct(11, 1, condition: ItemCondition::Used, uid: $cancellationProduct->uid)],
+            [new ReversalProduct(11, 1, condition: ItemCondition::Used, uid: $cancellationProduct->uid)],
             CancellationStatus::REQUESTED
         );
     }
@@ -194,52 +194,52 @@ final class OrderReturnProductChangeServiceTest extends FunctionalTestCase
     {
         $this->expectExceptionObject(new InvalidArgumentException('The products can only be changed for stored cancellations and returns.', 1796400021));
 
-        $this->subject->change(new OrderReturn(1, OrderReturnType::Return, ReturnStatus::REQUESTED), [], ReturnStatus::REQUESTED);
+        $this->subject->change(new Reversal(1, ReversalType::Return, ReturnStatus::REQUESTED), [], ReturnStatus::REQUESTED);
     }
 
     /**
-     * @param list<OrderReturnProduct> $orderReturnProducts
+     * @param list<ReversalProduct> $reversalProducts
      *
-     * @return list<OrderReturnProduct>
+     * @return list<ReversalProduct>
      */
-    private static function withRestockFlag(array $orderReturnProducts): array
+    private static function withRestockFlag(array $reversalProducts): array
     {
         return array_map(
-            static fn (OrderReturnProduct $product): OrderReturnProduct => new OrderReturnProduct(
+            static fn (ReversalProduct $product): ReversalProduct => new ReversalProduct(
                 $product->orderProductUid,
                 $product->count,
                 isRestocked: true,
                 condition: $product->condition,
                 uid: $product->uid
             ),
-            $orderReturnProducts
+            $reversalProducts
         );
     }
 
-    private function addReturn(string $status): OrderReturn
+    private function addReturn(string $status): Reversal
     {
-        return $this->findOrderReturn($this->createOrderReturnRepository()->add(new OrderReturn(
+        return $this->findReversal($this->createReversalRepository()->add(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Return,
+            type: ReversalType::Return,
             status: $status,
             products: [
-                new OrderReturnProduct(orderProductUid: 11, count: 2, condition: ItemCondition::Used),
-                new OrderReturnProduct(orderProductUid: 12, count: 1, condition: ItemCondition::Damaged),
+                new ReversalProduct(orderProductUid: 11, count: 2, condition: ItemCondition::Used),
+                new ReversalProduct(orderProductUid: 12, count: 1, condition: ItemCondition::Damaged),
             ],
         )));
     }
 
-    private function findOrderReturn(int $orderReturnUid): OrderReturn
+    private function findReversal(int $reversalUid): Reversal
     {
-        $orderReturn = $this->createOrderReturnRepository()->findByUid($orderReturnUid);
-        self::assertInstanceOf(OrderReturn::class, $orderReturn);
+        $reversal = $this->createReversalRepository()->findByUid($reversalUid);
+        self::assertInstanceOf(Reversal::class, $reversal);
 
-        return $orderReturn;
+        return $reversal;
     }
 
-    private function createOrderReturnRepository(): OrderReturnRepository
+    private function createReversalRepository(): ReversalRepository
     {
-        return new OrderReturnRepository($this->getConnectionPool(), GeneralUtility::makeInstance(Context::class));
+        return new ReversalRepository($this->getConnectionPool(), GeneralUtility::makeInstance(Context::class));
     }
 
     /**

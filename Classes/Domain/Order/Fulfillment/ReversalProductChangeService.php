@@ -27,33 +27,33 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  * only known when the return is received, they can be changed until the
  * cancellation or return is accepted or rejected.
  */
-final readonly class OrderReturnProductChangeService
+final readonly class ReversalProductChangeService
 {
     private const ORDER_ITEM_TABLE_NAME = 'tx_cart_domain_model_order_item';
 
     public function __construct(
         private ConnectionPool $connectionPool,
         private OrderItemLock $orderItemLock,
-        private OrderReturnRepository $orderReturnRepository,
+        private ReversalRepository $reversalRepository,
         private OrderChangeRepository $orderChangeRepository,
         private StatusTransition $statusTransition,
     ) {
     }
 
     /**
-     * @param list<OrderReturnProduct> $orderReturnProducts identified by their uid, only the restock flag and the condition are changed
+     * @param list<ReversalProduct> $reversalProducts identified by their uid, only the restock flag and the condition are changed
      *
      * @throws InvalidArgumentException
      */
     public function change(
-        OrderReturn $orderReturn,
-        array $orderReturnProducts,
+        Reversal $reversal,
+        array $reversalProducts,
         string $fromStatus,
         string $initiator = '',
         ?ServerRequestInterface $request = null,
         ?OrderChangeSource $source = null
     ): StatusChangeResult {
-        if ($orderReturn->uid === 0) {
+        if ($reversal->uid === 0) {
             throw new InvalidArgumentException('The products can only be changed for stored cancellations and returns.', 1796400021);
         }
         if (ReturnStatus::isFinal($fromStatus)) {
@@ -65,40 +65,40 @@ final readonly class OrderReturnProductChangeService
         $backendUserUid = $this->statusTransition->getBackendUserUid();
 
         return $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
-            function () use ($orderReturn, $orderReturnProducts, $fromStatus, $initiator, $source, $now, $backendUserUid): StatusChangeResult {
-                $this->orderItemLock->lock($orderReturn->orderItemUid);
-                $storedStatus = $this->orderReturnRepository->findStatusForUpdate($orderReturn->uid);
+            function () use ($reversal, $reversalProducts, $fromStatus, $initiator, $source, $now, $backendUserUid): StatusChangeResult {
+                $this->orderItemLock->lock($reversal->orderItemUid);
+                $storedStatus = $this->reversalRepository->findStatusForUpdate($reversal->uid);
                 if ($storedStatus !== $fromStatus) {
                     return new StatusChangeResult(StatusChangeOutcome::Stale, storedStatus: $storedStatus);
                 }
 
-                $storedOrderReturn = $this->orderReturnRepository->findByUid($orderReturn->uid) ?? $orderReturn;
-                $changedOrderReturnProducts = self::findChangedOrderReturnProducts($storedOrderReturn, $orderReturnProducts);
-                if ($changedOrderReturnProducts === []) {
+                $storedReversal = $this->reversalRepository->findByUid($reversal->uid) ?? $reversal;
+                $changedReversalProducts = self::findChangedReversalProducts($storedReversal, $reversalProducts);
+                if ($changedReversalProducts === []) {
                     return new StatusChangeResult(StatusChangeOutcome::Unchanged);
                 }
 
-                $this->orderReturnRepository->changeProducts($orderReturn->uid, $changedOrderReturnProducts, $now);
+                $this->reversalRepository->changeProducts($reversal->uid, $changedReversalProducts, $now);
 
                 $orderChange = new OrderChange(
-                    orderItem: $orderReturn->orderItemUid,
-                    type: OrderChangeType::ORDER_RETURN_PRODUCTS,
+                    orderItem: $reversal->orderItemUid,
+                    type: OrderChangeType::REVERSAL_PRODUCTS,
                     oldValue: '',
                     newValue: '',
                     date: $now,
                     source: $source,
                     backendUser: $backendUserUid,
                     initiator: $initiator,
-                    subject: $orderReturn->getOrderChangeSubject(),
+                    subject: $reversal->getOrderChangeSubject(),
                     data: [
                         'products' => array_map(
-                            static fn (OrderReturnProduct $orderReturnProduct): array => [
-                                'orderProduct' => $orderReturnProduct->orderProductUid,
-                                'count' => $orderReturnProduct->count,
-                                'condition' => $orderReturnProduct->condition->value ?? '',
-                                'restock' => $orderReturnProduct->isRestocked,
+                            static fn (ReversalProduct $reversalProduct): array => [
+                                'orderProduct' => $reversalProduct->orderProductUid,
+                                'count' => $reversalProduct->count,
+                                'condition' => $reversalProduct->condition->value ?? '',
+                                'restock' => $reversalProduct->isRestocked,
                             ],
-                            $changedOrderReturnProducts
+                            $changedReversalProducts
                         ),
                     ],
                 );
@@ -112,43 +112,43 @@ final readonly class OrderReturnProductChangeService
     }
 
     /**
-     * @param list<OrderReturnProduct> $orderReturnProducts
+     * @param list<ReversalProduct> $reversalProducts
      *
-     * @return list<OrderReturnProduct> the stored products with the changed restock flag and condition
+     * @return list<ReversalProduct> the stored products with the changed restock flag and condition
      */
-    private static function findChangedOrderReturnProducts(OrderReturn $storedOrderReturn, array $orderReturnProducts): array
+    private static function findChangedReversalProducts(Reversal $storedReversal, array $reversalProducts): array
     {
-        $storedOrderReturnProductsByUid = [];
-        foreach ($storedOrderReturn->products as $storedOrderReturnProduct) {
-            $storedOrderReturnProductsByUid[$storedOrderReturnProduct->uid] = $storedOrderReturnProduct;
+        $storedReversalProductsByUid = [];
+        foreach ($storedReversal->products as $storedReversalProduct) {
+            $storedReversalProductsByUid[$storedReversalProduct->uid] = $storedReversalProduct;
         }
 
-        $changedOrderReturnProducts = [];
-        foreach ($orderReturnProducts as $orderReturnProduct) {
-            $storedOrderReturnProduct = $storedOrderReturnProductsByUid[$orderReturnProduct->uid]
+        $changedReversalProducts = [];
+        foreach ($reversalProducts as $reversalProduct) {
+            $storedReversalProduct = $storedReversalProductsByUid[$reversalProduct->uid]
                 ?? throw new InvalidArgumentException(
-                    'The product ' . $orderReturnProduct->uid . ' does not belong to the ' . $storedOrderReturn->type->value . ' ' . $storedOrderReturn->uid . '.',
+                    'The product ' . $reversalProduct->uid . ' does not belong to the ' . $storedReversal->type->value . ' ' . $storedReversal->uid . '.',
                     1796400022
                 );
-            if ($storedOrderReturn->type === OrderReturnType::Cancellation && $orderReturnProduct->condition !== null) {
+            if ($storedReversal->type === ReversalType::Cancellation && $reversalProduct->condition !== null) {
                 throw new InvalidArgumentException('The products of a cancellation have no condition.', 1796400023);
             }
             if (
-                $orderReturnProduct->isRestocked === $storedOrderReturnProduct->isRestocked
-                && $orderReturnProduct->condition === $storedOrderReturnProduct->condition
+                $reversalProduct->isRestocked === $storedReversalProduct->isRestocked
+                && $reversalProduct->condition === $storedReversalProduct->condition
             ) {
                 continue;
             }
 
-            $changedOrderReturnProducts[] = new OrderReturnProduct(
-                orderProductUid: $storedOrderReturnProduct->orderProductUid,
-                count: $storedOrderReturnProduct->count,
-                isRestocked: $orderReturnProduct->isRestocked,
-                condition: $orderReturnProduct->condition,
-                uid: $storedOrderReturnProduct->uid,
+            $changedReversalProducts[] = new ReversalProduct(
+                orderProductUid: $storedReversalProduct->orderProductUid,
+                count: $storedReversalProduct->count,
+                isRestocked: $reversalProduct->isRestocked,
+                condition: $reversalProduct->condition,
+                uid: $storedReversalProduct->uid,
             );
         }
 
-        return $changedOrderReturnProducts;
+        return $changedReversalProducts;
     }
 }

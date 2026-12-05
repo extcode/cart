@@ -30,5 +30,5 @@ final class OrderChangeType
     /**
      * The condition or the restock flag of products of a cancellation or return.
      */
-    public const ORDER_RETURN_PRODUCTS = 'order_return_products';
+    public const REVERSAL_PRODUCTS = 'reversal_products';
 }

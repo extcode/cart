@@ -16,13 +16,13 @@ use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProductChangeService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnStatusChangeService;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProductChangeService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalStatusChangeService;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentCreationService;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentProduct;
@@ -65,10 +65,10 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
     {
         $shipmentCreationService = $this->get(ShipmentCreationService::class);
         self::assertInstanceOf(ShipmentCreationService::class, $shipmentCreationService);
-        $orderReturnCreationService = $this->get(OrderReturnCreationService::class);
-        self::assertInstanceOf(OrderReturnCreationService::class, $orderReturnCreationService);
-        $orderReturnStatusChangeService = $this->get(OrderReturnStatusChangeService::class);
-        self::assertInstanceOf(OrderReturnStatusChangeService::class, $orderReturnStatusChangeService);
+        $reversalCreationService = $this->get(ReversalCreationService::class);
+        self::assertInstanceOf(ReversalCreationService::class, $reversalCreationService);
+        $reversalStatusChangeService = $this->get(ReversalStatusChangeService::class);
+        self::assertInstanceOf(ReversalStatusChangeService::class, $reversalStatusChangeService);
         $orderChangeRepository = $this->get(OrderChangeRepository::class);
         self::assertInstanceOf(OrderChangeRepository::class, $orderChangeRepository);
 
@@ -76,22 +76,22 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
             new Shipment(1, ShipmentStatus::SHIPPED, [new ShipmentProduct(11, 2)], 'DHL', '00340434161094042557', shippedDate: new DateTimeImmutable()),
             source: OrderChangeSource::Backend
         );
-        $orderReturnCreationService->create(
-            new OrderReturn(1, OrderReturnType::Cancellation, CancellationStatus::REQUESTED, [new OrderReturnProduct(12, 1)], overrideReason: 'Agreed by phone'),
+        $reversalCreationService->create(
+            new Reversal(1, ReversalType::Cancellation, CancellationStatus::REQUESTED, [new ReversalProduct(12, 1)], overrideReason: 'Agreed by phone'),
             source: OrderChangeSource::Backend
         );
-        $orderReturn = $orderReturnCreationService->create(
-            new OrderReturn(1, OrderReturnType::Return, ReturnStatus::REQUESTED, [new OrderReturnProduct(11, 1)], 'Broken on arrival', 'R-1'),
+        $reversal = $reversalCreationService->create(
+            new Reversal(1, ReversalType::Return, ReturnStatus::REQUESTED, [new ReversalProduct(11, 1)], 'Broken on arrival', 'R-1'),
             source: OrderChangeSource::Backend
-        )->orderReturn;
-        self::assertInstanceOf(OrderReturn::class, $orderReturn);
-        $orderReturnStatusChangeService->change($orderReturn, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, source: OrderChangeSource::Backend);
-        $orderReturnProductChangeService = $this->get(OrderReturnProductChangeService::class);
-        self::assertInstanceOf(OrderReturnProductChangeService::class, $orderReturnProductChangeService);
-        $orderReturnProduct = $orderReturn->products[0];
-        $orderReturnProductChangeService->change(
-            $orderReturn,
-            [new OrderReturnProduct(11, 1, isRestocked: true, condition: ItemCondition::Used, uid: $orderReturnProduct->uid)],
+        )->reversal;
+        self::assertInstanceOf(Reversal::class, $reversal);
+        $reversalStatusChangeService->change($reversal, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, source: OrderChangeSource::Backend);
+        $reversalProductChangeService = $this->get(ReversalProductChangeService::class);
+        self::assertInstanceOf(ReversalProductChangeService::class, $reversalProductChangeService);
+        $reversalProduct = $reversal->products[0];
+        $reversalProductChangeService->change(
+            $reversal,
+            [new ReversalProduct(11, 1, isRestocked: true, condition: ItemCondition::Used, uid: $reversalProduct->uid)],
             ReturnStatus::RECEIVED,
             source: OrderChangeSource::Backend
         );

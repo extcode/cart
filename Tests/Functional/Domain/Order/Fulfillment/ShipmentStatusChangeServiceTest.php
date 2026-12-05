@@ -15,11 +15,11 @@ use ArrayObject;
 use Closure;
 use Codappix\Typo3PhpDatasets\TestingFramework;
 use DateTimeImmutable;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\Reversal;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
@@ -395,11 +395,11 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
 
     private function addReturn(string $status, int $count): void
     {
-        (new OrderReturnRepository($this->getConnectionPool(), GeneralUtility::makeInstance(Context::class)))->add(new OrderReturn(
+        (new ReversalRepository($this->getConnectionPool(), GeneralUtility::makeInstance(Context::class)))->add(new Reversal(
             orderItemUid: 1,
-            type: OrderReturnType::Return,
+            type: ReversalType::Return,
             status: $status,
-            products: [new OrderReturnProduct(orderProductUid: 11, count: $count)],
+            products: [new ReversalProduct(orderProductUid: 11, count: $count)],
         ));
     }
 

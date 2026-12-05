@@ -14,7 +14,7 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 
-enum OrderReturnType: string
+enum ReversalType: string
 {
     /**
      * Before the ordered products are shipped.

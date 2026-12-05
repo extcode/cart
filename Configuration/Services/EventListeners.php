@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Extcode\Cart\Event\Cart\UpdateCountryEvent;
 use Extcode\Cart\Event\Cart\UpdateCurrencyEvent;
 use Extcode\Cart\Event\Order\AfterStatusChangeEvent;
-use Extcode\Cart\Event\Order\BeforeOrderReturnCreationEvent;
+use Extcode\Cart\Event\Order\BeforeReversalCreationEvent;
 use Extcode\Cart\Event\Order\CreateEvent;
 use Extcode\Cart\Event\Order\ExportEvent;
 use Extcode\Cart\Event\Order\FinishEvent;
@@ -317,7 +317,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->tag(
             'event.listener',
             [
-                'event' => BeforeOrderReturnCreationEvent::class,
+                'event' => BeforeReversalCreationEvent::class,
                 'identifier' => 'cart--order--fulfillment--veto-not-cancelable-or-not-returnable-products',
             ]
         )

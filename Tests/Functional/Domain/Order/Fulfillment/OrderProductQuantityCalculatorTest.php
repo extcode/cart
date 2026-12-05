@@ -17,8 +17,8 @@ use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantities;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantity;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
-use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\ReversalType;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -96,10 +96,10 @@ final class OrderProductQuantityCalculatorTest extends FunctionalTestCase
     #[Test]
     public function calculateForOrderItemReturnsTheQuantitiesOfTheOrderedProductsFromTheCancellationsAndReturns(): void
     {
-        $cancellation = OrderReturnType::Cancellation->value;
-        $return = OrderReturnType::Return->value;
+        $cancellation = ReversalType::Cancellation->value;
+        $return = ReversalType::Return->value;
         (new PhpDataSet())->import([
-            'tx_cart_domain_model_order_return' => [
+            'tx_cart_domain_model_order_reversal' => [
                 ['uid' => 1, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::ACCEPTED],
                 ['uid' => 2, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::REQUESTED],
                 ['uid' => 3, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::REJECTED],
@@ -109,15 +109,15 @@ final class OrderProductQuantityCalculatorTest extends FunctionalTestCase
                 ['uid' => 7, 'pid' => 105, 'item' => 1, 'type' => $cancellation, 'status' => CancellationStatus::ACCEPTED, 'deleted' => 1],
                 ['uid' => 8, 'pid' => 105, 'item' => 2, 'type' => $cancellation, 'status' => CancellationStatus::ACCEPTED],
             ],
-            'tx_cart_domain_model_order_return_product' => [
-                ['uid' => 1, 'pid' => 105, 'order_return' => 1, 'order_product' => 11, 'count' => 1],
-                ['uid' => 2, 'pid' => 105, 'order_return' => 2, 'order_product' => 13, 'count' => 1],
-                ['uid' => 3, 'pid' => 105, 'order_return' => 3, 'order_product' => 11, 'count' => 1],
-                ['uid' => 4, 'pid' => 105, 'order_return' => 4, 'order_product' => 12, 'count' => 1],
-                ['uid' => 5, 'pid' => 105, 'order_return' => 5, 'order_product' => 11, 'count' => 1],
-                ['uid' => 6, 'pid' => 105, 'order_return' => 6, 'order_product' => 12, 'count' => 1],
-                ['uid' => 7, 'pid' => 105, 'order_return' => 7, 'order_product' => 11, 'count' => 1],
-                ['uid' => 8, 'pid' => 105, 'order_return' => 8, 'order_product' => 21, 'count' => 1],
+            'tx_cart_domain_model_order_reversal_product' => [
+                ['uid' => 1, 'pid' => 105, 'reversal' => 1, 'order_product' => 11, 'count' => 1],
+                ['uid' => 2, 'pid' => 105, 'reversal' => 2, 'order_product' => 13, 'count' => 1],
+                ['uid' => 3, 'pid' => 105, 'reversal' => 3, 'order_product' => 11, 'count' => 1],
+                ['uid' => 4, 'pid' => 105, 'reversal' => 4, 'order_product' => 12, 'count' => 1],
+                ['uid' => 5, 'pid' => 105, 'reversal' => 5, 'order_product' => 11, 'count' => 1],
+                ['uid' => 6, 'pid' => 105, 'reversal' => 6, 'order_product' => 12, 'count' => 1],
+                ['uid' => 7, 'pid' => 105, 'reversal' => 7, 'order_product' => 11, 'count' => 1],
+                ['uid' => 8, 'pid' => 105, 'reversal' => 8, 'order_product' => 21, 'count' => 1],
             ],
         ]);
         $this->getConnectionPool()

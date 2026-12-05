@@ -18,14 +18,14 @@ use DateTimeImmutable;
  * only written by services in database transactions. "Return" alone is a
  * reserved word in PHP and MySQL.
  */
-final readonly class OrderReturn
+final readonly class Reversal
 {
     public function __construct(
         public int $orderItemUid,
-        public OrderReturnType $type,
+        public ReversalType $type,
         public string $status,
         /**
-         * @var list<OrderReturnProduct>
+         * @var list<ReversalProduct>
          */
         public array $products = [],
         public string $reason = '',
@@ -42,7 +42,7 @@ final readonly class OrderReturn
 
     public function getOrderChangeSubject(): string
     {
-        return 'return:' . $this->uid;
+        return 'reversal:' . $this->uid;
     }
 
     public function isAccepted(): bool
@@ -63,7 +63,7 @@ final readonly class OrderReturn
 
     public function withStatusChangedAt(string $status, DateTimeImmutable $date): self
     {
-        $isReceived = $this->type === OrderReturnType::Return && $status === ReturnStatus::RECEIVED;
+        $isReceived = $this->type === ReversalType::Return && $status === ReturnStatus::RECEIVED;
 
         return new self(
             $this->orderItemUid,
