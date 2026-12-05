@@ -249,8 +249,8 @@
             <trans-unit id="tx_cart.controller.order.action.create_shipment_action.success">
                 <source>The shipment was successfully created.</source>
             </trans-unit>
-            <trans-unit id="tx_cart.controller.order.action.shipment.fulfillment_disabled">
-                <source>Shipments are only available with the feature toggle cart.orderFulfillment enabled.</source>
+            <trans-unit id="tx_cart.controller.order.action.fulfillment_disabled">
+                <source>Shipments, cancellations and returns are only available with the feature toggle cart.orderFulfillment enabled.</source>
             </trans-unit>
             <trans-unit id="tx_cart.controller.order.action.update_shipment_action.not_allowed">
                 <source>The shipment status can not be changed to "%s", a shipment can only be canceled before it is shipped and a canceled shipment can not be changed anymore.</source>

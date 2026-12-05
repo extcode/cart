@@ -13,7 +13,6 @@ namespace Extcode\Cart\Controller\Backend\Order;
 
 use Extcode\Cart\Domain\Log\LogServiceInterface;
 use Extcode\Cart\Domain\Model\Order\Item;
-use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentCreationResult;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentCreationService;
@@ -21,7 +20,6 @@ use Extcode\Cart\Domain\Order\Fulfillment\ShipmentProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\ShipmentStatusChangeService;
-use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -29,17 +27,17 @@ use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
 
-final class ShipmentController extends AbstractStatusController
+final class ShipmentController extends AbstractFulfillmentController
 {
     public function __construct(
         StatusChangeService $statusChangeService,
         LogServiceInterface $logService,
-        private readonly Features $features,
+        Features $features,
         private readonly ShipmentRepository $shipmentRepository,
         private readonly ShipmentCreationService $shipmentCreationService,
         private readonly ShipmentStatusChangeService $shipmentStatusChangeService,
     ) {
-        parent::__construct($statusChangeService, $logService);
+        parent::__construct($statusChangeService, $logService, $features);
     }
 
     /**
@@ -143,21 +141,6 @@ final class ShipmentController extends AbstractStatusController
         return $this->redirectToOrder($orderItem);
     }
 
-    private function isFulfillmentEnabled(): bool
-    {
-        if ($this->features->isFeatureEnabled(FulfillmentFeatureToggle::NAME)) {
-            return true;
-        }
-
-        $this->addFlashMessage(
-            self::translate('tx_cart.controller.order.action.shipment.fulfillment_disabled'),
-            '',
-            ContextualFeedbackSeverity::ERROR
-        );
-
-        return false;
-    }
-
     // the tracking URL is rendered as link, e.g. a javascript: URL must not get there
     private static function isHttpUrl(string $url): bool
     {
@@ -199,37 +182,5 @@ final class ShipmentController extends AbstractStatusController
             '',
             ContextualFeedbackSeverity::WARNING
         );
-    }
-
-    private function reportShippingStatusChange(?StatusChangeResult $shippingStatusChange, Item $orderItem): void
-    {
-        $shipping = $orderItem->getShipping();
-        if ($shippingStatusChange === null || $shipping === null) {
-            return;
-        }
-
-        $this->reportStatusChangeOfService(
-            $shippingStatusChange,
-            $shipping,
-            $shippingStatusChange->orderChange->newValue ?? '',
-            'shipping'
-        );
-    }
-
-    /**
-     * @param list<int> $orderProductUids
-     *
-     * @return list<string>
-     */
-    private static function findProductTitles(Item $orderItem, array $orderProductUids): array
-    {
-        $titles = [];
-        foreach ($orderItem->getProducts() as $orderProduct) {
-            if (in_array($orderProduct->getUid(), $orderProductUids, true)) {
-                $titles[] = $orderProduct->getTitle();
-            }
-        }
-
-        return $titles;
     }
 }
