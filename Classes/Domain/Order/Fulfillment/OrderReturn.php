@@ -56,6 +56,11 @@ final readonly class OrderReturn
         return $this->status === ReturnStatus::REJECTED;
     }
 
+    public function isFinal(): bool
+    {
+        return ReturnStatus::isFinal($this->status);
+    }
+
     public function withStatusChangedAt(string $status, DateTimeImmutable $date): self
     {
         $isReceived = $this->type === OrderReturnType::Return && $status === ReturnStatus::RECEIVED;

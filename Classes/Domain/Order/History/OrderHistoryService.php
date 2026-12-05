@@ -12,6 +12,7 @@ namespace Extcode\Cart\Domain\Order\History;
  */
 
 use DateTimeImmutable;
+use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
@@ -118,7 +119,7 @@ final readonly class OrderHistoryService
             $details[] = $orderChange->subject;
         }
 
-        $isCreation = $orderChange->oldValue === '';
+        $isCreation = $orderChange->oldValue === '' && $orderChange->newValue !== '';
         if ($isCreation && $subject instanceof OrderReturn && $subject->reason !== '') {
             $details[] = self::translate('details.reason', [$subject->reason]) ?? $subject->reason;
         }
@@ -129,7 +130,8 @@ final readonly class OrderHistoryService
                 continue;
             }
             $orderProductUid = self::toInt($product['orderProduct'] ?? 0);
-            $details[] = self::toInt($product['count'] ?? 0) . ' × ' . ($orderProductTitles[$orderProductUid] ?? '#' . $orderProductUid);
+            $details[] = self::toInt($product['count'] ?? 0) . ' × ' . ($orderProductTitles[$orderProductUid] ?? '#' . $orderProductUid)
+                . self::getConditionAndRestockLabel($product);
         }
 
         foreach (['vetoReason' => 'details.veto_reason', 'overrideReason' => 'details.override_reason'] as $dataKey => $languageKey) {
@@ -140,6 +142,28 @@ final readonly class OrderHistoryService
         }
 
         return $details;
+    }
+
+    /**
+     * @param array<array-key, mixed> $product
+     */
+    private static function getConditionAndRestockLabel(array $product): string
+    {
+        if (!array_key_exists('restock', $product)) {
+            return '';
+        }
+
+        $labels = [];
+        $condition = ItemCondition::tryFrom(self::toString($product['condition'] ?? ''));
+        if ($condition !== null) {
+            $labels[] = LocalizationUtility::translate(
+                'LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_return_product.item_condition.' . $condition->value
+            ) ?? $condition->value;
+        }
+        $restockKey = $product['restock'] === true ? 'details.restock' : 'details.no_restock';
+        $labels[] = self::translate($restockKey) ?? $restockKey;
+
+        return ' (' . implode(', ', $labels) . ')';
     }
 
     private static function getSubjectLabel(OrderReturn|Shipment $subject): string

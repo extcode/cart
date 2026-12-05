@@ -24,6 +24,9 @@ With the feature toggle:
 
 *  The order details of the backend module show the shipments of the order and
    a form to create a shipment.
+*  The order details show the cancellations and returns of the order and forms
+   to cancel products and to create a return. The condition and the restock
+   flag of their products can be changed until they are accepted or rejected.
 *  Choosing ``shipped`` in the select of the shipping status creates one
    shipment with all products which are not in a shipment yet, so shops
    without partial deliveries ship an order as before.

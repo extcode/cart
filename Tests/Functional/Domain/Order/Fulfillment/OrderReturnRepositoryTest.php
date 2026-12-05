@@ -22,6 +22,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
 use InvalidArgumentException;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Context\Context;
@@ -230,6 +231,67 @@ final class OrderReturnRepositoryTest extends FunctionalTestCase
 
         self::assertNull($this->subject->findByUid($orderReturnUid));
         self::assertNull($this->subject->findByUid($orderReturnUid + 1));
+    }
+
+    #[Test]
+    public function changeProductsChangesTheRestockFlagAndTheConditionOfTheGivenProductsOfTheReturn(): void
+    {
+        $orderReturnUid = $this->subject->add(new OrderReturn(
+            orderItemUid: 1,
+            type: OrderReturnType::Return,
+            status: ReturnStatus::RECEIVED,
+            products: [
+                new OrderReturnProduct(orderProductUid: 11, count: 2),
+                new OrderReturnProduct(orderProductUid: 12, count: 1, condition: ItemCondition::Used),
+            ],
+        ));
+        $otherOrderReturnUid = $this->subject->add(new OrderReturn(
+            orderItemUid: 1,
+            type: OrderReturnType::Return,
+            status: ReturnStatus::RECEIVED,
+            products: [new OrderReturnProduct(orderProductUid: 11, count: 1)],
+        ));
+        $orderReturnProducts = $this->subject->findByUid($orderReturnUid)->products ?? [];
+        $otherOrderReturnProduct = ($this->subject->findByUid($otherOrderReturnUid)->products ?? [])[0];
+
+        $this->subject->changeProducts(
+            $orderReturnUid,
+            [
+                new OrderReturnProduct(11, 99, isRestocked: true, condition: ItemCondition::Damaged, uid: $orderReturnProducts[0]->uid),
+                new OrderReturnProduct(11, 1, isRestocked: true, condition: ItemCondition::Damaged, uid: $otherOrderReturnProduct->uid),
+            ],
+            new DateTimeImmutable('2026-12-05 09:00:00')
+        );
+
+        self::assertSame(
+            [
+                ['count' => 2, 'restock' => 1, 'item_condition' => 'damaged', 'tstamp' => (new DateTimeImmutable('2026-12-05 09:00:00'))->getTimestamp()],
+                ['count' => 1, 'restock' => 0, 'item_condition' => 'used', 'tstamp' => (new DateTimeImmutable(self::CURRENT_DATE))->getTimestamp()],
+                ['count' => 1, 'restock' => 0, 'item_condition' => '', 'tstamp' => (new DateTimeImmutable(self::CURRENT_DATE))->getTimestamp()],
+            ],
+            $this->fetchRows(self::ORDER_RETURN_PRODUCT_TABLE_NAME, ['count', 'restock', 'item_condition', 'tstamp']),
+            'The counts, the other products and the products of other returns are kept.'
+        );
+    }
+
+    #[Test]
+    public function findStatusForUpdateReturnsTheStatusWithinATransaction(): void
+    {
+        $orderReturnUid = $this->subject->add(new OrderReturn(orderItemUid: 1, type: OrderReturnType::Return, status: ReturnStatus::RECEIVED));
+
+        $status = $this->getConnectionPool()->getConnectionForTable(self::ORDER_RETURN_TABLE_NAME)->transactional(
+            fn (): ?string => $this->subject->findStatusForUpdate($orderReturnUid)
+        );
+
+        self::assertSame(ReturnStatus::RECEIVED, $status);
+    }
+
+    #[Test]
+    public function findStatusForUpdateThrowsAnExceptionOutsideOfATransaction(): void
+    {
+        $this->expectExceptionObject(new LogicException('The cancellation or return can only be locked within a transaction.', 1796400020));
+
+        $this->subject->findStatusForUpdate(1);
     }
 
     #[Test]

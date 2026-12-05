@@ -273,6 +273,57 @@
             <trans-unit id="tx_cart.controller.order.action.update_shipment_action.vetoed">
                 <source>The shipment status was not changed: %s</source>
             </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_order_return_action.invalid">
+                <source>The cancellation or return could not be created: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_order_return_action.no_products">
+                <source>Enter a count for at least one product, nothing was canceled or returned.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_order_return_action.quantity_exceeded_for_products">
+                <source>The counts must not exceed the counts available for a cancellation or return, nothing was created: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_order_return_action.success.cancellation">
+                <source>The products were successfully canceled.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_order_return_action.success.return">
+                <source>The return was successfully created.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_order_return_action.vetoed">
+                <source>Nothing was created: %s Enter an override reason to create it anyway.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_action.not_allowed">
+                <source>The status can not be changed to "%s", an accepted or rejected cancellation or return can not be changed anymore.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_action.not_found">
+                <source>The cancellation or return does not belong to this order, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_action.stale">
+                <source>The status of the cancellation or return was changed in the meantime, e.g. in another tab. Nothing was changed, please check the current status.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_action.success">
+                <source>The status of the cancellation or return was successfully updated.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_action.unchanged">
+                <source>The cancellation or return has this status already, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_action.unknown_status">
+                <source>The status "%s" is not available, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_action.vetoed">
+                <source>The status of the cancellation or return was not changed: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_products_action.not_allowed">
+                <source>The products of an accepted or rejected cancellation or return can not be changed anymore.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_products_action.stale">
+                <source>The status of the cancellation or return was changed in the meantime, e.g. in another tab. Nothing was changed, please check the current products.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_products_action.success">
+                <source>The products were successfully updated.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_order_return_products_action.unchanged">
+                <source>The products were not changed.</source>
+            </trans-unit>
 
             <trans-unit id="tx_cart.controller.order.action.show">
                 <source>Show</source>
@@ -680,6 +731,12 @@
             <trans-unit id="tx_cart.backend.order.history.details.override_reason">
                 <source>Override reason: %s</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.restock">
+                <source>restock</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.no_restock">
+                <source>no restock</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.old_value">
                 <source>From</source>
             </trans-unit>
@@ -704,6 +761,9 @@
             <trans-unit id="tx_cart.backend.order.history.type.return_status">
                 <source>Return status</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.order_return_products">
+                <source>Condition and restocking</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.order_return.veto.not_cancelable">
                 <source>A product is not cancelable.</source>
             </trans-unit>
@@ -724,6 +784,87 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.items">
                 <source>Ordered items</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns">
+                <source>Cancellations and returns</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.cancel">
+                <source>Cancel products</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.condition">
+                <source>Condition</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.condition.unknown">
+                <source>unknown</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.count">
+                <source>Count</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.count_available_for_cancellation">
+                <source>Available for cancellation</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.count_available_for_return">
+                <source>Available for return</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.create_return">
+                <source>Create return</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.new_cancellation">
+                <source>Cancel products</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.new_return">
+                <source>New return</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.none">
+                <source>There are no cancellations or returns yet.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.note">
+                <source>Note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.ordered_count">
+                <source>Ordered</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.override_reason">
+                <source>Override reason</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.override_reason.description">
+                <source>Only needed if a product is not cancelable or not returnable, it is written to the order history.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.product">
+                <source>Product</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.products">
+                <source>Products</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.reason">
+                <source>Reason</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.received_date">
+                <source>Received</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.restock">
+                <source>Restock</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.return_number">
+                <source>Return number</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.shipped_count">
+                <source>Shipped</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.type">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.type.cancellation">
+                <source>Cancellation</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.type.return">
+                <source>Return</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.order_returns.update_products">
+                <source>Update products</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.shipments">
                 <source>Shipments</source>

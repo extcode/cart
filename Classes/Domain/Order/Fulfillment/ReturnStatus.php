@@ -23,4 +23,18 @@ final class ReturnStatus
     public const ACCEPTED = 'accepted';
 
     public const REJECTED = 'rejected';
+
+    /**
+     * Listeners restock or refund on these status, which can not be undone by
+     * a status change. The cancellation status have the same identifiers.
+     */
+    private const FINAL_STATUSES = [
+        self::ACCEPTED,
+        self::REJECTED,
+    ];
+
+    public static function isFinal(string $status): bool
+    {
+        return in_array($status, self::FINAL_STATUSES, true);
+    }
 }

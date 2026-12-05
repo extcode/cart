@@ -15,9 +15,11 @@ use Codappix\Typo3PhpDatasets\PhpDataSet;
 use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\CancellationStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
+use Extcode\Cart\Domain\Order\Fulfillment\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturn;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnCreationService;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProduct;
+use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnProductChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnStatusChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderReturnType;
 use Extcode\Cart\Domain\Order\Fulfillment\ReturnStatus;
@@ -84,6 +86,15 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
         )->orderReturn;
         self::assertInstanceOf(OrderReturn::class, $orderReturn);
         $orderReturnStatusChangeService->change($orderReturn, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, source: OrderChangeSource::Backend);
+        $orderReturnProductChangeService = $this->get(OrderReturnProductChangeService::class);
+        self::assertInstanceOf(OrderReturnProductChangeService::class, $orderReturnProductChangeService);
+        $orderReturnProduct = $orderReturn->products[0];
+        $orderReturnProductChangeService->change(
+            $orderReturn,
+            [new OrderReturnProduct(11, 1, isRestocked: true, condition: ItemCondition::Used, uid: $orderReturnProduct->uid)],
+            ReturnStatus::RECEIVED,
+            source: OrderChangeSource::Backend
+        );
         // e.g. written by another extension
         $orderChangeRepository->add(
             new OrderChange(1, 'invoice_status', 'open', 'sent', new DateTimeImmutable(), OrderChangeSource::Cli, subject: 'invoice:7')
@@ -95,6 +106,7 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
         self::assertSame(
             [
                 ['invoice_status', ['invoice:7']],
+                ['Condition and restocking', ['Return R-1', '1 × Book (used, restock)']],
                 ['Return status', ['Return R-1']],
                 ['Return status', ['Return R-1', 'Reason: Broken on arrival', '1 × Book']],
                 ['Cancellation status', ['Cancellation #1', '1 × Mug', 'Veto: A product is not cancelable.', 'Override reason: Agreed by phone']],

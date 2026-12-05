@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Extcode\Cart\Controller\Backend\Order\DocumentController;
 use Extcode\Cart\Controller\Backend\Order\OrderController;
+use Extcode\Cart\Controller\Backend\Order\OrderReturnController;
 use Extcode\Cart\Controller\Backend\Order\PaymentController;
 use Extcode\Cart\Controller\Backend\Order\ShipmentController;
 use Extcode\Cart\Controller\Backend\Order\ShippingController;
@@ -38,6 +39,7 @@ return [
             PaymentController::class => 'update',
             ShippingController::class => 'update',
             ShipmentController::class => 'create, update',
+            OrderReturnController::class => 'create, update, updateProducts',
             DocumentController::class => 'download, create',
         ],
         'iconIdentifier' => 'ext-cart-module-order',
