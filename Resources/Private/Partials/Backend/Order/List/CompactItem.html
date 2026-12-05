@@ -1,0 +1,48 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:cart="http://typo3.org/ns/Extcode/Cart/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<tr>
+    <td>
+        {orderItem.billingAddress.firstName} {orderItem.billingAddress.lastName}
+        <f:if condition="{orderItem.billingAddress.company}">
+            <div class="cart-list-secondary">{orderItem.billingAddress.company}</div>
+        </f:if>
+    </td>
+    <td>
+        <f:link.action action="show" arguments="{orderItem : orderItem}">{orderItem.orderNumber}</f:link.action>
+        <f:if condition="{orderItem.orderDate}">
+            <div class="cart-list-secondary">
+                <f:format.date format="{settings.backend.dateFormat}" date="{orderItem.orderDate}"/>
+            </div>
+        </f:if>
+    </td>
+    <td>
+        {orderItem.invoiceNumber}
+        <f:if condition="{orderItem.invoiceDate}">
+            <div class="cart-list-secondary">
+                <f:format.date format="{settings.backend.dateFormat}" date="{orderItem.invoiceDate}"/>
+            </div>
+        </f:if>
+    </td>
+    <td class="cart-figure">
+        <cart:format.currency currencySign="{orderItem.currency}">{orderItem.totalGross}</cart:format.currency>
+        <div class="cart-list-secondary">
+            <cart:format.currency currencySign="{orderItem.currency}">{orderItem.totalNet}</cart:format.currency>
+            <f:translate key="tx_cart.backend.order.list.net"/>
+        </div>
+    </td>
+    <td>
+        <cart:order.statusBadge serviceType="payment" status="{orderItem.payment.status}"/>
+        <div class="cart-list-secondary">{orderItem.payment.name}</div>
+    </td>
+    <td>
+        <cart:order.statusBadge serviceType="shipping" status="{orderItem.shipping.status}"/>
+        <div class="cart-list-secondary">{orderItem.shipping.name}</div>
+    </td>
+    <td>
+        <f:render partial="Backend/Order/List/Actions"
+                  arguments="{orderItem: orderItem, pdfRendererInstalled: pdfRendererInstalled}"/>
+    </td>
+</tr>
+</html>

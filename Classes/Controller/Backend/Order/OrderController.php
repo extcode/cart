@@ -23,6 +23,7 @@ use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 use TYPO3\CMS\Backend\Module\ModuleData;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
+use TYPO3\CMS\Backend\Template\Components\Buttons\DropDown\DropDownRadio;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -33,6 +34,7 @@ use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Pagination\SimplePagination;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Annotation\IgnoreValidation;
 use TYPO3\CMS\Extbase\Pagination\QueryResultPaginator;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
@@ -54,12 +56,23 @@ class OrderController extends ActionController
         'shippingStatus',
     ];
 
+    private const LIST_VIEW_CLASSIC = 'classic';
+
+    private const LIST_VIEW_COMPACT = 'compact';
+
+    /**
+     * Integrators may have overridden the templates of the classic view.
+     */
+    private const DEFAULT_LIST_VIEW = self::LIST_VIEW_CLASSIC;
+
     private ModuleTemplate $moduleTemplate;
 
     /**
      * @var array<string, string>
      */
     protected array $searchArguments = [];
+
+    private string $listView = self::DEFAULT_LIST_VIEW;
 
     public function __construct(
         protected readonly ModuleTemplateFactory $moduleTemplateFactory,
@@ -91,7 +104,14 @@ class OrderController extends ActionController
             $this->getBackendUser()->pushModuleData($moduleData->getModuleIdentifier(), $moduleData->toArray());
         }
 
+        // the BackendModuleValidator stores a listView of the request in the module data, also an unknown one
+        if ($moduleData->clean('listView', ['', self::LIST_VIEW_CLASSIC, self::LIST_VIEW_COMPACT])) {
+            $this->getBackendUser()->pushModuleData($moduleData->getModuleIdentifier(), $moduleData->toArray());
+        }
+
         $this->searchArguments = self::getSearchArgumentsOfModuleData($moduleData);
+        $chosenListView = $moduleData->get('listView', '');
+        $this->listView = is_string($chosenListView) && $chosenListView !== '' ? $chosenListView : self::DEFAULT_LIST_VIEW;
     }
 
     /**
@@ -141,9 +161,12 @@ class OrderController extends ActionController
         $pdfRendererInstalled = ExtensionManagementUtility::isLoaded('cart_pdf');
         $this->moduleTemplate->assign('pdfRendererInstalled', $pdfRendererInstalled);
 
+        $this->addListViewButton();
         $this->dispatchModifyModuleTemplateEvent();
 
-        return $this->moduleTemplate->renderResponse('Backend/Order/Order/List');
+        return $this->moduleTemplate->renderResponse(
+            $this->listView === self::LIST_VIEW_COMPACT ? 'Backend/Order/Order/ListCompact' : 'Backend/Order/Order/List'
+        );
     }
 
     #[IgnoreValidation(['value' => 'orderItem'])]
@@ -369,6 +392,26 @@ class OrderController extends ActionController
                 ->setIcon($icon);
             $buttonBar->addButton($viewButton, ButtonBar::BUTTON_POSITION_LEFT, $button['group']);
         }
+    }
+
+    private function addListViewButton(): void
+    {
+        $languageService = $this->getLanguageService();
+        $buttonBar = $this->moduleTemplate->getDocHeaderComponent()->getButtonBar();
+        $listViewButton = $buttonBar->makeDropDownButton()
+            ->setLabel($languageService->sL(self::LANG_FILE . 'tx_cart.backend.order.list_view'))
+            ->setIcon($this->iconFactory->getIcon('actions-cog', IconSize::SMALL))
+            ->setShowLabelText(true);
+        foreach ([self::LIST_VIEW_CLASSIC, self::LIST_VIEW_COMPACT] as $listView) {
+            $listViewButton->addItem(
+                GeneralUtility::makeInstance(DropDownRadio::class)
+                    ->setActive($this->listView === $listView)
+                    ->setHref($this->uriBuilder->reset()->uriFor('list', ['listView' => $listView]))
+                    ->setLabel($languageService->sL(self::LANG_FILE . 'tx_cart.backend.order.list_view.' . $listView))
+            );
+        }
+
+        $buttonBar->addButton($listViewButton, ButtonBar::BUTTON_POSITION_RIGHT, 0);
     }
 
     private function addBackendAssets(): void
