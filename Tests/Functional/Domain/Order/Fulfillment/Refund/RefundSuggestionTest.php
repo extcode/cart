@@ -71,6 +71,24 @@ final class RefundSuggestionTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function aCouponStoredWithNegativeAmountsIsRefundedAsNegativeLine(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('tx_cart_domain_model_order_discount')->update(
+            'tx_cart_domain_model_order_discount',
+            ['gross' => -8.85, 'net' => -7.84, 'taxes' => '{"2":-0.28,"1":-0.73}'],
+            ['uid' => 5]
+        );
+
+        self::assertEquals(
+            [
+                new RefundLine(RefundLineType::Product, 21.40, 20.00, 1.40, 2, 'Book', 1, orderProductUid: 11),
+                new RefundLine(RefundLineType::Discount, -2.14, -2.00, -0.14, 2, 'Coupon 10 %', orderDiscountUid: 5),
+            ],
+            $this->subject->suggestForCounts(1, [11 => 1])
+        );
+    }
+
+    #[Test]
     public function suggestForCountsSplitsTheCouponShareByTaxClass(): void
     {
         $lines = $this->subject->suggestForCounts(1, [11 => 2, 12 => 1]);
