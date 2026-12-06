@@ -303,6 +303,24 @@
             <trans-unit id="tx_cart.controller.order.action.update_refund_action.not_found">
                 <source>The refund does not belong to this order, nothing was changed.</source>
             </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.generate_credit_note_action.success">
+                <source>The credit note %s was generated.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.generate_credit_note_action.no_pdf">
+                <source>The credit note number is %s, but no PDF was generated. A document extension like cart_pdf generates it.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.generate_credit_note_action.refund_failed">
+                <source>A failed refund refunds nothing, no credit note was generated.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.generate_credit_note_action.no_invoice_number">
+                <source>The credit note references the invoice, but the order has no invoice number yet. Generate the invoice first.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.generate_credit_note_action.no_number">
+                <source>No credit note number could be generated, so the credit note was not generated.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.generate_credit_note_action.no_pdf_to_download">
+                <source>The refund has no credit note PDF.</source>
+            </trans-unit>
             <trans-unit id="tx_cart.controller.order.action.update_refund_action.stale">
                 <source>The status of the refund was changed in the meantime, e.g. in another tab. Nothing was changed, please check the current status.</source>
             </trans-unit>
@@ -824,6 +842,9 @@
             <trans-unit id="tx_cart.backend.order.history.type.refund_status">
                 <source>Refund status</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.credit_note">
+                <source>Credit note</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.type.reversal_products">
                 <source>Condition and restocking</source>
             </trans-unit>
@@ -886,6 +907,12 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.refunds.credit_note">
                 <source>Credit note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.generate_credit_note">
+                <source>Generate credit note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.download_credit_note">
+                <source>Download credit note</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.refunds.credit_note_date">
                 <source>Credit note date</source>

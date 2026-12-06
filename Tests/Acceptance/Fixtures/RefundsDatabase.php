@@ -27,6 +27,7 @@ return [
             'shipments' => 1,
             'reversals' => 1,
             'order_number' => 'O-1009',
+            'invoice_number' => 'I-1009',
             'order_date' => $timestamp,
             'currency' => '€',
             'currency_code' => 'EUR',

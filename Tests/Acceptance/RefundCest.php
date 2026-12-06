@@ -55,6 +55,9 @@ class RefundCest
         $I->see('Goodwill', self::REFUNDS_TABLE);
         Assert::assertSame('partially_refunded', $I->grabValueFrom(self::PAYMENT_STATUS_SELECT));
 
+        $I->click('Generate credit note', self::REFUNDS_TABLE);
+        $I->waitForText('The credit note number is 1, but no PDF was generated.', 10, '.cart-order');
+
         $I->click('New refund', '.cart-order');
         $I->waitForText('New refund for order O-1009', 10, 'h1');
         $I->seeInField('#refund-count-91', '0');

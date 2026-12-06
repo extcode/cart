@@ -59,6 +59,20 @@
                         <f:if condition="{refund.transactionId}">
                             <div class="cart-list-secondary">{refund.transactionId}</div>
                         </f:if>
+                        <f:if condition="{refund.status} != 'failed'">
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                <f:form controller="Backend\Order\CreditNote" action="create" name="creditNote-{refund.uid}"
+                                        arguments="{orderItem: orderItem, refund: refund.uid}">
+                                    <f:form.submit class="btn btn-default btn-sm" value="{f:translate(key: 'tx_cart.backend.order.refunds.generate_credit_note')}"/>
+                                </f:form>
+                                <f:if condition="{refundsWithCreditNotePdf.{refund.uid}}">
+                                    <f:link.action class="btn btn-default btn-sm" controller="Backend\Order\CreditNote" action="download"
+                                                   arguments="{orderItem: orderItem, refund: refund.uid}">
+                                        <f:translate key="tx_cart.backend.order.refunds.download_credit_note"/>
+                                    </f:link.action>
+                                </f:if>
+                            </div>
+                        </f:if>
                     </td>
                     <td>
                         {refund.note -> f:format.nl2br()}

@@ -620,6 +620,9 @@
             <trans-unit id="tx_cart_domain_model_order_refund.credit_note_date">
                 <source>Credit note date</source>
             </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_refund.credit_note_pdfs">
+                <source>Credit note PDFs</source>
+            </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_refund.note">
                 <source>Note</source>
             </trans-unit>

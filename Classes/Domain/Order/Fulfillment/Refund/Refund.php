@@ -12,13 +12,16 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
  */
 
 use DateTimeImmutable;
+use Extcode\Cart\Domain\Order\Document\DocumentSubject;
 
 /**
  * No Extbase model: refunds are only written by services in database
  * transactions.
  */
-final readonly class Refund
+final readonly class Refund implements DocumentSubject
 {
+    public const DOCUMENT_TYPE = 'creditNote';
+
     public function __construct(
         public int $orderItemUid,
         public string $status,
@@ -82,6 +85,22 @@ final readonly class Refund
         );
     }
 
+    public function withCreditNote(string $creditNoteNumber, DateTimeImmutable $creditNoteDate): self
+    {
+        return new self(
+            $this->orderItemUid,
+            $this->status,
+            $this->lines,
+            $this->reversalUid,
+            $this->transactionId,
+            $creditNoteNumber,
+            $creditNoteDate,
+            $this->note,
+            $this->overrideReason,
+            $this->uid,
+        );
+    }
+
     public function getGross(): float
     {
         return self::sum(array_map(static fn (RefundLine $line): float => $line->gross, $this->lines));
@@ -95,6 +114,34 @@ final readonly class Refund
     public function getOrderChangeSubject(): string
     {
         return 'refund:' . $this->uid;
+    }
+
+    public function getOrderItemUid(): int
+    {
+        return $this->orderItemUid;
+    }
+
+    public function getDocumentType(): string
+    {
+        return self::DOCUMENT_TYPE;
+    }
+
+    public function getDocumentNumber(): string
+    {
+        return $this->creditNoteNumber;
+    }
+
+    public function getDocumentDate(): ?DateTimeImmutable
+    {
+        return $this->creditNoteDate;
+    }
+
+    /**
+     * @return list<RefundLine>
+     */
+    public function getDocumentLines(): array
+    {
+        return $this->lines;
     }
 
     /**

@@ -37,7 +37,7 @@ return [
     ],
     'types' => [
         '1' => [
-            'showitem' => 'status, gross, net, reversal, transaction_id, credit_note_number, credit_note_date, note, override_reason, refund_lines',
+            'showitem' => 'status, gross, net, reversal, transaction_id, credit_note_number, credit_note_date, credit_note_pdfs, note, override_reason, refund_lines',
         ],
     ],
     'columns' => [
@@ -96,6 +96,15 @@ return [
                 'format' => 'date',
                 'readOnly' => 1,
                 'default' => 0,
+            ],
+        ],
+        'credit_note_pdfs' => [
+            'label' => $_LLL . ':tx_cart_domain_model_order_refund.credit_note_pdfs',
+            'config' => [
+                'type' => 'file',
+                'readOnly' => 1,
+                'maxitems' => 99,
+                'allowed' => ['pdf'],
             ],
         ],
         'note' => [

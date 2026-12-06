@@ -30,6 +30,11 @@ final class OrderChangeType
     public const REFUND_STATUS = 'refund_status';
 
     /**
+     * A credit note of a refund was generated, the new value is its number.
+     */
+    public const CREDIT_NOTE = 'credit_note';
+
+    /**
      * The condition or the restock flag of products of a cancellation or return.
      */
     public const REVERSAL_PRODUCTS = 'reversal_products';
