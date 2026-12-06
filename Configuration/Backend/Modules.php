@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Extcode\Cart\Controller\Backend\Order\DocumentController;
 use Extcode\Cart\Controller\Backend\Order\OrderController;
 use Extcode\Cart\Controller\Backend\Order\PaymentController;
+use Extcode\Cart\Controller\Backend\Order\RefundController;
 use Extcode\Cart\Controller\Backend\Order\ReversalController;
 use Extcode\Cart\Controller\Backend\Order\ShipmentController;
 use Extcode\Cart\Controller\Backend\Order\ShippingController;
@@ -40,6 +41,7 @@ return [
             ShippingController::class => 'update',
             ShipmentController::class => 'create, update',
             ReversalController::class => 'create, update, updateProducts',
+            RefundController::class => 'new, create, update',
             DocumentController::class => 'download, create',
         ],
         'iconIdentifier' => 'ext-cart-module-order',

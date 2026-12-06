@@ -57,20 +57,23 @@ final readonly class RefundableOrderLoader
 
         $discounts = [];
         foreach ($this->fetchRows('tx_cart_domain_model_order_discount', 'item', $orderItemUid) as $row) {
+            // cart stores coupons positive, orders imported from elsewhere may store them negative
             $discounts[] = new RefundableDiscount(
                 uid: self::toInt($row['uid'] ?? 0),
                 title: self::toString($row['title'] ?? ''),
-                gross: self::toFloat($row['gross'] ?? 0),
-                tax: self::toFloat($row['tax'] ?? 0),
+                gross: abs(self::toFloat($row['gross'] ?? 0)),
+                tax: abs(self::toFloat($row['tax'] ?? 0)),
                 taxClassUid: self::toInt($row['tax_class'] ?? 0),
                 isPercentage: ltrim(self::toString($row['coupon_type'] ?? ''), '\\') === CartCouponPercentage::class,
                 taxes: self::decodeTaxes(self::toString($row['taxes'] ?? '')),
             );
         }
 
+        $taxClassTitles = [];
         $taxClasses = [];
         foreach ($this->fetchRows('tx_cart_domain_model_order_taxclass', 'item', $orderItemUid) as $row) {
             $taxClasses[self::toInt($row['uid'] ?? 0)] = self::toFloat($row['calc'] ?? 0);
+            $taxClassTitles[self::toInt($row['uid'] ?? 0)] = self::toString($row['title'] ?? '');
         }
 
         return new RefundableOrder(
@@ -87,6 +90,7 @@ final readonly class RefundableOrderLoader
                 $this->refundRepository->findByOrderItem($orderItemUid),
                 static fn (Refund $refund): bool => $refund->status !== RefundStatus::FAILED
             )),
+            taxClassTitles: $taxClassTitles,
         );
     }
 
@@ -130,7 +134,7 @@ final readonly class RefundableOrderLoader
         $taxes = [];
         foreach (is_array($decoded) ? $decoded : [] as $taxClassUid => $tax) {
             if (is_numeric($taxClassUid) && is_numeric($tax)) {
-                $taxes[(int) $taxClassUid] = (float) $tax;
+                $taxes[(int) $taxClassUid] = abs((float) $tax);
             }
         }
 

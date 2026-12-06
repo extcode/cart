@@ -27,6 +27,7 @@ CREATE TABLE tx_cart_domain_model_order_item (
     net decimal(17,5) DEFAULT '0.00' NOT NULL,
     total_gross decimal(17,5) DEFAULT '0.00' NOT NULL,
     total_net decimal(17,5) DEFAULT '0.00' NOT NULL,
+    net_cart tinyint(4) unsigned DEFAULT '0' NOT NULL,
 
     tax int(11) unsigned DEFAULT '0' NOT NULL,
     total_tax int(11) unsigned DEFAULT '0' NOT NULL,

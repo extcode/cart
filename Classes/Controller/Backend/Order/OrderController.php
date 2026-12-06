@@ -16,6 +16,7 @@ use Extcode\Cart\Domain\Model\Cart\Cart;
 use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
@@ -24,6 +25,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\History\OrderHistoryService;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
+use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use Extcode\Cart\Domain\Repository\Order\ItemRepository;
@@ -105,6 +107,7 @@ class OrderController extends ActionController
         private readonly Features $features,
         private readonly ShipmentRepository $shipmentRepository,
         private readonly ReversalRepository $reversalRepository,
+        private readonly RefundRepository $refundRepository,
         private readonly OrderProductQuantityCalculator $orderProductQuantityCalculator,
     ) {
     }
@@ -198,14 +201,12 @@ class OrderController extends ActionController
         $this->moduleTemplate->assign('settings', $this->settings);
         $this->moduleTemplate->assign('orderItem', $orderItem);
 
-        $this->moduleTemplate->assign(
-            'paymentStatusOptions',
-            $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Payment, $orderItem->getPayment()?->getStatus())
-        );
+        $this->moduleTemplate->assign('paymentStatusOptions', $this->getPaymentStatusOptions($orderItem));
         $this->moduleTemplate->assign('shippingStatusOptions', $this->getShippingStatusOptions($orderItem));
         if ($this->isFulfillmentEnabled()) {
             $this->assignShipments($orderItem);
             $this->assignReversals($orderItem);
+            $this->assignRefunds($orderItem);
         }
         $this->moduleTemplate->assign(
             'orderHistory',
@@ -342,6 +343,26 @@ class OrderController extends ActionController
     /**
      * @return array<string, string>
      */
+    private function getPaymentStatusOptions(Item $orderItem): array
+    {
+        $paymentStatus = $orderItem->getPayment()?->getStatus();
+        $paymentStatusOptions = $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Payment, $paymentStatus);
+
+        // derived from the refunds, an editor refunds by creating a refund
+        if ($this->isFulfillmentEnabled()) {
+            foreach ([PaymentStatus::PARTIALLY_REFUNDED, PaymentStatus::REFUNDED] as $derivedStatus) {
+                if ($paymentStatus !== $derivedStatus) {
+                    unset($paymentStatusOptions[$derivedStatus]);
+                }
+            }
+        }
+
+        return $paymentStatusOptions;
+    }
+
+    /**
+     * @return array<string, string>
+     */
     private function getShippingStatusOptions(Item $orderItem): array
     {
         $shippingStatus = $orderItem->getShipping()?->getStatus();
@@ -382,6 +403,25 @@ class OrderController extends ActionController
             'shipmentCorrectionConfirmation' => ShipmentController::getCorrectionConfirmation($orderItem),
         ]);
         $this->pageRenderer->loadJavaScriptModule('@extcode/cart/shipment-correction.js');
+    }
+
+    private function assignRefunds(Item $orderItem): void
+    {
+        $reversalLabels = [];
+        foreach ($this->reversalRepository->findByOrderItem((int) $orderItem->getUid()) as $reversal) {
+            $identifier = $reversal->returnNumber !== '' ? $reversal->returnNumber : '#' . $reversal->uid;
+            $reversalLabels[$reversal->uid] = LocalizationUtility::translate(
+                'tx_cart.backend.order.history.subject.' . $reversal->type->value,
+                'Cart',
+                [$identifier]
+            ) ?? $identifier;
+        }
+
+        $this->moduleTemplate->assignMultiple([
+            'refunds' => $this->refundRepository->findByOrderItem((int) $orderItem->getUid()),
+            'refundStatusOptions' => $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Refund),
+            'reversalLabels' => $reversalLabels,
+        ]);
     }
 
     private function assignReversals(Item $orderItem): void

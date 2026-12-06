@@ -39,16 +39,23 @@ final readonly class RefundSuggestion
      */
     public function suggestForReversal(Reversal $reversal): array
     {
+        $order = $this->refundableOrderLoader->load($reversal->orderItemUid);
+        $refundedCountsByOrderProductUid = self::sumRefundedCountsOfReversal($order, $reversal->uid);
+
         $countsByOrderProductUid = [];
         foreach ($reversal->products as $reversalProduct) {
             $countsByOrderProductUid[$reversalProduct->orderProductUid]
                 = ($countsByOrderProductUid[$reversalProduct->orderProductUid] ?? 0) + $reversalProduct->count;
         }
+        // counts of the reversal which were refunded already, the other counts of the product belong to other reversals
+        foreach ($countsByOrderProductUid as $orderProductUid => $count) {
+            $countsByOrderProductUid[$orderProductUid] = $count - ($refundedCountsByOrderProductUid[$orderProductUid] ?? 0);
+        }
 
         // the refund is often prepared before the reversal is accepted
         $pendingCountsByOrderProductUid = $reversal->isFinal() ? [] : $countsByOrderProductUid;
 
-        return $this->suggest($reversal->orderItemUid, $countsByOrderProductUid, $pendingCountsByOrderProductUid);
+        return $this->suggest($order, $countsByOrderProductUid, $pendingCountsByOrderProductUid);
     }
 
     /**
@@ -58,7 +65,28 @@ final readonly class RefundSuggestion
      */
     public function suggestForCounts(int $orderItemUid, array $countsByOrderProductUid): array
     {
-        return $this->suggest($orderItemUid, $countsByOrderProductUid, []);
+        return $this->suggest($this->refundableOrderLoader->load($orderItemUid), $countsByOrderProductUid, []);
+    }
+
+    /**
+     * @return array<int, int> by uid of the ordered product
+     */
+    private static function sumRefundedCountsOfReversal(RefundableOrder $order, int $reversalUid): array
+    {
+        $refundedCountsByOrderProductUid = [];
+        foreach ($order->refunds as $refund) {
+            if ($refund->reversalUid !== $reversalUid) {
+                continue;
+            }
+            foreach ($refund->lines as $line) {
+                if ($line->type === RefundLineType::Product) {
+                    $refundedCountsByOrderProductUid[$line->orderProductUid]
+                        = ($refundedCountsByOrderProductUid[$line->orderProductUid] ?? 0) + $line->count;
+                }
+            }
+        }
+
+        return $refundedCountsByOrderProductUid;
     }
 
     /**
@@ -67,9 +95,9 @@ final readonly class RefundSuggestion
      *
      * @return list<RefundLine>
      */
-    private function suggest(int $orderItemUid, array $countsByOrderProductUid, array $pendingCountsByOrderProductUid): array
+    private function suggest(RefundableOrder $order, array $countsByOrderProductUid, array $pendingCountsByOrderProductUid): array
     {
-        $order = $this->refundableOrderLoader->load($orderItemUid);
+        $orderItemUid = $order->orderItemUid;
 
         $productLines = [];
         $refundedCountsByOrderProductUid = [];

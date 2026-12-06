@@ -60,6 +60,7 @@ class Item
         $orderItem->setNet($cart->getNet());
         $orderItem->setTotalGross($cart->getTotalGross());
         $orderItem->setTotalNet($cart->getTotalNet());
+        $orderItem->setNetCart($cart->isNetCart());
 
         /*
            * In multistep checkout the setting `shippingSameAsBilling` might get lost for the orderItem,

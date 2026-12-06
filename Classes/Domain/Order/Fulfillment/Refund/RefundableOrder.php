@@ -48,6 +48,10 @@ final readonly class RefundableOrder
          * @var list<Refund>
          */
         public array $refunds,
+        /**
+         * @var array<int, string> uid of the tax class of the order => title
+         */
+        public array $taxClassTitles = [],
     ) {
     }
 
