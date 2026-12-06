@@ -27,6 +27,12 @@ With the feature toggle:
 *  The order details show the cancellations and returns of the order and forms
    to cancel products and to create a return. The condition and the restock
    flag of their products can be changed until they are accepted or rejected.
+*  The order details show the refunds of the order. A refund is created on a
+   page with an overview of the order: everything canceled or returned which
+   is not refunded yet is suggested, the counts and lines can be changed
+   before the refund is created.
+   ``partially_refunded`` and ``refunded`` are derived from the refunds and
+   are not offered in the select of the payment status anymore.
 *  Choosing ``shipped`` in the select of the shipping status creates one
    shipment with all products which are not in a shipment yet, so shops
    without partial deliveries ship an order as before.

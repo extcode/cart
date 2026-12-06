@@ -273,6 +273,51 @@
             <trans-unit id="tx_cart.controller.order.action.update_shipment_action.vetoed">
                 <source>The shipment status was not changed: %s</source>
             </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.amount_exceeded">
+                <source>The product lines must not exceed the value of the ordered products, nothing was refunded: %s. Enter an override reason to refund it anyway.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.count_exceeded">
+                <source>More counts would be refunded than are canceled or returned, nothing was refunded: %s. Enter an override reason to refund them anyway.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.invalid">
+                <source>The refund could not be created: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.no_lines">
+                <source>Enter an amount for at least one line, nothing was refunded.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.not_paid">
+                <source>The order is not paid, nothing was refunded. A cancellation reduces the amount to pay; refunds for unpaid orders can be allowed with the site setting extcode.cart.refund.unpaidOrders.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.paid_amount_exceeded">
+                <source>The refunds must not exceed the paid amount of the order, nothing was refunded.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.success">
+                <source>The refund was successfully created.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.create_refund_action.vetoed">
+                <source>Nothing was refunded: %s Enter an override reason to refund it anyway.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_refund_action.not_allowed">
+                <source>The status can not be changed to "%s", a refunded or failed refund can not be changed anymore.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_refund_action.not_found">
+                <source>The refund does not belong to this order, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_refund_action.stale">
+                <source>The status of the refund was changed in the meantime, e.g. in another tab. Nothing was changed, please check the current status.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_refund_action.success">
+                <source>The status of the refund was successfully updated.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_refund_action.unchanged">
+                <source>The refund has this status already, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_refund_action.unknown_status">
+                <source>The status "%s" is not available, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.update_refund_action.vetoed">
+                <source>The status of the refund was not changed: %s</source>
+            </trans-unit>
             <trans-unit id="tx_cart.controller.order.action.update_shipment_action.correction_not_confirmed">
                 <source>Changing a shipped shipment back to "%s" corrects a mistake and has to be confirmed with the order number, nothing was changed.</source>
             </trans-unit>
@@ -802,6 +847,114 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.items">
                 <source>Ordered items</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds">
+                <source>Refunds</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.canceled_count">
+                <source>Canceled</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.count_to_refund">
+                <source>Refund</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.refunded_count">
+                <source>Refunded</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.returned_count">
+                <source>Returned</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.summary">
+                <source>Paid: %1$s, refunded so far: %2$s, suggested now: %3$s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.update_suggestion">
+                <source>Update suggestion</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.update_suggestion.description">
+                <source>Updating the suggestion replaces the lines below, changes of the lines are lost.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.value">
+                <source>Value</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.amount.gross">
+                <source>Gross amount</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.amount.net">
+                <source>Net amount</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.create">
+                <source>Create refund</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.credit_note">
+                <source>Credit note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.credit_note_date">
+                <source>Credit note date</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.credit_note_number">
+                <source>Credit note number</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.free_line_placeholder">
+                <source>e.g. goodwill, or a negative amount for return costs</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.gross">
+                <source>Gross</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.line_count">
+                <source>Count</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.line_remove">
+                <source>Remove</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.line_tax_class">
+                <source>Tax class</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.line_title">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.line_type">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.lines">
+                <source>Lines</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.new">
+                <source>New refund</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.new.description">
+                <source>The next page suggests a refund of everything canceled or returned which is not refunded yet. The counts and the lines can be changed there, e.g. for goodwill without a return.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.new_title">
+                <source>New refund for order %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.none">
+                <source>There are no refunds yet.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.note">
+                <source>Note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.ordered_count">
+                <source>Ordered</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.override_reason">
+                <source>Override reason</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.override_reason.description">
+                <source>Only needed if more counts or amounts are refunded than canceled or returned, or if a listener vetoed; it is written to the order history.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.product">
+                <source>Product</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.switch_amount_mode.gross">
+                <source>Enter gross amounts instead (changes are lost)</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.switch_amount_mode.net">
+                <source>Enter net amounts instead (changes are lost)</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.transaction_id">
+                <source>Transaction ID of the payment provider</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.list.customer">
                 <source>Customer</source>

@@ -1,0 +1,89 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:cart="http://typo3.org/ns/Extcode/Cart/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:if condition="{refunds}">
+    <f:then>
+        <table class="table refunds">
+            <thead>
+            <tr>
+                <th><f:translate key="tx_cart.backend.order.refunds.status"/></th>
+                <th><f:translate key="tx_cart.backend.order.refunds.lines"/></th>
+                <th class="cart-figure"><f:translate key="tx_cart.backend.order.refunds.gross"/></th>
+                <th><f:translate key="tx_cart.backend.order.refunds.credit_note"/></th>
+                <th><f:translate key="tx_cart.backend.order.refunds.note"/></th>
+            </tr>
+            </thead>
+            <tbody>
+            <f:for each="{refunds}" as="refund">
+                <tr data-refund="{refund.uid}">
+                    <td>
+                        <f:if condition="{refund.final}">
+                            <f:then>
+                                {refundStatusOptions.{refund.status}}
+                            </f:then>
+                            <f:else>
+                                <f:form controller="Backend\Order\Refund" action="update" name="refundStatus-{refund.uid}"
+                                        arguments="{orderItem: orderItem, refund: refund.uid}">
+                                    <f:form.hidden name="fromStatus" value="{refund.status}"/>
+                                    <div class="row gap-1">
+                                        <f:form.select class="col form-select" name="status" options="{refundStatusOptions}"
+                                                       value="{refund.status}"/>
+                                        <f:form.submit class="col btn btn-default" value="{f:translate(key: 'tx_cart.update_status')}"/>
+                                    </div>
+                                </f:form>
+                            </f:else>
+                        </f:if>
+                        <f:if condition="{refund.reversalUid}">
+                            <div class="cart-list-secondary">{reversalLabels.{refund.reversalUid}}</div>
+                        </f:if>
+                    </td>
+                    <td>
+                        <ul class="list-unstyled mb-0">
+                            <f:for each="{refund.lines}" as="line">
+                                <li>
+                                    <f:if condition="{line.count}">{line.count} × </f:if>{line.title}:
+                                    <cart:format.currency currencySign="{orderItem.currency}">{line.gross}</cart:format.currency>
+                                </li>
+                            </f:for>
+                        </ul>
+                    </td>
+                    <td class="cart-figure">
+                        <cart:format.currency currencySign="{orderItem.currency}">{refund.gross}</cart:format.currency>
+                    </td>
+                    <td>
+                        {refund.creditNoteNumber}
+                        <f:if condition="{refund.creditNoteDate}">
+                            <div><f:format.date format="{settings.backend.dateFormat}" date="{refund.creditNoteDate}"/></div>
+                        </f:if>
+                        <f:if condition="{refund.transactionId}">
+                            <div class="cart-list-secondary">{refund.transactionId}</div>
+                        </f:if>
+                    </td>
+                    <td>
+                        {refund.note -> f:format.nl2br()}
+                        <f:if condition="{refund.overrideReason}">
+                            <div>
+                                <f:translate key="tx_cart.backend.order.history.details.override_reason" arguments="{0: refund.overrideReason}"/>
+                            </div>
+                        </f:if>
+                    </td>
+                </tr>
+            </f:for>
+            </tbody>
+        </table>
+    </f:then>
+    <f:else>
+        <p><f:translate key="tx_cart.backend.order.refunds.none"/></p>
+    </f:else>
+</f:if>
+
+<p class="mt-3">
+    <f:link.action class="btn btn-primary" controller="Backend\Order\Refund" action="new" arguments="{orderItem: orderItem}">
+        <f:translate key="tx_cart.backend.order.refunds.new"/>
+    </f:link.action>
+</p>
+<p class="form-text">
+    <f:translate key="tx_cart.backend.order.refunds.new.description"/>
+</p>
+</html>

@@ -42,6 +42,7 @@ final class Environment extends BackendEnvironment
                 __DIR__ . '/../Fixtures/ShipmentsDatabase.php',
                 __DIR__ . '/../Fixtures/ReversalsDatabase.php',
                 __DIR__ . '/../Fixtures/ShipmentCorrectionDatabase.php',
+                __DIR__ . '/../Fixtures/RefundsDatabase.php',
             ],
             'configurationToUseInTestInstance' => [
                 'SYS' => [

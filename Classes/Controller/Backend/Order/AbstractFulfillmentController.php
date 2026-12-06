@@ -59,6 +59,21 @@ abstract class AbstractFulfillmentController extends AbstractStatusController
         );
     }
 
+    protected function reportPaymentStatusChange(?StatusChangeResult $paymentStatusChange, Item $orderItem): void
+    {
+        $payment = $orderItem->getPayment();
+        if ($paymentStatusChange === null || $payment === null) {
+            return;
+        }
+
+        $this->reportStatusChangeOfService(
+            $paymentStatusChange,
+            $payment,
+            $paymentStatusChange->orderChange->newValue ?? '',
+            'payment'
+        );
+    }
+
     /**
      * @param list<int> $orderProductUids
      *

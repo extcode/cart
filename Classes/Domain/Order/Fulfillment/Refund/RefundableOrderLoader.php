@@ -68,9 +68,11 @@ final readonly class RefundableOrderLoader
             );
         }
 
+        $taxClassTitles = [];
         $taxClasses = [];
         foreach ($this->fetchRows('tx_cart_domain_model_order_taxclass', 'item', $orderItemUid) as $row) {
             $taxClasses[self::toInt($row['uid'] ?? 0)] = self::toFloat($row['calc'] ?? 0);
+            $taxClassTitles[self::toInt($row['uid'] ?? 0)] = self::toString($row['title'] ?? '');
         }
 
         return new RefundableOrder(
@@ -87,6 +89,7 @@ final readonly class RefundableOrderLoader
                 $this->refundRepository->findByOrderItem($orderItemUid),
                 static fn (Refund $refund): bool => $refund->status !== RefundStatus::FAILED
             )),
+            taxClassTitles: $taxClassTitles,
         );
     }
 
