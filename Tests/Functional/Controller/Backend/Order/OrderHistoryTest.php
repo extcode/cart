@@ -35,6 +35,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\History\OrderChange;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
+use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use PHPUnit\Framework\Attributes\Test;
@@ -131,6 +132,52 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
                     preg_match_all('/<li>([^<]*)<\/li>/', $rowMatch[2], $detailMatches);
 
                     return [$rowMatch[1], $detailMatches[1]];
+                },
+                $rowMatches
+            )
+        );
+    }
+
+    #[Test]
+    public function theOrderHistoryShowsRefundsViaThePaymentProvider(): void
+    {
+        $orderChangeRepository = $this->get(OrderChangeRepository::class);
+        self::assertInstanceOf(OrderChangeRepository::class, $orderChangeRepository);
+        $orderChangeRepository->add(new OrderChange(
+            1,
+            OrderChangeType::REFUND_EXECUTION,
+            '',
+            'failed',
+            new DateTimeImmutable('2026-12-07 10:00:00'),
+            OrderChangeSource::Backend,
+            subject: 'refund:9',
+            data: ['refundProvider' => 'paypal', 'reason' => 'Insufficient funds', 'gross' => 5.0],
+        ));
+        $orderChangeRepository->add(new OrderChange(
+            1,
+            OrderChangeType::REFUND_STATUS,
+            '',
+            RefundStatus::REFUNDED,
+            new DateTimeImmutable('2026-12-07 11:00:00'),
+            OrderChangeSource::Api,
+            initiator: 'cart_paypal',
+            subject: 'refund:10',
+            data: ['gross' => 120.0, 'reported' => true, 'paidAmountExceeded' => true],
+        ));
+
+        $html = self::normalizeWhitespace((string) self::dispatchShowAction(1)->getBody());
+
+        preg_match_all('/<tr> <td>[^<]*<\/td> <td>([^<]*)<\/td> <td>(.*?)<\/td> <td>[^<]*<\/td> <td>([^<]*)<\/td> <td>[^<]*<\/td> <\/tr>/', $html, $rowMatches, PREG_SET_ORDER);
+        self::assertSame(
+            [
+                ['Refund status', ['refund:10', 'Amount: 120.00', 'Reported by the payment provider', 'The refunds exceed the paid amount.'], 'refunded'],
+                ['Refund via payment provider', ['refund:9', 'Payment provider: paypal', 'Reason: Insufficient funds', 'Amount: 5.00'], 'failed'],
+            ],
+            array_map(
+                static function (array $rowMatch): array {
+                    preg_match_all('/<li>([^<]*)<\/li>/', $rowMatch[2], $detailMatches);
+
+                    return [$rowMatch[1], $detailMatches[1], trim($rowMatch[3])];
                 },
                 $rowMatches
             )

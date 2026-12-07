@@ -300,6 +300,27 @@
             <trans-unit id="tx_cart.controller.order.action.update_refund_action.not_allowed">
                 <source>The status can not be changed to "%s", a refunded or failed refund can not be changed anymore.</source>
             </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.execute_refund_action.refunded">
+                <source>%s refunded the refund.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.execute_refund_action.pending">
+                <source>%s accepted the refund, it stays pending until the payment provider confirms it.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.execute_refund_action.failed">
+                <source>%1$s refused the refund: %2$s. The refund stays pending, execute it again or change it by hand.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.execute_refund_action.not_handled">
+                <source>No payment extension executed the refund via %s, the refund stays pending.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.execute_refund_action.not_pending">
+                <source>Only pending refunds are executed at the payment provider.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.execute_refund_action.already_executed">
+                <source>The refund has the transaction ID %s, it was executed at the payment provider already. Change its status by hand if needed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.execute_refund_action.unknown_provider">
+                <source>The payment provider "%s" can not refund this order, nothing was changed.</source>
+            </trans-unit>
             <trans-unit id="tx_cart.controller.order.action.update_refund_action.not_found">
                 <source>The refund does not belong to this order, nothing was changed.</source>
             </trans-unit>
@@ -809,6 +830,18 @@
             <trans-unit id="tx_cart.backend.order.history.details.correction">
                 <source>Correction of a shipped shipment</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.refund_provider">
+                <source>Payment provider: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.transaction_id">
+                <source>Transaction ID: %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.reported">
+                <source>Reported by the payment provider</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.details.paid_amount_exceeded">
+                <source>The refunds exceed the paid amount.</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.details.restock">
                 <source>restock</source>
             </trans-unit>
@@ -844,6 +877,18 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.type.credit_note">
                 <source>Credit note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.refund_execution">
+                <source>Refund via payment provider</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.refund_execution.refunded">
+                <source>refunded</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.refund_execution.pending">
+                <source>accepted, awaiting confirmation</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.refund_execution.failed">
+                <source>failed</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.history.type.reversal_products">
                 <source>Condition and restocking</source>
@@ -907,6 +952,18 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.refunds.credit_note">
                 <source>Credit note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.execute">
+                <source>Refund via %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.refund_provider">
+                <source>Refund via</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.refund_provider.none">
+                <source>By hand, outside of TYPO3</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.refunds.refund_provider.description">
+                <source>The refund is created as pending and executed at the payment provider, which pays back the gross of the refund. If the provider refuses it, it stays pending and can be executed again.</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.refunds.generate_credit_note">
                 <source>Generate credit note</source>

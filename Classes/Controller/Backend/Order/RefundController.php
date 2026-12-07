@@ -19,8 +19,12 @@ use Extcode\Cart\Domain\Order\Fulfillment\Refund\Refund;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundCreationOutcome;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundCreationResult;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundExecutionOutcome;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundExecutionResult;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundExecutionService;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundLine;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundLineType;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundProviderCollector;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatusChangeService;
@@ -67,6 +71,8 @@ final class RefundController extends AbstractFulfillmentController
         private readonly RefundStatusChangeService $refundStatusChangeService,
         private readonly ComponentFactory $componentFactory,
         private readonly OrderProductQuantityCalculator $orderProductQuantityCalculator,
+        private readonly RefundProviderCollector $refundProviderCollector,
+        private readonly RefundExecutionService $refundExecutionService,
     ) {
         parent::__construct($statusChangeService, $logService, $features);
     }
@@ -125,7 +131,8 @@ final class RefundController extends AbstractFulfillmentController
         string $creditNoteNumber = '',
         string $creditNoteDate = '',
         string $note = '',
-        string $overrideReason = ''
+        string $overrideReason = '',
+        string $refundProvider = ''
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
@@ -143,7 +150,19 @@ final class RefundController extends AbstractFulfillmentController
             'creditNoteDate' => trim($creditNoteDate),
             'note' => trim($note),
             'overrideReason' => trim($overrideReason),
+            'refundProvider' => $refundProvider,
         ];
+
+        $refundProviders = $this->refundProviderCollector->collect($orderItem);
+        if ($refundProvider !== '' && !isset($refundProviders[$refundProvider])) {
+            $this->addFlashMessage(
+                self::translate(self::LABEL_PREFIX . 'execute_refund_action.unknown_provider', [$refundProvider]),
+                '',
+                ContextualFeedbackSeverity::ERROR
+            );
+
+            return $this->renderForm($orderItem, $formLines, $normalizedFreeLine ?? [], $amountMode, $formValues);
+        }
 
         $refundLines = [];
         foreach ([...$formLines, ...($normalizedFreeLine === null ? [] : [$normalizedFreeLine])] as $formLine) {
@@ -162,7 +181,8 @@ final class RefundController extends AbstractFulfillmentController
             $result = $this->refundCreationService->create(
                 new Refund(
                     orderItemUid: (int) $orderItem->getUid(),
-                    status: $status,
+                    // executed at the provider afterwards, the provider decides if it is refunded
+                    status: $refundProvider === '' ? $status : RefundStatus::PENDING,
                     lines: $refundLines,
                     reversalUid: $reversal,
                     transactionId: $formValues['transactionId'],
@@ -188,6 +208,46 @@ final class RefundController extends AbstractFulfillmentController
             return $this->renderForm($orderItem, $formLines, $normalizedFreeLine ?? [], $amountMode, $formValues);
         }
         $this->reportPaymentStatusChange($result->paymentStatusChange, $orderItem);
+        if ($refundProvider !== '' && $result->refund !== null) {
+            $this->executeRefund($result->refund, $orderItem, $refundProvider, $refundProviders[$refundProvider]);
+        }
+
+        return $this->redirectToOrder($orderItem);
+    }
+
+    public function executeAction(
+        #[IgnoreValidation]
+        Item $orderItem,
+        int $refund = 0,
+        string $refundProvider = ''
+    ): ResponseInterface {
+        if (!$this->isFulfillmentEnabled()) {
+            return $this->redirectToOrder($orderItem);
+        }
+
+        $storedRefund = $this->refundRepository->findByUid($refund);
+        if ($storedRefund === null || $storedRefund->orderItemUid !== $orderItem->getUid()) {
+            $this->addFlashMessage(
+                self::translate(self::LABEL_PREFIX . 'update_refund_action.not_found'),
+                '',
+                ContextualFeedbackSeverity::ERROR
+            );
+
+            return $this->redirectToOrder($orderItem);
+        }
+
+        $refundProviders = $this->refundProviderCollector->collect($orderItem);
+        if (!isset($refundProviders[$refundProvider])) {
+            $this->addFlashMessage(
+                self::translate(self::LABEL_PREFIX . 'execute_refund_action.unknown_provider', [$refundProvider]),
+                '',
+                ContextualFeedbackSeverity::ERROR
+            );
+
+            return $this->redirectToOrder($orderItem);
+        }
+
+        $this->executeRefund($storedRefund, $orderItem, $refundProvider, $refundProviders[$refundProvider]);
 
         return $this->redirectToOrder($orderItem);
     }
@@ -272,6 +332,7 @@ final class RefundController extends AbstractFulfillmentController
             ),
             'paidAmount' => $refundableOrder->getPaidAmount(),
             'refundedGross' => $refundableOrder->getRefundedGross(),
+            'refundProviderOptions' => self::createRefundProviderOptions($this->refundProviderCollector->collect($orderItem)),
         ]);
 
         return $moduleTemplate->renderResponse('Backend/Order/Refund/New');
@@ -459,6 +520,54 @@ final class RefundController extends AbstractFulfillmentController
         );
     }
 
+    private function executeRefund(Refund $refund, Item $orderItem, string $refundProvider, string $refundProviderLabel): void
+    {
+        $result = $this->refundExecutionService->execute($refund, $orderItem, $refundProvider, request: $this->request);
+
+        $this->reportRefundExecution($result, $refundProviderLabel);
+        if ($result->refundStatusChange !== null) {
+            $this->reportPaymentStatusChange($result->refundStatusChange->paymentStatusChange, $orderItem);
+        }
+    }
+
+    private function reportRefundExecution(RefundExecutionResult $result, string $refundProviderLabel): void
+    {
+        $labelPrefix = self::LABEL_PREFIX . 'execute_refund_action.';
+
+        match ($result->outcome) {
+            RefundExecutionOutcome::Refunded => $this->addFlashMessage(self::translate($labelPrefix . 'refunded', [$refundProviderLabel])),
+            RefundExecutionOutcome::Pending => $this->addFlashMessage(
+                self::translate($labelPrefix . 'pending', [$refundProviderLabel]),
+                '',
+                ContextualFeedbackSeverity::INFO
+            ),
+            RefundExecutionOutcome::Failed => $this->addFlashMessage(
+                self::translate($labelPrefix . 'failed', [$refundProviderLabel, $result->reason]),
+                '',
+                ContextualFeedbackSeverity::ERROR
+            ),
+            RefundExecutionOutcome::NotHandled => $this->addFlashMessage(
+                self::translate($labelPrefix . 'not_handled', [$refundProviderLabel]),
+                '',
+                ContextualFeedbackSeverity::ERROR
+            ),
+            RefundExecutionOutcome::NotPending => $this->addFlashMessage(
+                self::translate($labelPrefix . 'not_pending'),
+                '',
+                ContextualFeedbackSeverity::WARNING
+            ),
+            RefundExecutionOutcome::AlreadyExecuted => $this->addFlashMessage(
+                self::translate($labelPrefix . 'already_executed', [$result->transactionId]),
+                '',
+                ContextualFeedbackSeverity::WARNING
+            ),
+        };
+
+        foreach ($result->refundStatusChange?->refundStatusChange->errors ?? [] as $error) {
+            $this->addFlashMessage($error, '', ContextualFeedbackSeverity::ERROR);
+        }
+    }
+
     private function reportRefundCreation(RefundCreationResult $result, Item $orderItem): void
     {
         $labelPrefix = self::LABEL_PREFIX . 'create_refund_action.';
@@ -497,6 +606,20 @@ final class RefundController extends AbstractFulfillmentController
         foreach ($result->errors as $error) {
             $this->addFlashMessage($error, '', ContextualFeedbackSeverity::ERROR);
         }
+    }
+
+    /**
+     * @param array<string, string> $refundProviders
+     *
+     * @return array<string, string>
+     */
+    private static function createRefundProviderOptions(array $refundProviders): array
+    {
+        if ($refundProviders === []) {
+            return [];
+        }
+
+        return ['' => self::translate('tx_cart.backend.order.refunds.refund_provider.none')] + $refundProviders;
     }
 
     private static function resolveAmountMode(string $amountMode, Item $orderItem): string

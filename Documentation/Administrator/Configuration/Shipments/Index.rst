@@ -35,6 +35,8 @@ With the feature toggle:
    are not offered in the select of the payment status anymore.
 *  Each refund which is not ``failed`` has a button to generate its credit
    note, see `Credit notes`_.
+*  With a payment extension which supports it, a refund is executed at the
+   payment provider, see :ref:`refunds-via-payment-providers`.
 *  Choosing ``shipped`` in the select of the shipping status creates one
    shipment with all products which are not in a shipment yet, so shops
    without partial deliveries ship an order as before.
@@ -151,3 +153,48 @@ PDF:
    because the credit note references the invoice.
 
 Each generation is written to the order history.
+
+.. _refunds-via-payment-providers:
+
+Refunds via payment providers
+=============================
+
+A payment extension which supports refunds, e.g. cart_paypal, pays back the
+money at the payment provider. The form of a new refund offers "Refund via"
+the provider of the order: the refund is created as ``pending`` and executed
+at the provider with the gross of the refund, also if it contains negative
+lines like return costs. A pending refund without transaction ID has a button
+to execute it as well.
+
+*  If the provider refunds it, the refund gets the ID of the provider as
+   transaction ID and becomes ``refunded``.
+*  If the provider accepts it but pays back later, the refund stays
+   ``pending`` with the transaction ID until the provider confirms it.
+*  If the provider refuses it, the refund stays ``pending`` with the reason in
+   the order history, so it can be executed again or changed by hand.
+
+A refund with a transaction ID is not executed again, so the money is not paid
+back twice.
+
+Refunds made at the provider, e.g. in its dashboard, are reported by the
+payment extension, e.g. via a webhook, and stored as ``refunded`` refund with
+free lines and the transaction ID. The amount is split into one line per tax
+class of the order, weighted by the gross of the products, shipping and
+payment in the tax class. A notification sent twice stores the refund once; a
+pending refund executed from the backend is confirmed. The paid amount is not
+checked, as the money is paid back already; the order history notes if the
+refunds exceed it.
+
+Payment extensions report such a refund with
+``\Extcode\Cart\Domain\Order\Fulfillment\Refund\ReportedRefundService::report()``:
+
+.. code-block:: php
+
+   $result = $this->reportedRefundService->report(
+       orderItemUid: $orderItemUid,
+       gross: 20.00,
+       transactionId: $payPalRefundId,
+       title: 'Refund in the PayPal dashboard',
+       initiator: 'cart_paypal',
+       source: OrderChangeSource::Api,
+   );

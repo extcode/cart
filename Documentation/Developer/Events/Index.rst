@@ -271,6 +271,25 @@ events:
    of a refund was changed and written to the order history, before the
    payment status of the order is derived.
 
+.. confval:: \Extcode\Cart\Event\Order\CollectRefundProvidersEvent
+
+   This event is triggered in the backend to ask which payment extensions can
+   refund the order at their provider. A payment extension adds itself with
+   `addRefundProvider()`, e.g. `addRefundProvider('paypal', 'PayPal')` for an
+   order paid with PayPal. The backend then offers to execute refunds via
+   this provider, see :ref:`refunds-via-payment-providers`.
+
+.. confval:: \Extcode\Cart\Event\Order\ExecuteRefundEvent
+
+   This event is triggered by the `RefundExecutionService` to execute a
+   pending refund at the payment provider. The listener of the provider
+   (`getRefundProvider()`) pays back `getAmount()`, the gross of the refund,
+   via the API of the provider and sets the answer with `setResult()`:
+   `ProviderRefundResult::refunded()` or `pending()` with the id of the refund
+   at the provider, or `failed()` with the reason. The first result stops the
+   propagation. Errors of the API are caught by the listener and reported as
+   `failed()`.
+
 .. confval:: `Extcode\Cart\Event\Order\UpdateServiceEvent
 
    This event is triggered when the payment or shipping status of an order is
