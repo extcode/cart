@@ -13,6 +13,7 @@ namespace Extcode\Cart\Event\Order;
 
 use Extcode\Cart\Domain\Model\Cart\Cart;
 use Extcode\Cart\Domain\Model\Order\Item as OrderItem;
+use Extcode\Cart\Domain\Order\Document\DocumentSubject;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 final class NumberGeneratorEvent implements NumberGeneratorEventInterface, StoppableEventInterface
@@ -24,7 +25,8 @@ final class NumberGeneratorEvent implements NumberGeneratorEventInterface, Stopp
     public function __construct(
         private readonly Cart $cart,
         private readonly OrderItem $orderItem,
-        private array $settings = []
+        private array $settings = [],
+        private ?DocumentSubject $documentSubject = null
     ) {
     }
 
@@ -46,6 +48,22 @@ final class NumberGeneratorEvent implements NumberGeneratorEventInterface, Stopp
     public function setSettings(array $settings): void
     {
         $this->settings = $settings;
+    }
+
+    /**
+     * The subject to generate the number for, e.g. a refund for its credit note number; null for the numbers of the order.
+     */
+    public function getDocumentSubject(): ?DocumentSubject
+    {
+        return $this->documentSubject;
+    }
+
+    /**
+     * For listeners which stored a generated number at the subject.
+     */
+    public function setDocumentSubject(DocumentSubject $documentSubject): void
+    {
+        $this->documentSubject = $documentSubject;
     }
 
     public function setPropagationStopped(bool $isPropagationStopped): void

@@ -142,6 +142,31 @@ final readonly class RefundRepository
         return $affectedRows > 0;
     }
 
+    public function setCreditNoteIfNumberIsEmpty(int $refundUid, string $creditNoteNumber, DateTimeImmutable $creditNoteDate): bool
+    {
+        return $this->updateIfEmpty(
+            $refundUid,
+            'credit_note_number',
+            '',
+            [
+                'credit_note_number' => $creditNoteNumber,
+                'credit_note_date' => $creditNoteDate->getTimestamp(),
+            ]
+        );
+    }
+
+    public function setCreditNoteDateIfEmpty(int $refundUid, DateTimeImmutable $creditNoteDate): bool
+    {
+        return $this->updateIfEmpty(
+            $refundUid,
+            'credit_note_date',
+            0,
+            [
+                'credit_note_date' => $creditNoteDate->getTimestamp(),
+            ]
+        );
+    }
+
     public function findStatusByRefundUid(int $refundUid): ?string
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::REFUND_TABLE_NAME);
@@ -295,6 +320,31 @@ final readonly class RefundRepository
             overrideReason: self::toString($refundRow['override_reason'] ?? ''),
             uid: self::toInt($refundRow['uid'] ?? 0),
         );
+    }
+
+    /**
+     * @param array<string, int|string> $values
+     */
+    private function updateIfEmpty(int $refundUid, string $field, int|string $emptyValue, array $values): bool
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::REFUND_TABLE_NAME);
+        $queryBuilder
+            ->update(self::REFUND_TABLE_NAME)
+            ->set('tstamp', $this->getCurrentTimestamp())
+            ->where(
+                $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($refundUid, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq(
+                    $field,
+                    $queryBuilder->createNamedParameter($emptyValue, is_int($emptyValue) ? Connection::PARAM_INT : Connection::PARAM_STR)
+                ),
+                $queryBuilder->expr()->eq('deleted', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT))
+            )
+        ;
+        foreach ($values as $valueField => $value) {
+            $queryBuilder->set($valueField, $value);
+        }
+
+        return $queryBuilder->executeStatement() > 0;
     }
 
     private function getCurrentTimestamp(): int

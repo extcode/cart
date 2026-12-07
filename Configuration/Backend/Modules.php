@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Extcode\Cart\Controller\Backend\Order\CreditNoteController;
 use Extcode\Cart\Controller\Backend\Order\DocumentController;
 use Extcode\Cart\Controller\Backend\Order\OrderController;
 use Extcode\Cart\Controller\Backend\Order\PaymentController;
@@ -42,6 +43,7 @@ return [
             ShipmentController::class => 'create, update',
             ReversalController::class => 'create, update, updateProducts',
             RefundController::class => 'new, create, update',
+            CreditNoteController::class => 'create, download',
             DocumentController::class => 'download, create',
         ],
         'iconIdentifier' => 'ext-cart-module-order',

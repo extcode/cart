@@ -17,6 +17,7 @@ use Extcode\Cart\EventListener\Cart\UpdateCountry;
 use Extcode\Cart\EventListener\Cart\UpdateCurrency;
 use Extcode\Cart\EventListener\Mail\AttachmentFromOrderItem;
 use Extcode\Cart\EventListener\Mail\AttachmentFromTypoScript;
+use Extcode\Cart\EventListener\Order\Create\CreditNoteNumber;
 use Extcode\Cart\EventListener\Order\Create\DeliveryNumber;
 use Extcode\Cart\EventListener\Order\Create\InvoiceNumber;
 use Extcode\Cart\EventListener\Order\Create\Order;
@@ -258,6 +259,22 @@ return static function (ContainerConfigurator $containerConfigurator): void {
             [
                 'event' => NumberGeneratorEvent::class,
                 'identifier' => 'cart--order--create--delivery-number',
+                'after' => 'cart--order--create--order',
+            ]
+        )
+        ->arg(
+            '$persistenceManager',
+            service(PersistenceManager::class)
+        )
+    ;
+
+    $services
+        ->set(CreditNoteNumber::class)
+        ->tag(
+            'event.listener',
+            [
+                'event' => NumberGeneratorEvent::class,
+                'identifier' => 'cart--order--create--credit-note-number',
                 'after' => 'cart--order--create--order',
             ]
         )

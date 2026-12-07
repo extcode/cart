@@ -16,6 +16,7 @@ use Extcode\Cart\Domain\Model\Cart\Cart;
 use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\CreditNotePdfRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
@@ -108,6 +109,7 @@ class OrderController extends ActionController
         private readonly ShipmentRepository $shipmentRepository,
         private readonly ReversalRepository $reversalRepository,
         private readonly RefundRepository $refundRepository,
+        private readonly CreditNotePdfRepository $creditNotePdfRepository,
         private readonly OrderProductQuantityCalculator $orderProductQuantityCalculator,
     ) {
     }
@@ -417,8 +419,15 @@ class OrderController extends ActionController
             ) ?? $identifier;
         }
 
+        $refunds = $this->refundRepository->findByOrderItem((int) $orderItem->getUid());
+        $refundsWithCreditNotePdf = [];
+        foreach ($refunds as $refund) {
+            $refundsWithCreditNotePdf[$refund->uid] = $this->creditNotePdfRepository->findByRefund($refund) !== [];
+        }
+
         $this->moduleTemplate->assignMultiple([
-            'refunds' => $this->refundRepository->findByOrderItem((int) $orderItem->getUid()),
+            'refunds' => $refunds,
+            'refundsWithCreditNotePdf' => $refundsWithCreditNotePdf,
             'refundStatusOptions' => $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Refund),
             'reversalLabels' => $reversalLabels,
         ]);

@@ -401,6 +401,7 @@ CREATE TABLE tx_cart_domain_model_order_refund (
     transaction_id varchar(255) DEFAULT '' NOT NULL,
     credit_note_number varchar(255) DEFAULT '' NOT NULL,
     credit_note_date int(11) unsigned DEFAULT '0' NOT NULL,
+    credit_note_pdfs int(11) unsigned DEFAULT '0',
     note text,
     override_reason text,
 

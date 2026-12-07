@@ -27,6 +27,7 @@ Features
 *  :doc:`#929 - Refunds with lines <Feature-929-OrderRefunds>`
 *  :doc:`#931 - Create refunds and derive the payment status <Feature-931-CreateRefundsAndDeriveThePaymentStatus>`
 *  :doc:`#933 - Show and create refunds in the backend order view <Feature-933-RefundsInTheBackendOrderView>`
+*  :doc:`#935 - Generate credit notes for refunds <Feature-935-CreditNotesForRefunds>`
 
 Deprecations
 ~~~~~~~~~~~~

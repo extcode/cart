@@ -12,6 +12,7 @@ namespace Extcode\Cart\Event\Document;
  */
 
 use Extcode\Cart\Domain\Model\Order\Item as OrderItem;
+use Extcode\Cart\Domain\Order\Document\DocumentSubject;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 final class GenerateDocumentEvent implements StoppableEventInterface
@@ -20,7 +21,8 @@ final class GenerateDocumentEvent implements StoppableEventInterface
 
     public function __construct(
         private readonly OrderItem $orderItem,
-        private readonly string $type
+        private readonly string $type,
+        private readonly ?DocumentSubject $documentSubject = null
     ) {
     }
 
@@ -32,6 +34,14 @@ final class GenerateDocumentEvent implements StoppableEventInterface
     public function getType(): string
     {
         return $this->type;
+    }
+
+    /**
+     * The subject of the document, e.g. a refund for a credit note; null for the documents of the whole order.
+     */
+    public function getDocumentSubject(): ?DocumentSubject
+    {
+        return $this->documentSubject;
     }
 
     public function setPropagationStopped(bool $isPropagationStopped): void
