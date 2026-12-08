@@ -140,7 +140,14 @@ final readonly class OrderHistoryService
                 . self::getConditionAndRestockLabel($product);
         }
 
-        foreach (['vetoReason' => 'details.veto_reason', 'overrideReason' => 'details.override_reason'] as $dataKey => $languageKey) {
+        $textDetails = [
+            'refundProvider' => 'details.refund_provider',
+            'transactionId' => 'details.transaction_id',
+            'reason' => 'details.reason',
+            'vetoReason' => 'details.veto_reason',
+            'overrideReason' => 'details.override_reason',
+        ];
+        foreach ($textDetails as $dataKey => $languageKey) {
             $value = self::toString($orderChange->data[$dataKey] ?? '');
             if ($value !== '') {
                 $details[] = self::translate($languageKey, [$value]) ?? $value;
@@ -153,6 +160,12 @@ final readonly class OrderHistoryService
         }
         if (($orderChange->data['correction'] ?? false) === true) {
             $details[] = self::translate('details.correction') ?? 'correction';
+        }
+        if (($orderChange->data['reported'] ?? false) === true) {
+            $details[] = self::translate('details.reported') ?? 'reported';
+        }
+        if (($orderChange->data['paidAmountExceeded'] ?? false) === true) {
+            $details[] = self::translate('details.paid_amount_exceeded') ?? 'paid amount exceeded';
         }
 
         return $details;
@@ -222,6 +235,9 @@ final readonly class OrderHistoryService
             OrderChangeType::REFUND_STATUS => ServiceType::Refund,
             default => null,
         };
+        if ($type === OrderChangeType::REFUND_EXECUTION && $value !== '') {
+            return self::translate('refund_execution.' . $value) ?? $value;
+        }
         if ($serviceType === null) {
             return $value;
         }

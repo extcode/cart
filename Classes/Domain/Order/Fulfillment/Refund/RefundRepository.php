@@ -167,6 +167,30 @@ final readonly class RefundRepository
         );
     }
 
+    public function setTransactionIdIfEmpty(int $refundUid, string $transactionId): bool
+    {
+        return $this->updateIfEmpty($refundUid, 'transaction_id', '', ['transaction_id' => $transactionId]);
+    }
+
+    public function findByOrderItemAndTransactionId(int $orderItemUid, string $transactionId): ?Refund
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::REFUND_TABLE_NAME);
+        $refundUid = $queryBuilder
+            ->select('uid')
+            ->from(self::REFUND_TABLE_NAME)
+            ->where(
+                $queryBuilder->expr()->eq('item', $queryBuilder->createNamedParameter($orderItemUid, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('transaction_id', $queryBuilder->createNamedParameter($transactionId))
+            )
+            ->orderBy('uid', 'ASC')
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne()
+        ;
+
+        return $refundUid === false ? null : $this->findByUid(self::toInt($refundUid));
+    }
+
     public function findStatusByRefundUid(int $refundUid): ?string
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::REFUND_TABLE_NAME);

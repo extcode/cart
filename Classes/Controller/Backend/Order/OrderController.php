@@ -17,6 +17,7 @@ use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\CreditNotePdfRepository;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundProviderCollector;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReturnStatus;
@@ -110,6 +111,7 @@ class OrderController extends ActionController
         private readonly ReversalRepository $reversalRepository,
         private readonly RefundRepository $refundRepository,
         private readonly CreditNotePdfRepository $creditNotePdfRepository,
+        private readonly RefundProviderCollector $refundProviderCollector,
         private readonly OrderProductQuantityCalculator $orderProductQuantityCalculator,
     ) {
     }
@@ -428,6 +430,7 @@ class OrderController extends ActionController
         $this->moduleTemplate->assignMultiple([
             'refunds' => $refunds,
             'refundsWithCreditNotePdf' => $refundsWithCreditNotePdf,
+            'refundProviders' => $this->refundProviderCollector->collect($orderItem),
             'refundStatusOptions' => $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Refund),
             'reversalLabels' => $reversalLabels,
         ]);

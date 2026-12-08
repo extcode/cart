@@ -35,6 +35,12 @@ final class OrderChangeType
     public const CREDIT_NOTE = 'credit_note';
 
     /**
+     * A refund was executed at the payment provider, the new value is the
+     * outcome, e.g. "failed".
+     */
+    public const REFUND_EXECUTION = 'refund_execution';
+
+    /**
      * The condition or the restock flag of products of a cancellation or return.
      */
     public const REVERSAL_PRODUCTS = 'reversal_products';

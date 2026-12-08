@@ -123,6 +123,19 @@
                              arguments="{0: '{paidAmount -> cart:format.currency(currencySign: orderItem.currency)}', 1: '{refundedGross -> cart:format.currency(currencySign: orderItem.currency)}', 2: '{suggestedGross -> cart:format.currency(currencySign: orderItem.currency)}'}"/>
             </p>
 
+            <f:if condition="{refundProviderOptions}">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="refund-provider"><f:translate key="tx_cart.backend.order.refunds.refund_provider"/></label>
+                        <f:form.select id="refund-provider" class="form-select" name="refundProvider" options="{refundProviderOptions}" value="{values.refundProvider}"
+                                       additionalAttributes="{aria-describedby: 'refund-provider-description'}"/>
+                        <div id="refund-provider-description" class="form-text">
+                            <f:translate key="tx_cart.backend.order.refunds.refund_provider.description"/>
+                        </div>
+                    </div>
+                </div>
+            </f:if>
+
             <div class="row g-3">
                 <div class="col-md-3">
                     <label class="form-label" for="refund-status"><f:translate key="tx_cart.backend.order.refunds.status"/></label>

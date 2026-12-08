@@ -42,7 +42,7 @@ return [
             ShippingController::class => 'update',
             ShipmentController::class => 'create, update',
             ReversalController::class => 'create, update, updateProducts',
-            RefundController::class => 'new, create, update',
+            RefundController::class => 'new, create, execute, update',
             CreditNoteController::class => 'create, download',
             DocumentController::class => 'download, create',
         ],

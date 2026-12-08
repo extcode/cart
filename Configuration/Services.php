@@ -6,8 +6,10 @@ namespace Extcode\Cart\Configuration;
 
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundCreationService;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundExecutionService;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatusChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundSuggestion;
+use Extcode\Cart\Domain\Order\Fulfillment\Refund\ReportedRefundService;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalCreationService;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalStatusChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\RemainingShipmentFactory;
@@ -64,8 +66,10 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
 
     $services->set(OrderProductQuantityCalculator::class)->public();
     $services->set(RefundCreationService::class)->public();
+    $services->set(RefundExecutionService::class)->public();
     $services->set(RefundStatusChangeService::class)->public();
     $services->set(RefundSuggestion::class)->public();
+    $services->set(ReportedRefundService::class)->public();
     $services->set(ReversalCreationService::class)->public();
     $services->set(ReversalStatusChangeService::class)->public();
     $services->set(RemainingShipmentFactory::class)->public();

@@ -32,6 +32,17 @@
                                         <f:form.submit class="col btn btn-default" value="{f:translate(key: 'tx_cart.update_status')}"/>
                                     </div>
                                 </f:form>
+                                <f:if condition="{refund.status} == 'pending' && !{refund.transactionId}">
+                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                        <f:for each="{refundProviders}" as="refundProviderLabel" key="refundProvider">
+                                            <f:form controller="Backend\Order\Refund" action="execute" name="executeRefund-{refund.uid}-{refundProvider}"
+                                                    arguments="{orderItem: orderItem, refund: refund.uid, refundProvider: refundProvider}">
+                                                <f:form.submit class="btn btn-default btn-sm"
+                                                               value="{f:translate(key: 'tx_cart.backend.order.refunds.execute', arguments: {0: refundProviderLabel})}"/>
+                                            </f:form>
+                                        </f:for>
+                                    </div>
+                                </f:if>
                             </f:else>
                         </f:if>
                         <f:if condition="{refund.reversalUid}">
