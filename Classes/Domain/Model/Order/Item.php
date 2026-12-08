@@ -256,11 +256,17 @@ class Item extends AbstractEntity
         $this->shippingSameAsBilling = $shippingSameAsBilling;
     }
 
+    /**
+     * @internal
+     */
     public function isNetCart(): bool
     {
         return $this->netCart;
     }
 
+    /**
+     * @internal
+     */
     public function setNetCart(bool $netCart): void
     {
         $this->netCart = $netCart;

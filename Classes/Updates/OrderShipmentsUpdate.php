@@ -45,6 +45,8 @@ use TYPO3\CMS\Core\Upgrades\UpgradeWizardInterface;
  *
  * TODO: 13.0.0 Run once without the feature toggle if the order fulfillment becomes the default.
  * TODO: 14.0.0 Remove the upgrade wizard if the feature toggle is gone.
+ *
+ * @internal
  */
 #[UpgradeWizard(OrderShipmentsUpdate::IDENTIFIER)]
 final class OrderShipmentsUpdate implements ChattyInterface, RepeatableInterface, UpgradeWizardInterface

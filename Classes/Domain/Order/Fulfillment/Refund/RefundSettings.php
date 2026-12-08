@@ -18,6 +18,8 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 /**
  * The settings of the site set extcode/cart-fulfillment of the site of the
  * storage page of an order; without the set the defaults apply.
+ *
+ * @internal
  */
 final readonly class RefundSettings
 {

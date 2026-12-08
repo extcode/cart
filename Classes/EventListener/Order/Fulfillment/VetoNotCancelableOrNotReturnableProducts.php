@@ -15,6 +15,9 @@ use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
 use Extcode\Cart\Event\Order\BeforeReversalCreationEvent;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
+/**
+ * @internal
+ */
 final readonly class VetoNotCancelableOrNotReturnableProducts
 {
     private const LANGUAGE_KEY_PREFIX = 'tx_cart.backend.order.reversal.veto.';

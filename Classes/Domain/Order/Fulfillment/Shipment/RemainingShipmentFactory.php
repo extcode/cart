@@ -13,6 +13,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
 
+/**
+ * @internal
+ */
 final readonly class RemainingShipmentFactory
 {
     public function __construct(

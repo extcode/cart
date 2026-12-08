@@ -19,6 +19,8 @@ use Psr\EventDispatcher\StoppableEventInterface;
 /**
  * Executes a pending refund at the payment provider. The payment extension of
  * the refund provider calls the API of the provider and sets its answer.
+ *
+ * @internal
  */
 final class ExecuteRefundEvent implements StoppableEventInterface
 {

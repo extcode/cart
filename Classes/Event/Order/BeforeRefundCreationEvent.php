@@ -23,6 +23,8 @@ use Psr\EventDispatcher\StoppableEventInterface;
  *
  * An editor in the backend may override a veto with a reason, then the
  * refund is created anyway.
+ *
+ * @internal
  */
 final class BeforeRefundCreationEvent implements StoppableEventInterface
 {

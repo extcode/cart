@@ -13,6 +13,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
 
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 
+/**
+ * @internal
+ */
 final class ShippingStatusDerivation
 {
     private const DERIVED_STATUSES = [

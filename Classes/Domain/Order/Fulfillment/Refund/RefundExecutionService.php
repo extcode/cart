@@ -27,6 +27,8 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 /**
  * Executes a pending refund at the payment provider via the payment extension
  * which added the refund provider in the CollectRefundProvidersEvent.
+ *
+ * @internal
  */
 final readonly class RefundExecutionService
 {

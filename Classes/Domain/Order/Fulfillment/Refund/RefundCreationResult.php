@@ -14,6 +14,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 use Extcode\Cart\Domain\Order\History\OrderChange;
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 
+/**
+ * @internal
+ */
 final readonly class RefundCreationResult
 {
     public function __construct(

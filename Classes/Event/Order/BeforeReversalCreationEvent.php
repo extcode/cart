@@ -23,6 +23,8 @@ use Psr\EventDispatcher\StoppableEventInterface;
  *
  * An editor in the backend may override a veto with a reason, then the
  * cancellation or return is created anyway.
+ *
+ * @internal
  */
 final class BeforeReversalCreationEvent implements StoppableEventInterface
 {

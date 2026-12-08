@@ -15,6 +15,9 @@ use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Event\Order\CollectRefundProvidersEvent;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
+/**
+ * @internal
+ */
 final readonly class RefundProviderCollector
 {
     public function __construct(

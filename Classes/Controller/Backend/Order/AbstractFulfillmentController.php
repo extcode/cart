@@ -19,6 +19,9 @@ use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 
+/**
+ * @internal
+ */
 abstract class AbstractFulfillmentController extends AbstractStatusController
 {
     public function __construct(

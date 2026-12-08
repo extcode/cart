@@ -17,6 +17,8 @@ use IteratorAggregate;
 
 /**
  * @implements IteratorAggregate<int, OrderProductQuantity>
+ *
+ * @internal
  */
 final readonly class OrderProductQuantities implements Countable, IteratorAggregate
 {

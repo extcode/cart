@@ -28,6 +28,8 @@ use Psr\Http\Message\ServerRequestInterface;
  * Generates the credit note of a refund: its number with the
  * NumberGeneratorEvent, its PDF with the GenerateDocumentEvent. Generating it
  * again keeps the number and adds a new PDF.
+ *
+ * @internal
  */
 final readonly class CreditNoteGenerationService
 {

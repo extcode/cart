@@ -11,6 +11,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
  * LICENSE file that was distributed with this source code.
  */
 
+/**
+ * @internal
+ */
 final readonly class OrderProductQuantity
 {
     public function __construct(

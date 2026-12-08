@@ -19,6 +19,8 @@ use Psr\EventDispatcher\StoppableEventInterface;
  * Use it for checks only, not for side effects: the change can still fail
  * afterwards, e.g. if another request changed the status in the meantime.
  * Side effects belong to the AfterShipmentStatusChangeEvent.
+ *
+ * @internal
  */
 final class BeforeShipmentStatusChangeEvent implements StoppableEventInterface
 {

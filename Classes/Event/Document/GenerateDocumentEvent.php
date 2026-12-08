@@ -38,6 +38,8 @@ final class GenerateDocumentEvent implements StoppableEventInterface
 
     /**
      * The subject of the document, e.g. a refund for a credit note; null for the documents of the whole order.
+     *
+     * @internal
      */
     public function getDocumentSubject(): ?DocumentSubject
     {

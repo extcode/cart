@@ -25,6 +25,9 @@ use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+/**
+ * @internal
+ */
 final readonly class ReversalStatusChangeService
 {
     public function __construct(

@@ -19,6 +19,9 @@ use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
+/**
+ * @internal
+ */
 final readonly class ReversalRepository
 {
     private const REVERSAL_TABLE_NAME = 'tx_cart_domain_model_order_reversal';

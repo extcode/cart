@@ -13,6 +13,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 
+/**
+ * @internal
+ */
 final class PaymentStatusDerivation
 {
     /**

@@ -27,6 +27,8 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  * The condition of returned products and whether they are restocked are often
  * only known when the return is received, they can be changed until the
  * cancellation or return is accepted or rejected.
+ *
+ * @internal
  */
 final readonly class ReversalProductChangeService
 {

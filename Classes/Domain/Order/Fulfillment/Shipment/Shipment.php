@@ -16,6 +16,8 @@ use DateTimeImmutable;
 /**
  * No Extbase model: shipments are only written by services in database
  * transactions.
+ *
+ * @internal
  */
 final readonly class Shipment
 {

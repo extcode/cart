@@ -13,6 +13,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 
 /**
  * The refund status of EXT:cart, other extensions register further ones.
+ *
+ * @internal
  */
 final class RefundStatus
 {

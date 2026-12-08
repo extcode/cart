@@ -11,6 +11,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Shipment;
  * LICENSE file that was distributed with this source code.
  */
 
+/**
+ * @internal
+ */
 final readonly class ShipmentProduct
 {
     public function __construct(

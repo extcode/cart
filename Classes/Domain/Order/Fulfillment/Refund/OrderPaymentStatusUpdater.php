@@ -22,6 +22,8 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * Writes the payment status derived from the refunded refunds, like a change
  * of an editor: with order history, status events and status mails.
+ *
+ * @internal
  */
 final readonly class OrderPaymentStatusUpdater
 {

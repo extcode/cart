@@ -14,6 +14,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 use Extcode\Cart\Domain\Order\History\OrderChange;
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 
+/**
+ * @internal
+ */
 final readonly class ShipmentCreationResult
 {
     public function __construct(

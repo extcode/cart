@@ -19,6 +19,8 @@ use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
  * the database transaction. The product extensions put the products of their
  * product type back into stock. The cancellation or return stays accepted if
  * a listener reports an error, the editor has to correct the stock by hand.
+ *
+ * @internal
  */
 final class RestockOrderProductsEvent
 {

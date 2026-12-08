@@ -17,6 +17,8 @@ use Extcode\Cart\Domain\Model\Order\Item;
  * Asks the payment extensions which of them can refund the order at their
  * provider, e.g. cart_paypal for an order paid with PayPal. The backend offers
  * each of them when a refund is created or a pending refund is executed.
+ *
+ * @internal
  */
 final class CollectRefundProvidersEvent
 {

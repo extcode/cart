@@ -13,6 +13,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 
 /**
  * The shipment status of EXT:cart, other extensions register further ones.
+ *
+ * @internal
  */
 final class ShipmentStatus
 {

@@ -24,6 +24,8 @@ use TYPO3\CMS\Core\Resource\FileRepository;
  * Attaches the PDFs of credit notes to their refund. A refund is no Extbase
  * model, so a document extension like cart_pdf can not add a file reference
  * to it like to the order item.
+ *
+ * @internal
  */
 final readonly class CreditNotePdfRepository
 {

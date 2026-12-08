@@ -13,6 +13,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 
 /**
  * The shipping or the payment of the order as it is refunded.
+ *
+ * @internal
  */
 final readonly class RefundableService
 {

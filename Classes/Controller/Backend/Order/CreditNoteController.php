@@ -24,6 +24,9 @@ use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
 
+/**
+ * @internal
+ */
 final class CreditNoteController extends AbstractFulfillmentController
 {
     private const LABEL_PREFIX = 'tx_cart.controller.order.action.generate_credit_note_action.';

@@ -14,6 +14,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 
+/**
+ * @internal
+ */
 enum ReversalType: string
 {
     /**

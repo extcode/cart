@@ -27,6 +27,9 @@ use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
+/**
+ * @internal
+ */
 final readonly class RefundCreationService
 {
     private const ORDER_ITEM_TABLE_NAME = 'tx_cart_domain_model_order_item';

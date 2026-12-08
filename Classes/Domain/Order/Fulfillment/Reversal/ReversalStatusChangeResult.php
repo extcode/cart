@@ -13,6 +13,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 
+/**
+ * @internal
+ */
 final readonly class ReversalStatusChangeResult
 {
     public function __construct(
