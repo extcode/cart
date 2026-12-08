@@ -9,6 +9,14 @@ Events
 The extcode/cart extension uses events in some places, especially to
 integrate custom requirements in the ordering process.
 
+.. important::
+
+   The events of the order fulfillment (shipments, cancellations, returns and
+   refunds) and the document subject of `GenerateDocumentEvent` and
+   `NumberGeneratorEvent` are marked as internal until cart 13.0. They may
+   change in a minor release while the order fulfillment is behind the
+   feature toggle `cart.orderFulfillment`.
+
 You can register your own EventListener for the following
 events:
 

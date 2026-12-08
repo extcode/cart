@@ -15,6 +15,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Reversal;
  * A product of an accepted cancellation or return to put back into stock,
  * with the data of the ordered product the product extensions find their
  * stock with.
+ *
+ * @internal
  */
 final readonly class RestockProduct
 {

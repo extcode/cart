@@ -17,6 +17,8 @@ use DateTimeImmutable;
  * A cancellation or a return of ordered products. No Extbase model: they are
  * only written by services in database transactions. "Return" alone is a
  * reserved word in PHP and MySQL.
+ *
+ * @internal
  */
 final readonly class Reversal
 {

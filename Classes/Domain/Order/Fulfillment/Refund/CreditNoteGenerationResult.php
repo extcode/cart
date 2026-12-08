@@ -13,6 +13,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 
 use Extcode\Cart\Domain\Order\History\OrderChange;
 
+/**
+ * @internal
+ */
 final readonly class CreditNoteGenerationResult
 {
     public function __construct(

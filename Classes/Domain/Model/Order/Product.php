@@ -100,11 +100,17 @@ class Product extends AbstractEntity
         $this->productId = $productId;
     }
 
+    /**
+     * @internal
+     */
     public function getBeVariantIdentifier(): string
     {
         return $this->beVariantIdentifier;
     }
 
+    /**
+     * @internal
+     */
     public function setBeVariantIdentifier(string $beVariantIdentifier): void
     {
         $this->beVariantIdentifier = $beVariantIdentifier;

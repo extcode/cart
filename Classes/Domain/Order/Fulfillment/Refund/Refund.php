@@ -17,6 +17,8 @@ use Extcode\Cart\Domain\Order\Document\DocumentSubject;
 /**
  * No Extbase model: refunds are only written by services in database
  * transactions.
+ *
+ * @internal
  */
 final readonly class Refund implements DocumentSubject
 {

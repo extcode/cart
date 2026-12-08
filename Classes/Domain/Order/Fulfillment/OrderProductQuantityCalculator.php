@@ -18,6 +18,9 @@ use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
+/**
+ * @internal
+ */
 final readonly class OrderProductQuantityCalculator
 {
     private const ORDER_PRODUCT_TABLE_NAME = 'tx_cart_domain_model_order_product';

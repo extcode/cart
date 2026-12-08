@@ -14,6 +14,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 /**
  * The answer of the payment provider to a refund executed by a payment
  * extension.
+ *
+ * @internal
  */
 final readonly class ProviderRefundResult
 {

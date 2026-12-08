@@ -28,6 +28,9 @@ use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
 
+/**
+ * @internal
+ */
 final class ShipmentController extends AbstractFulfillmentController
 {
     public function __construct(

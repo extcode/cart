@@ -18,6 +18,9 @@ use Extcode\Cart\Event\Order\PersistOrderEvent;
 use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 
+/**
+ * @internal
+ */
 final readonly class ShippingNotRequired
 {
     public function __construct(

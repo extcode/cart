@@ -13,6 +13,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 
 /**
  * A coupon of the order as it is refunded, the amounts are positive.
+ *
+ * @internal
  */
 final readonly class RefundableDiscount
 {

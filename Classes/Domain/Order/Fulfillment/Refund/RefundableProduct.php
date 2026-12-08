@@ -14,6 +14,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 /**
  * An ordered product as it is refunded: the amounts are the ones of all
  * ordered counts.
+ *
+ * @internal
  */
 final readonly class RefundableProduct
 {

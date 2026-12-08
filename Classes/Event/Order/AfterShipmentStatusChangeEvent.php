@@ -18,6 +18,8 @@ use Extcode\Cart\Domain\Order\History\OrderChange;
  * Dispatched outside of the database transaction, so listeners may take time,
  * e.g. to send an email. The shipping status of the order is derived after
  * this event.
+ *
+ * @internal
  */
 final class AfterShipmentStatusChangeEvent
 {

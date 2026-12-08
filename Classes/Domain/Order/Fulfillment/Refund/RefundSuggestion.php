@@ -24,6 +24,8 @@ use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
  *
  * The refund which takes the last counts gets the remainder instead of the
  * rounded share, so the refunds of an order add up to its amounts exactly.
+ *
+ * @internal
  */
 final readonly class RefundSuggestion
 {

@@ -17,6 +17,8 @@ use DateTimeImmutable;
  * What a document of an order is generated for, if it is not the whole order,
  * e.g. the credit note of a refund. Documents of the whole order (order,
  * invoice, delivery) have no subject.
+ *
+ * @internal
  */
 interface DocumentSubject
 {

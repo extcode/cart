@@ -22,6 +22,8 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * The derived status is changed via the StatusChangeService, so the order
  * history, the events and the status mails work like for a manual change.
+ *
+ * @internal
  */
 final readonly class OrderShippingStatusUpdater
 {

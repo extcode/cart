@@ -24,6 +24,8 @@ use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 /**
  * Generates the credit note number of a refund. The number is only set if
  * the refund has none yet, a generated or entered number stays.
+ *
+ * @internal
  */
 class CreditNoteNumber extends Number
 {

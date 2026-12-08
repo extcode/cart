@@ -16,6 +16,8 @@ use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 /**
  * The amounts of an order and its refunds which did not fail, read for the
  * checks and the suggestions of a refund.
+ *
+ * @internal
  */
 final readonly class RefundableOrder
 {

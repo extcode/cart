@@ -13,6 +13,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 
+/**
+ * @internal
+ */
 final readonly class RefundStatusChangeResult
 {
     public function __construct(

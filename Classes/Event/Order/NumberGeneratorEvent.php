@@ -52,6 +52,8 @@ final class NumberGeneratorEvent implements NumberGeneratorEventInterface, Stopp
 
     /**
      * The subject to generate the number for, e.g. a refund for its credit note number; null for the numbers of the order.
+     *
+     * @internal
      */
     public function getDocumentSubject(): ?DocumentSubject
     {
@@ -60,6 +62,8 @@ final class NumberGeneratorEvent implements NumberGeneratorEventInterface, Stopp
 
     /**
      * For listeners which stored a generated number at the subject.
+     *
+     * @internal
      */
     public function setDocumentSubject(DocumentSubject $documentSubject): void
     {

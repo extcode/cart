@@ -22,6 +22,8 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
  * follows its light and dark mode. Status of other extensions are gray.
  *
  * <cart:order.statusBadge serviceType="payment" status="{orderItem.payment.status}"/>
+ *
+ * @internal
  */
 final class StatusBadgeViewHelper extends AbstractViewHelper
 {

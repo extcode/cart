@@ -47,6 +47,8 @@ use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
 /**
  * Creates a refund in two steps: the new action shows the suggested lines as
  * form, the editor changes them and the create action creates the refund.
+ *
+ * @internal
  */
 final class RefundController extends AbstractFulfillmentController
 {

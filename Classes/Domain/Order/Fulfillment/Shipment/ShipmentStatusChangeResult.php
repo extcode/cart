@@ -13,6 +13,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Shipment;
 
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 
+/**
+ * @internal
+ */
 final readonly class ShipmentStatusChangeResult
 {
     public function __construct(

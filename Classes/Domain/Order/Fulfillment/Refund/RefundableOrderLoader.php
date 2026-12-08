@@ -19,6 +19,8 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 /**
  * Reads the order with DBAL, so the amounts are current within the
  * transaction of a refund.
+ *
+ * @internal
  */
 final readonly class RefundableOrderLoader
 {

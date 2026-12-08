@@ -9,6 +9,12 @@
    :local:
    :depth: 1
 
+.. important::
+
+   The classes, methods and events of the order fulfillment are marked as
+   internal until cart 13.0. They may change in a minor release while the
+   order fulfillment is behind the feature toggle `cart.orderFulfillment`.
+
 12.9.0
 ------
 

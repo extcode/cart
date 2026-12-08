@@ -11,6 +11,9 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Reversal;
  * LICENSE file that was distributed with this source code.
  */
 
+/**
+ * @internal
+ */
 final readonly class ReversalProduct
 {
     public function __construct(

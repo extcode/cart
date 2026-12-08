@@ -14,6 +14,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment;
 /**
  * Disabled by default. Once shipments exist, the feature should not be
  * disabled again.
+ *
+ * @internal
  */
 final class FeatureToggle
 {

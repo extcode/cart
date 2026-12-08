@@ -34,6 +34,8 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  * idempotent, a notification sent twice stores nothing.
  *
  * The paid amount is not checked: the money is paid back already.
+ *
+ * @internal
  */
 final readonly class ReportedRefundService
 {
