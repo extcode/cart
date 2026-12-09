@@ -99,9 +99,9 @@ final class RefundTest extends AbstractOrderStatusTestCase
     {
         $form = self::getContentOfForm(self::dispatchNewAction(), 'newRefund');
 
-        self::assertMatchesRegularExpression('/name="lines\[0\]\[type\]" value="product"/', $form);
-        self::assertMatchesRegularExpression('/name="lines\[0\]\[amount\]" value="21.40"/', $form);
-        self::assertMatchesRegularExpression('/name="amountMode" value="gross"/', $form);
+        self::assertMatchesRegularExpression('/name="refundForm\[lines\]\[0\]\[type\]" value="product"/', $form);
+        self::assertMatchesRegularExpression('/name="refundForm\[lines\]\[0\]\[amount\]" value="21.40"/', $form);
+        self::assertMatchesRegularExpression('/name="refundForm\[amountMode\]" value="gross"/', $form);
     }
 
     #[Test]
@@ -124,9 +124,9 @@ final class RefundTest extends AbstractOrderStatusTestCase
         );
 
         $form = self::getContentOfForm((string) $response->getBody(), 'newRefund');
-        self::assertMatchesRegularExpression('/name="lines\[0\]\[title\]" value="Mug"/', $form);
+        self::assertMatchesRegularExpression('/name="refundForm\[lines\]\[0\]\[title\]" value="Mug"/', $form);
         self::assertStringNotContainsString('value="Book"', $form);
-        self::assertMatchesRegularExpression('/name="reversal" value="0"/', $form, 'The mug belongs to no cancellation or return.');
+        self::assertMatchesRegularExpression('/name="refundForm\[reversal\]" value="0"/', $form, 'The mug belongs to no cancellation or return.');
     }
 
     #[Test]
@@ -138,8 +138,8 @@ final class RefundTest extends AbstractOrderStatusTestCase
 
         $form = self::getContentOfForm(self::dispatchNewAction(), 'newRefund');
 
-        self::assertMatchesRegularExpression('/name="lines\[0\]\[amount\]" value="20.00"/', $form);
-        self::assertMatchesRegularExpression('/name="amountMode" value="net"/', $form);
+        self::assertMatchesRegularExpression('/name="refundForm\[lines\]\[0\]\[amount\]" value="20.00"/', $form);
+        self::assertMatchesRegularExpression('/name="refundForm\[amountMode\]" value="net"/', $form);
     }
 
     #[Test]
@@ -149,7 +149,7 @@ final class RefundTest extends AbstractOrderStatusTestCase
             self::dispatchNewAction(),
             'newRefund',
             self::REFUND_CREATE_ROUTE,
-            ['lines[0][amount]' => '21.40', 'status' => RefundStatus::REFUNDED, 'creditNoteNumber' => 'CN-1']
+            ['refundForm[lines][0][amount]' => '21.40', 'refundForm[status]' => RefundStatus::REFUNDED, 'refundForm[creditNoteNumber]' => 'CN-1']
         );
 
         self::assertSame(303, $response->getStatusCode(), 'The form must redirect to the order details.');
@@ -171,10 +171,10 @@ final class RefundTest extends AbstractOrderStatusTestCase
             'newRefund',
             self::REFUND_CREATE_ROUTE,
             [
-                'lines[0][amount]' => '10,70',
-                'freeLine[title]' => 'Goodwill',
-                'freeLine[taxClassUid]' => '2',
-                'freeLine[amount]' => '5.95',
+                'refundForm[lines][0][amount]' => '10,70',
+                'refundForm[freeLine][title]' => 'Goodwill',
+                'refundForm[freeLine][taxClassUid]' => '2',
+                'refundForm[freeLine][amount]' => '5.95',
             ]
         );
 
@@ -194,7 +194,7 @@ final class RefundTest extends AbstractOrderStatusTestCase
             self::dispatchNewAction(['amountMode' => 'net']),
             'newRefund',
             self::REFUND_CREATE_ROUTE,
-            ['lines[0][amount]' => '15.00']
+            ['refundForm[lines][0][amount]' => '15.00']
         );
 
         self::assertEquals(
@@ -210,7 +210,7 @@ final class RefundTest extends AbstractOrderStatusTestCase
             self::dispatchNewAction(),
             'newRefund',
             self::REFUND_CREATE_ROUTE,
-            ['lines[0][amount]' => '21.40', 'lines[0][remove]' => '1', 'freeLine[amount]' => '1.00', 'freeLine[taxClassUid]' => '2']
+            ['refundForm[lines][0][amount]' => '21.40', 'refundForm[lines][0][remove]' => '1', 'refundForm[freeLine][amount]' => '1.00', 'refundForm[freeLine][taxClassUid]' => '2']
         );
 
         self::assertSame([['type' => 'free']], $this->fetchRows(self::REFUND_LINE_TABLE_NAME, ['type']));
@@ -223,14 +223,14 @@ final class RefundTest extends AbstractOrderStatusTestCase
             self::dispatchNewAction(['countsByOrderProductUid' => [12 => 1]]),
             'newRefund',
             self::REFUND_CREATE_ROUTE,
-            ['lines[0][amount]' => '20.00', 'note' => 'Mug broken']
+            ['refundForm[lines][0][amount]' => '20.00', 'refundForm[note]' => 'Mug broken']
         );
 
         self::assertSame(200, $response->getStatusCode());
         self::assertSame([], $this->fetchRows(self::REFUND_TABLE_NAME));
         $html = (string) $response->getBody();
         self::assertStringContainsString('More counts would be refunded than are canceled or returned, nothing was refunded: Mug.', $html);
-        self::assertMatchesRegularExpression('/name="lines\[0\]\[amount\]" value="20.00"/', self::getContentOfForm($html, 'newRefund'));
+        self::assertMatchesRegularExpression('/name="refundForm\[lines\]\[0\]\[amount\]" value="20.00"/', self::getContentOfForm($html, 'newRefund'));
         self::assertStringContainsString('Mug broken', $html);
     }
 
@@ -241,7 +241,7 @@ final class RefundTest extends AbstractOrderStatusTestCase
             self::dispatchNewAction(['countsByOrderProductUid' => [12 => 1]]),
             'newRefund',
             self::REFUND_CREATE_ROUTE,
-            ['lines[0][amount]' => '23.80', 'overrideReason' => 'The customer keeps the broken mug']
+            ['refundForm[lines][0][amount]' => '23.80', 'refundForm[overrideReason]' => 'The customer keeps the broken mug']
         );
 
         self::assertSame([['override_reason' => 'The customer keeps the broken mug']], $this->fetchRows(self::REFUND_TABLE_NAME, ['override_reason']));
@@ -250,7 +250,7 @@ final class RefundTest extends AbstractOrderStatusTestCase
     #[Test]
     public function theStatusFormOfARefundChangesItsStatusAndDerivesThePaymentStatus(): void
     {
-        self::submitForm(self::dispatchNewAction(), 'newRefund', self::REFUND_CREATE_ROUTE, ['lines[0][amount]' => '21.40']);
+        self::submitForm(self::dispatchNewAction(), 'newRefund', self::REFUND_CREATE_ROUTE, ['refundForm[lines][0][amount]' => '21.40']);
         $refundUid = $this->fetchRows(self::REFUND_TABLE_NAME, ['uid'])[0]['uid'] ?? 0;
         self::assertIsInt($refundUid);
 

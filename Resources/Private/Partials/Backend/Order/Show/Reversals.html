@@ -54,9 +54,10 @@
                                 </ul>
                             </f:then>
                             <f:else>
-                                <f:form controller="Backend\Order\Reversal" action="updateProducts" name="reversalProducts-{reversal.uid}"
-                                        arguments="{orderItem: orderItem, reversal: reversal.uid}">
-                                    <f:form.hidden name="fromStatus" value="{reversal.status}"/>
+                                <f:form controller="Backend\Order\Reversal" action="updateProducts" name="reversalProducts-{reversal.uid}" objectName="reversalProductsForm"
+                                        arguments="{orderItem: orderItem}">
+                                    <f:form.hidden property="reversal" value="{reversal.uid}"/>
+                                    <f:form.hidden property="fromStatus" value="{reversal.status}"/>
                                     <f:for each="{reversal.products}" as="reversalProduct">
                                         <div class="row g-2 align-items-center mb-2">
                                             <div class="col-12">
@@ -65,14 +66,14 @@
                                             <f:if condition="{reversal.type.value} == 'return'">
                                                 <div class="col">
                                                     <f:form.select id="reversal-product-condition-{reversalProduct.uid}" class="form-select"
-                                                                   name="conditionsByReversalProductUid[{reversalProduct.uid}]"
+                                                                   property="conditionsByReversalProductUid.{reversalProduct.uid}"
                                                                    options="{itemConditionOptions}" value="{reversalProduct.condition.value}"
                                                                    title="{f:translate(key: 'tx_cart.backend.order.reversals.condition')}"/>
                                                 </div>
                                             </f:if>
                                             <div class="col-auto form-check">
                                                 <f:form.checkbox id="reversal-product-restock-{reversalProduct.uid}" class="form-check-input"
-                                                                 name="restockByReversalProductUid[{reversalProduct.uid}]" value="1"
+                                                                 property="restockByReversalProductUid.{reversalProduct.uid}" value="1"
                                                                  checked="{reversalProduct.isRestocked}"/>
                                                 <label class="form-check-label" for="reversal-product-restock-{reversalProduct.uid}">
                                                     <f:translate key="tx_cart.backend.order.reversals.restock"/>
@@ -115,7 +116,8 @@
     <h5 class="mt-4">
         <f:translate key="tx_cart.backend.order.reversals.new_cancellation"/>
     </h5>
-    <f:form controller="Backend\Order\Reversal" action="create" name="newCancellation" arguments="{orderItem: orderItem, type: 'cancellation'}">
+    <f:form controller="Backend\Order\Reversal" action="create" name="newCancellation" objectName="reversalForm" arguments="{orderItem: orderItem}">
+        <f:form.hidden property="type" value="cancellation"/>
         <table class="table">
             <thead>
             <tr>
@@ -141,12 +143,12 @@
                         <td class="cart-figure">{orderProductQuantity.countAvailableForCancellation}</td>
                         <td class="cart-figure">
                             <f:form.textfield type="number" class="form-control" id="new-cancellation-count-{orderProductQuantity.orderProductUid}"
-                                              name="countsByOrderProductUid[{orderProductQuantity.orderProductUid}]" value="0"
+                                              property="countsByOrderProductUid.{orderProductQuantity.orderProductUid}" value="0"
                                               additionalAttributes="{min: 0, max: orderProductQuantity.countAvailableForCancellation}"/>
                         </td>
                         <td>
                             <f:form.checkbox id="new-cancellation-restock-{orderProductQuantity.orderProductUid}" class="form-check-input"
-                                             name="restockByOrderProductUid[{orderProductQuantity.orderProductUid}]" value="1" checked="true"
+                                             property="restockByOrderProductUid.{orderProductQuantity.orderProductUid}" value="1" checked="true"
                                              title="{f:translate(key: 'tx_cart.backend.order.reversals.restock')}"/>
                         </td>
                     </tr>
@@ -157,15 +159,15 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label" for="new-cancellation-reason"><f:translate key="tx_cart.backend.order.reversals.reason"/></label>
-                <f:form.textarea id="new-cancellation-reason" class="form-control" name="reason" rows="2"/>
+                <f:form.textarea id="new-cancellation-reason" class="form-control" property="reason" rows="2"/>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="new-cancellation-note"><f:translate key="tx_cart.backend.order.reversals.note"/></label>
-                <f:form.textarea id="new-cancellation-note" class="form-control" name="note" rows="2"/>
+                <f:form.textarea id="new-cancellation-note" class="form-control" property="note" rows="2"/>
             </div>
             <div class="col-12">
                 <label class="form-label" for="new-cancellation-override-reason"><f:translate key="tx_cart.backend.order.reversals.override_reason"/></label>
-                <f:form.textfield id="new-cancellation-override-reason" class="form-control" name="overrideReason"
+                <f:form.textfield id="new-cancellation-override-reason" class="form-control" property="overrideReason"
                                   additionalAttributes="{aria-describedby: 'new-cancellation-override-reason-description'}"/>
                 <div id="new-cancellation-override-reason-description" class="form-text">
                     <f:translate key="tx_cart.backend.order.reversals.override_reason.description"/>
@@ -182,7 +184,8 @@
     <h5 class="mt-4">
         <f:translate key="tx_cart.backend.order.reversals.new_return"/>
     </h5>
-    <f:form controller="Backend\Order\Reversal" action="create" name="newReturn" arguments="{orderItem: orderItem, type: 'return'}">
+    <f:form controller="Backend\Order\Reversal" action="create" name="newReturn" objectName="reversalForm" arguments="{orderItem: orderItem}">
+        <f:form.hidden property="type" value="return"/>
         <table class="table">
             <thead>
             <tr>
@@ -209,17 +212,17 @@
                         <td class="cart-figure">{orderProductQuantity.countAvailableForReturn}</td>
                         <td class="cart-figure">
                             <f:form.textfield type="number" class="form-control" id="new-return-count-{orderProductQuantity.orderProductUid}"
-                                              name="countsByOrderProductUid[{orderProductQuantity.orderProductUid}]" value="0"
+                                              property="countsByOrderProductUid.{orderProductQuantity.orderProductUid}" value="0"
                                               additionalAttributes="{min: 0, max: orderProductQuantity.countAvailableForReturn}"/>
                         </td>
                         <td>
                             <f:form.select id="new-return-condition-{orderProductQuantity.orderProductUid}" class="form-select"
-                                           name="conditionsByOrderProductUid[{orderProductQuantity.orderProductUid}]" options="{itemConditionOptions}"
+                                           property="conditionsByOrderProductUid.{orderProductQuantity.orderProductUid}" options="{itemConditionOptions}"
                                            title="{f:translate(key: 'tx_cart.backend.order.reversals.condition')}"/>
                         </td>
                         <td>
                             <f:form.checkbox id="new-return-restock-{orderProductQuantity.orderProductUid}" class="form-check-input"
-                                             name="restockByOrderProductUid[{orderProductQuantity.orderProductUid}]" value="1"
+                                             property="restockByOrderProductUid.{orderProductQuantity.orderProductUid}" value="1"
                                              title="{f:translate(key: 'tx_cart.backend.order.reversals.restock')}"/>
                         </td>
                     </tr>
@@ -230,15 +233,15 @@
         <div class="row g-3">
             <div class="col-md-3">
                 <label class="form-label" for="new-return-status"><f:translate key="tx_cart.backend.order.reversals.status"/></label>
-                <f:form.select id="new-return-status" class="form-select" name="status" options="{newReturnStatusOptions}"/>
+                <f:form.select id="new-return-status" class="form-select" property="status" options="{newReturnStatusOptions}"/>
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="new-return-number"><f:translate key="tx_cart.backend.order.reversals.return_number"/></label>
-                <f:form.textfield id="new-return-number" class="form-control" name="returnNumber"/>
+                <f:form.textfield id="new-return-number" class="form-control" property="returnNumber"/>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="new-return-override-reason"><f:translate key="tx_cart.backend.order.reversals.override_reason"/></label>
-                <f:form.textfield id="new-return-override-reason" class="form-control" name="overrideReason"
+                <f:form.textfield id="new-return-override-reason" class="form-control" property="overrideReason"
                                   additionalAttributes="{aria-describedby: 'new-return-override-reason-description'}"/>
                 <div id="new-return-override-reason-description" class="form-text">
                     <f:translate key="tx_cart.backend.order.reversals.override_reason.description"/>
@@ -246,11 +249,11 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="new-return-reason"><f:translate key="tx_cart.backend.order.reversals.reason"/></label>
-                <f:form.textarea id="new-return-reason" class="form-control" name="reason" rows="2"/>
+                <f:form.textarea id="new-return-reason" class="form-control" property="reason" rows="2"/>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="new-return-note"><f:translate key="tx_cart.backend.order.reversals.note"/></label>
-                <f:form.textarea id="new-return-note" class="form-control" name="note" rows="2"/>
+                <f:form.textarea id="new-return-note" class="form-control" property="note" rows="2"/>
             </div>
             <div class="col-12">
                 <f:form.submit class="btn btn-primary" value="{f:translate(key: 'tx_cart.backend.order.reversals.create_return')}"/>

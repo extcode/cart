@@ -11,12 +11,12 @@ namespace Extcode\Cart\Controller\Backend\Order;
  * LICENSE file that was distributed with this source code.
  */
 
+use Extcode\Cart\Controller\Backend\Order\Form\ShipmentForm;
+use Extcode\Cart\Controller\Backend\Order\Form\ShipmentStatusForm;
 use Extcode\Cart\Domain\Log\LogServiceInterface;
 use Extcode\Cart\Domain\Model\Order\Item;
-use Extcode\Cart\Domain\Order\Fulfillment\Shipment\Shipment;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentCreationResult;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatusChangeService;
@@ -46,25 +46,17 @@ final class ShipmentController extends AbstractFulfillmentController
         parent::__construct($statusChangeService, $logService, $features, $orderChangeContextFactory);
     }
 
-    /**
-     * @param array<array-key, mixed> $countsByOrderProductUid
-     */
     public function createAction(
         #[IgnoreValidation]
         Item $orderItem,
-        array $countsByOrderProductUid = [],
-        string $status = ShipmentStatus::OPEN,
-        string $carrier = '',
-        string $trackingNumber = '',
-        string $trackingUrl = '',
-        string $note = ''
+        ShipmentForm $shipmentForm
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $shipmentProducts = self::createShipmentProducts($countsByOrderProductUid);
-        if ($shipmentProducts === []) {
+        $shipment = $shipmentForm->createShipment((int) $orderItem->getUid());
+        if ($shipment->products === []) {
             $this->addFlashMessage(
                 self::translate('tx_cart.controller.order.action.create_shipment_action.no_products'),
                 '',
@@ -74,26 +66,15 @@ final class ShipmentController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $trackingUrl = trim($trackingUrl);
-        if ($trackingUrl !== '' && !self::isHttpUrl($trackingUrl)) {
+        if (!$shipmentForm->hasValidTrackingUrl()) {
             $this->addFlashMessage(
-                self::translate('tx_cart.controller.order.action.create_shipment_action.invalid_tracking_url', [$trackingUrl]),
+                self::translate('tx_cart.controller.order.action.create_shipment_action.invalid_tracking_url', [$shipment->trackingUrl]),
                 '',
                 ContextualFeedbackSeverity::ERROR
             );
 
             return $this->redirectToOrder($orderItem);
         }
-
-        $shipment = new Shipment(
-            orderItemUid: (int) $orderItem->getUid(),
-            status: $status,
-            products: $shipmentProducts,
-            carrier: trim($carrier),
-            trackingNumber: trim($trackingNumber),
-            trackingUrl: $trackingUrl,
-            note: trim($note),
-        );
 
         try {
             $result = $this->shipmentCreationService->create($shipment, $this->createOrderChangeContext());
@@ -116,16 +97,13 @@ final class ShipmentController extends AbstractFulfillmentController
     public function updateAction(
         #[IgnoreValidation]
         Item $orderItem,
-        int $shipment = 0,
-        string $status = '',
-        string $fromStatus = '',
-        string $correctionConfirmation = ''
+        ShipmentStatusForm $shipmentStatusForm
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $storedShipment = $this->shipmentRepository->findByUid($shipment);
+        $storedShipment = $this->shipmentRepository->findByUid($shipmentStatusForm->shipment);
         if ($storedShipment === null || $storedShipment->orderItemUid !== $orderItem->getUid()) {
             $this->addFlashMessage(
                 self::translate('tx_cart.controller.order.action.update_shipment_action.not_found'),
@@ -136,7 +114,9 @@ final class ShipmentController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $isConfirmed = trim($correctionConfirmation) === self::getCorrectionConfirmation($orderItem);
+        $status = $shipmentStatusForm->status;
+        $fromStatus = $shipmentStatusForm->fromStatus;
+        $isConfirmed = $shipmentStatusForm->isCorrectionConfirmed(self::getCorrectionConfirmation($orderItem));
         $result = $this->shipmentStatusChangeService->change(
             $storedShipment,
             $status,
@@ -177,31 +157,6 @@ final class ShipmentController extends AbstractFulfillmentController
         $orderNumber = (string) $orderItem->getOrderNumber();
 
         return $orderNumber !== '' ? $orderNumber : (string) $orderItem->getUid();
-    }
-
-    // the tracking URL is rendered as link, e.g. a javascript: URL must not get there
-    private static function isHttpUrl(string $url): bool
-    {
-        return filter_var($url, FILTER_VALIDATE_URL) !== false
-            && in_array(mb_strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
-    }
-
-    /**
-     * @param array<array-key, mixed> $countsByOrderProductUid
-     *
-     * @return list<ShipmentProduct>
-     */
-    private static function createShipmentProducts(array $countsByOrderProductUid): array
-    {
-        $shipmentProducts = [];
-        foreach ($countsByOrderProductUid as $orderProductUid => $count) {
-            if (!is_numeric($orderProductUid) || !is_numeric($count) || (int) $count <= 0) {
-                continue;
-            }
-            $shipmentProducts[] = new ShipmentProduct(orderProductUid: (int) $orderProductUid, count: (int) $count);
-        }
-
-        return $shipmentProducts;
     }
 
     private function reportShipmentCreation(ShipmentCreationResult $result, Item $orderItem): void

@@ -84,9 +84,9 @@ final class ReversalTest extends AbstractOrderStatusTestCase
 
         self::assertStringContainsString('There are no cancellations or returns yet.', $html);
         $form = self::getContentOfForm($html, 'newCancellation');
-        self::assertMatchesRegularExpression('/min="0" max="3" [^>]*name="countsByOrderProductUid\[11\]" value="0"/', $form);
-        self::assertMatchesRegularExpression('/min="0" max="1" [^>]*name="countsByOrderProductUid\[12\]" value="0"/', $form);
-        self::assertMatchesRegularExpression('/name="restockByOrderProductUid\[11\]" value="1" checked="checked"/', $form);
+        self::assertMatchesRegularExpression('/min="0" max="3" [^>]*name="reversalForm\[countsByOrderProductUid\]\[11\]" value="0"/', $form);
+        self::assertMatchesRegularExpression('/min="0" max="1" [^>]*name="reversalForm\[countsByOrderProductUid\]\[12\]" value="0"/', $form);
+        self::assertMatchesRegularExpression('/name="reversalForm\[restockByOrderProductUid\]\[11\]" value="1" checked="checked"/', $form);
         self::assertStringContainsString('not cancelable', $form, 'A product which is not cancelable is offered with a hint.');
         self::assertStringNotContainsString('name="newReturn"', $html, 'Nothing is shipped, so nothing can be returned.');
     }
@@ -99,10 +99,10 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             'newCancellation',
             self::REVERSAL_CREATE_ROUTE,
             [
-                'countsByOrderProductUid[11]' => '1',
-                'countsByOrderProductUid[12]' => '0',
-                'reason' => 'Ordered twice',
-                'note' => 'By phone',
+                'reversalForm[countsByOrderProductUid][11]' => '1',
+                'reversalForm[countsByOrderProductUid][12]' => '0',
+                'reversalForm[reason]' => 'Ordered twice',
+                'reversalForm[note]' => 'By phone',
             ]
         );
 
@@ -129,7 +129,7 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newCancellation',
             self::REVERSAL_CREATE_ROUTE,
-            ['countsByOrderProductUid[12]' => '1']
+            ['reversalForm[countsByOrderProductUid][12]' => '1']
         );
 
         self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
@@ -147,11 +147,11 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             'newCancellation',
             self::REVERSAL_CREATE_ROUTE,
             [
-                'countsByOrderProductUid[11]' => '3',
-                'countsByOrderProductUid[12]' => '1',
-                'restockByOrderProductUid[11]' => '1',
-                'restockByOrderProductUid[12]' => '1',
-                'overrideReason' => 'Agreed by phone',
+                'reversalForm[countsByOrderProductUid][11]' => '3',
+                'reversalForm[countsByOrderProductUid][12]' => '1',
+                'reversalForm[restockByOrderProductUid][11]' => '1',
+                'reversalForm[restockByOrderProductUid][12]' => '1',
+                'reversalForm[overrideReason]' => 'Agreed by phone',
             ]
         );
 
@@ -175,7 +175,7 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newCancellation',
             self::REVERSAL_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '0', 'countsByOrderProductUid[12]' => '']
+            ['reversalForm[countsByOrderProductUid][11]' => '0', 'reversalForm[countsByOrderProductUid][12]' => '']
         );
 
         self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
@@ -193,14 +193,14 @@ final class ReversalTest extends AbstractOrderStatusTestCase
         $html = (string) self::dispatchShowAction(1)->getBody();
 
         $form = self::getContentOfForm($html, 'newReturn');
-        self::assertMatchesRegularExpression('/min="0" max="2" [^>]*name="countsByOrderProductUid\[11\]" value="0"/', $form);
-        self::assertStringNotContainsString('countsByOrderProductUid[12]', $form, 'A product which is not shipped is not offered.');
-        self::assertDoesNotMatchRegularExpression('/name="restockByOrderProductUid\[11\]" value="1" checked/', $form);
+        self::assertMatchesRegularExpression('/min="0" max="2" [^>]*name="reversalForm\[countsByOrderProductUid\]\[11\]" value="0"/', $form);
+        self::assertStringNotContainsString('reversalForm[countsByOrderProductUid][12]', $form, 'A product which is not shipped is not offered.');
+        self::assertDoesNotMatchRegularExpression('/name="reversalForm\[restockByOrderProductUid\]\[11\]" value="1" checked/', $form);
         self::assertSame(
             ['', ItemCondition::New->value, ItemCondition::Used->value, ItemCondition::Damaged->value],
-            array_keys(self::getOptionsOfSelect($html, 'conditionsByOrderProductUid[11]', 'newReturn'))
+            array_keys(self::getOptionsOfSelect($html, 'reversalForm[conditionsByOrderProductUid][11]', 'newReturn'))
         );
-        self::assertArrayNotHasKey(ReturnStatus::REJECTED, self::getOptionsOfSelect($html, 'status', 'newReturn'));
+        self::assertArrayNotHasKey(ReturnStatus::REJECTED, self::getOptionsOfSelect($html, 'reversalForm[status]', 'newReturn'));
     }
 
     #[Test]
@@ -213,12 +213,12 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             'newReturn',
             self::REVERSAL_CREATE_ROUTE,
             [
-                'countsByOrderProductUid[11]' => '1',
-                'conditionsByOrderProductUid[11]' => ItemCondition::Used->value,
-                'restockByOrderProductUid[11]' => '1',
-                'status' => ReturnStatus::RECEIVED,
-                'returnNumber' => 'R-1',
-                'reason' => 'Too small',
+                'reversalForm[countsByOrderProductUid][11]' => '1',
+                'reversalForm[conditionsByOrderProductUid][11]' => ItemCondition::Used->value,
+                'reversalForm[restockByOrderProductUid][11]' => '1',
+                'reversalForm[status]' => ReturnStatus::RECEIVED,
+                'reversalForm[returnNumber]' => 'R-1',
+                'reversalForm[reason]' => 'Too small',
             ]
         );
 
@@ -243,7 +243,7 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newReturn',
             self::REVERSAL_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '3', 'status' => ReturnStatus::REQUESTED]
+            ['reversalForm[countsByOrderProductUid][11]' => '3', 'reversalForm[status]' => ReturnStatus::REQUESTED]
         );
 
         self::assertSame([], $this->fetchRows(self::REVERSAL_TABLE_NAME));
@@ -278,15 +278,15 @@ final class ReversalTest extends AbstractOrderStatusTestCase
         $reversalUid = $this->createReturn(ReturnStatus::REQUESTED);
         $reversalProductUid = $this->fetchReversalProductUid();
         $html = (string) self::dispatchShowAction(1)->getBody();
-        self::assertSame('', self::getSelectedOptionOfSelect($html, 'conditionsByReversalProductUid[' . $reversalProductUid . ']', 'reversalProducts-' . $reversalUid) ?? '');
+        self::assertSame('', self::getSelectedOptionOfSelect($html, 'reversalProductsForm[conditionsByReversalProductUid][' . $reversalProductUid . ']', 'reversalProducts-' . $reversalUid) ?? '');
 
         self::submitForm(
             $html,
             'reversalProducts-' . $reversalUid,
             self::REVERSAL_UPDATE_PRODUCTS_ROUTE,
             [
-                'conditionsByReversalProductUid[' . $reversalProductUid . ']' => ItemCondition::Damaged->value,
-                'restockByReversalProductUid[' . $reversalProductUid . ']' => '1',
+                'reversalProductsForm[conditionsByReversalProductUid][' . $reversalProductUid . ']' => ItemCondition::Damaged->value,
+                'reversalProductsForm[restockByReversalProductUid][' . $reversalProductUid . ']' => '1',
             ]
         );
 
@@ -298,7 +298,7 @@ final class ReversalTest extends AbstractOrderStatusTestCase
         self::assertStringContainsString('The products were successfully updated.', $html);
         self::assertSame(
             ItemCondition::Damaged->value,
-            self::getSelectedOptionOfSelect($html, 'conditionsByReversalProductUid[' . $reversalProductUid . ']', 'reversalProducts-' . $reversalUid)
+            self::getSelectedOptionOfSelect($html, 'reversalProductsForm[conditionsByReversalProductUid][' . $reversalProductUid . ']', 'reversalProducts-' . $reversalUid)
         );
     }
 
@@ -314,7 +314,7 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             $html,
             'reversalProducts-' . $reversalUid,
             self::REVERSAL_UPDATE_PRODUCTS_ROUTE,
-            ['restockByReversalProductUid[' . $reversalProductUid . ']' => '1']
+            ['reversalProductsForm[restockByReversalProductUid][' . $reversalProductUid . ']' => '1']
         );
 
         self::assertSame([['restock' => 0]], $this->fetchRows(self::REVERSAL_PRODUCT_TABLE_NAME, ['restock']));
@@ -366,7 +366,7 @@ final class ReversalTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newReturn',
             self::REVERSAL_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '1', 'status' => $status]
+            ['reversalForm[countsByOrderProductUid][11]' => '1', 'reversalForm[status]' => $status]
         );
 
         $reversalUid = $this->fetchRows(self::REVERSAL_TABLE_NAME, ['uid'])[0]['uid'] ?? 0;

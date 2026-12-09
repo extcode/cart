@@ -11,15 +11,14 @@ namespace Extcode\Cart\Controller\Backend\Order;
  * LICENSE file that was distributed with this source code.
  */
 
+use Extcode\Cart\Controller\Backend\Order\Form\ReversalForm;
+use Extcode\Cart\Controller\Backend\Order\Form\ReversalProductsForm;
 use Extcode\Cart\Domain\Log\LogServiceInterface;
 use Extcode\Cart\Domain\Model\Order\Item;
-use Extcode\Cart\Domain\Order\Fulfillment\Reversal\CancellationStatus;
-use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ItemCondition;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalCreationOutcome;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalCreationResult;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalCreationService;
-use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalProductChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalStatusChangeService;
@@ -50,35 +49,19 @@ final class ReversalController extends AbstractFulfillmentController
         parent::__construct($statusChangeService, $logService, $features, $orderChangeContextFactory);
     }
 
-    /**
-     * A cancellation created in the backend takes effect immediately, it is
-     * created as accepted.
-     *
-     * @param array<array-key, mixed> $countsByOrderProductUid
-     * @param array<array-key, mixed> $restockByOrderProductUid
-     * @param array<array-key, mixed> $conditionsByOrderProductUid
-     */
     public function createAction(
         #[IgnoreValidation]
         Item $orderItem,
-        string $type = '',
-        array $countsByOrderProductUid = [],
-        array $restockByOrderProductUid = [],
-        array $conditionsByOrderProductUid = [],
-        string $status = '',
-        string $returnNumber = '',
-        string $reason = '',
-        string $note = '',
-        string $overrideReason = ''
+        ReversalForm $reversalForm
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $reversalType = ReversalType::tryFrom($type);
+        $reversalType = $reversalForm->getReversalType();
         if ($reversalType === null) {
             $this->addFlashMessage(
-                self::translate('tx_cart.controller.order.action.create_reversal_action.invalid', ['Unknown type "' . $type . '".']),
+                self::translate('tx_cart.controller.order.action.create_reversal_action.invalid', ['Unknown type "' . $reversalForm->type . '".']),
                 '',
                 ContextualFeedbackSeverity::ERROR
             );
@@ -86,13 +69,8 @@ final class ReversalController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $reversalProducts = self::createReversalProducts(
-            $reversalType,
-            $countsByOrderProductUid,
-            $restockByOrderProductUid,
-            $conditionsByOrderProductUid
-        );
-        if ($reversalProducts === []) {
+        $reversal = $reversalForm->createReversal((int) $orderItem->getUid(), $reversalType);
+        if ($reversal->products === []) {
             $this->addFlashMessage(
                 self::translate('tx_cart.controller.order.action.create_reversal_action.no_products'),
                 '',
@@ -101,17 +79,6 @@ final class ReversalController extends AbstractFulfillmentController
 
             return $this->redirectToOrder($orderItem);
         }
-
-        $reversal = new Reversal(
-            orderItemUid: (int) $orderItem->getUid(),
-            type: $reversalType,
-            status: $reversalType === ReversalType::Cancellation ? CancellationStatus::ACCEPTED : $status,
-            products: $reversalProducts,
-            reason: trim($reason),
-            returnNumber: trim($returnNumber),
-            overrideReason: trim($overrideReason),
-            note: trim($note),
-        );
 
         try {
             $result = $this->reversalCreationService->create($reversal, $this->createOrderChangeContext());
@@ -159,40 +126,22 @@ final class ReversalController extends AbstractFulfillmentController
         return $this->redirectToOrder($orderItem);
     }
 
-    /**
-     * @param array<array-key, mixed> $restockByReversalProductUid
-     * @param array<array-key, mixed> $conditionsByReversalProductUid
-     */
     public function updateProductsAction(
         #[IgnoreValidation]
         Item $orderItem,
-        int $reversal = 0,
-        string $fromStatus = '',
-        array $restockByReversalProductUid = [],
-        array $conditionsByReversalProductUid = []
+        ReversalProductsForm $reversalProductsForm
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $storedReversal = $this->findReversalOfOrder($reversal, $orderItem);
+        $storedReversal = $this->findReversalOfOrder($reversalProductsForm->reversal, $orderItem);
         if ($storedReversal === null) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $reversalProducts = [];
-        foreach ($storedReversal->products as $storedReversalProduct) {
-            $reversalProducts[] = new ReversalProduct(
-                orderProductUid: $storedReversalProduct->orderProductUid,
-                count: $storedReversalProduct->count,
-                isRestocked: self::isChecked($restockByReversalProductUid, $storedReversalProduct->uid),
-                condition: $storedReversal->type === ReversalType::Return
-                    ? self::findCondition($conditionsByReversalProductUid, $storedReversalProduct->uid)
-                    : null,
-                uid: $storedReversalProduct->uid,
-            );
-        }
-
+        $fromStatus = $reversalProductsForm->fromStatus;
+        $reversalProducts = $reversalProductsForm->createReversalProducts($storedReversal);
         $result = $this->reversalProductChangeService->change($storedReversal, $reversalProducts, $fromStatus, $this->createOrderChangeContext());
 
         $this->addFlashMessagesOfStatusChange(
@@ -218,55 +167,6 @@ final class ReversalController extends AbstractFulfillmentController
         );
 
         return null;
-    }
-
-    /**
-     * @param array<array-key, mixed> $countsByOrderProductUid
-     * @param array<array-key, mixed> $restockByOrderProductUid
-     * @param array<array-key, mixed> $conditionsByOrderProductUid
-     *
-     * @return list<ReversalProduct>
-     */
-    private static function createReversalProducts(
-        ReversalType $reversalType,
-        array $countsByOrderProductUid,
-        array $restockByOrderProductUid,
-        array $conditionsByOrderProductUid
-    ): array {
-        $reversalProducts = [];
-        foreach ($countsByOrderProductUid as $orderProductUid => $count) {
-            if (!is_numeric($orderProductUid) || !is_numeric($count) || (int) $count <= 0) {
-                continue;
-            }
-            $reversalProducts[] = new ReversalProduct(
-                orderProductUid: (int) $orderProductUid,
-                count: (int) $count,
-                isRestocked: self::isChecked($restockByOrderProductUid, (int) $orderProductUid),
-                condition: $reversalType === ReversalType::Return
-                    ? self::findCondition($conditionsByOrderProductUid, (int) $orderProductUid)
-                    : null,
-            );
-        }
-
-        return $reversalProducts;
-    }
-
-    /**
-     * @param array<array-key, mixed> $checkboxValuesByUid
-     */
-    private static function isChecked(array $checkboxValuesByUid, int $uid): bool
-    {
-        return (bool) ($checkboxValuesByUid[$uid] ?? false);
-    }
-
-    /**
-     * @param array<array-key, mixed> $conditionsByUid
-     */
-    private static function findCondition(array $conditionsByUid, int $uid): ?ItemCondition
-    {
-        $condition = $conditionsByUid[$uid] ?? '';
-
-        return is_string($condition) ? ItemCondition::tryFrom($condition) : null;
     }
 
     private function reportReversalCreation(ReversalCreationResult $result, ReversalType $reversalType, Item $orderItem): void
