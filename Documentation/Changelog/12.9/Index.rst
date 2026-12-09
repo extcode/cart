@@ -44,6 +44,7 @@ Deprecations
 Bugfixes
 ~~~~~~~~
 
+*  Add a backend variant to a backend variant without warning (`#921 <https://github.com/extcode/cart/pull/921>`__)
 *  Confirm reverting a shipped shipment (`#924 <https://github.com/extcode/cart/issues/924>`__)
 *  Status colors of the order list in dark mode (`#926 <https://github.com/extcode/cart/issues/926>`__)
 
