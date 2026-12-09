@@ -14,14 +14,13 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderItemLock;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use Extcode\Cart\Event\Order\ExecuteRefundEvent;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
@@ -40,8 +39,8 @@ final readonly class RefundExecutionService
         private RefundRepository $refundRepository,
         private RefundStatusChangeService $refundStatusChangeService,
         private OrderChangeRepository $orderChangeRepository,
-        private StatusTransition $statusTransition,
         private EventDispatcherInterface $eventDispatcher,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -52,9 +51,7 @@ final readonly class RefundExecutionService
         Refund $refund,
         Item $orderItem,
         string $refundProvider,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): RefundExecutionResult {
         if ($refund->uid === 0 || $refund->orderItemUid !== $orderItem->getUid()) {
             throw new InvalidArgumentException(
@@ -75,16 +72,16 @@ final readonly class RefundExecutionService
         }
 
         $refund = $this->refundRepository->findByUid($refund->uid) ?? $refund;
-        $source = $this->statusTransition->resolveSource($request, $source);
+        $context ??= $this->orderChangeContextFactory->fromRequest();
         $orderChange = new OrderChange(
             orderItem: $refund->orderItemUid,
             type: OrderChangeType::REFUND_EXECUTION,
             oldValue: '',
             newValue: $providerResult->outcome->value,
-            date: $this->statusTransition->getNow(),
-            source: $source,
-            backendUser: $this->statusTransition->getBackendUserUid(),
-            initiator: $initiator,
+            date: $context->date,
+            source: $context->source,
+            backendUser: $context->backendUserUid,
+            initiator: $context->initiator,
             subject: $refund->getOrderChangeSubject(),
             data: array_filter([
                 'refundProvider' => $refundProvider,
@@ -100,7 +97,7 @@ final readonly class RefundExecutionService
             $providerResult->reason,
             $orderChange->withUid($this->orderChangeRepository->add($orderChange)),
             $providerResult->outcome === RefundExecutionOutcome::Refunded
-                ? $this->refundStatusChangeService->change($refund, RefundStatus::REFUNDED, RefundStatus::PENDING, $initiator, $request, $source)
+                ? $this->refundStatusChangeService->change($refund, RefundStatus::REFUNDED, RefundStatus::PENDING, $context)
                 : null,
         );
     }

@@ -34,6 +34,7 @@ use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Event\Order\AfterRefundCreationEvent;
 use Extcode\Cart\Event\Order\BeforeRefundCreationEvent;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,6 +59,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(AfterRefundCreationEvent::class)]
 final class RefundCreationServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const NOW = '2026-12-05 10:30:00';
@@ -94,7 +97,7 @@ final class RefundCreationServiceTest extends FunctionalTestCase
     {
         $this->acceptReturnOfBooks(1);
 
-        $result = $this->subject->create(self::createRefundOfOneBook(RefundStatus::PENDING), 'erp_sync', source: OrderChangeSource::Api);
+        $result = $this->subject->create(self::createRefundOfOneBook(RefundStatus::PENDING), context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertTrue($result->isCreated());
         self::assertInstanceOf(Refund::class, $result->refund);
@@ -150,7 +153,7 @@ final class RefundCreationServiceTest extends FunctionalTestCase
 
         $result = $this->subject->create(
             new Refund(1, RefundStatus::PENDING, [new RefundLine(RefundLineType::Free, 6.80, 5.71, 1.09, 1, 'Goodwill')], overrideReason: 'agreed'),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
 
         self::assertSame(RefundCreationOutcome::PaidAmountExceeded, $result->outcome);
@@ -201,7 +204,7 @@ final class RefundCreationServiceTest extends FunctionalTestCase
     {
         $result = $this->subject->create(
             new Refund(1, RefundStatus::PENDING, [new RefundLine(RefundLineType::Product, 21.40, 20.00, 1.40, 2, 'Book', 1, orderProductUid: 11)], overrideReason: 'Broken on arrival, the customer keeps it'),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
 
         self::assertTrue($result->isCreated());
@@ -216,7 +219,7 @@ final class RefundCreationServiceTest extends FunctionalTestCase
 
         $result = $this->subject->create(
             self::createRefundOfOneBook(RefundStatus::PENDING)->withOverrideReason('not needed'),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
 
         self::assertSame('', $result->refund?->overrideReason);
@@ -232,7 +235,7 @@ final class RefundCreationServiceTest extends FunctionalTestCase
 
         $result = $this->subject->create(
             self::createRefundOfOneBook(RefundStatus::PENDING)->withOverrideReason('please'),
-            source: OrderChangeSource::Frontend
+            context: $this->createOrderChangeContext(OrderChangeSource::Frontend)
         );
 
         self::assertSame(RefundCreationOutcome::Vetoed, $result->outcome);
@@ -249,7 +252,7 @@ final class RefundCreationServiceTest extends FunctionalTestCase
 
         $result = $this->subject->create(
             self::createRefundOfOneBook(RefundStatus::PENDING)->withOverrideReason('Refunded by bank transfer'),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
 
         self::assertTrue($result->isCreated());

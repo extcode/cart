@@ -15,14 +15,13 @@ use Extcode\Cart\Domain\Order\Fulfillment\OrderItemLock;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderShippingStatusUpdater;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use InvalidArgumentException;
-use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
@@ -40,8 +39,8 @@ final readonly class ShipmentCreationService
         private ShipmentRepository $shipmentRepository,
         private OrderChangeRepository $orderChangeRepository,
         private OrderStatusRegistry $orderStatusRegistry,
-        private StatusTransition $statusTransition,
         private OrderShippingStatusUpdater $orderShippingStatusUpdater,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -50,17 +49,14 @@ final readonly class ShipmentCreationService
      */
     public function create(
         Shipment $shipment,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): ShipmentCreationResult {
         $this->assertCanBeCreated($shipment);
-        $source = $this->statusTransition->resolveSource($request, $source);
-        $now = $this->statusTransition->getNow();
-        $shipment = $shipment->withStatusChangedAt($shipment->status, $now);
+        $context ??= $this->orderChangeContextFactory->fromRequest();
+        $shipment = $shipment->withStatusChangedAt($shipment->status, $context->date);
 
         $result = $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
-            function () use ($shipment, $now, $source, $initiator): ShipmentCreationResult {
+            function () use ($shipment, $context): ShipmentCreationResult {
                 $this->orderItemLock->lock($shipment->orderItemUid);
 
                 $exceededOrderProductUids = $this->findExceededOrderProductUids($shipment);
@@ -78,10 +74,10 @@ final readonly class ShipmentCreationService
                     type: OrderChangeType::SHIPMENT_STATUS,
                     oldValue: '',
                     newValue: $shipment->status,
-                    date: $now,
-                    source: $source,
-                    backendUser: $this->statusTransition->getBackendUserUid(),
-                    initiator: $initiator,
+                    date: $context->date,
+                    source: $context->source,
+                    backendUser: $context->backendUserUid,
+                    initiator: $context->initiator,
                     subject: $storedShipment->getOrderChangeSubject(),
                     data: [
                         'products' => array_map(
@@ -110,7 +106,7 @@ final readonly class ShipmentCreationService
             $result->outcome,
             $result->shipment,
             $result->orderChange,
-            shippingStatusChange: $this->orderShippingStatusUpdater->changeToDerivedStatus($shipment->orderItemUid, $initiator, $request, $source),
+            shippingStatusChange: $this->orderShippingStatusUpdater->changeToDerivedStatus($shipment->orderItemUid, $context),
         );
     }
 

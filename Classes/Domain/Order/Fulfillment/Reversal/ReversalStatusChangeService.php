@@ -14,7 +14,8 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderShippingStatusUpdater;
 use Extcode\Cart\Domain\Order\History\OrderChange;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
@@ -23,7 +24,6 @@ use Extcode\Cart\Event\Order\AfterReversalStatusChangeEvent;
 use Extcode\Cart\Event\Order\BeforeReversalStatusChangeEvent;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * @internal
@@ -37,6 +37,7 @@ final readonly class ReversalStatusChangeService
         private EventDispatcherInterface $eventDispatcher,
         private OrderShippingStatusUpdater $orderShippingStatusUpdater,
         private OrderProductRestocker $orderProductRestocker,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -44,11 +45,9 @@ final readonly class ReversalStatusChangeService
         Reversal $reversal,
         string $toStatus,
         string $fromStatus,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): ReversalStatusChangeResult {
-        $source = $this->statusTransition->resolveSource($request, $source);
+        $context ??= $this->orderChangeContextFactory->fromRequest();
 
         if ($reversal->uid === 0) {
             throw new InvalidArgumentException('The status can only be changed for stored cancellations and returns.', 1796400010);
@@ -66,14 +65,11 @@ final readonly class ReversalStatusChangeService
             return new ReversalStatusChangeResult(new StatusChangeResult(StatusChangeOutcome::NotAllowed));
         }
 
-        $backendUserUid = $this->statusTransition->getBackendUserUid();
         $beforeReversalStatusChangeEvent = new BeforeReversalStatusChangeEvent(
             $reversal,
             $fromStatus,
             $toStatus,
-            $source,
-            $initiator,
-            $backendUserUid
+            $context
         );
         $this->eventDispatcher->dispatch($beforeReversalStatusChangeEvent);
         if ($beforeReversalStatusChangeEvent->isVetoed()) {
@@ -88,10 +84,10 @@ final readonly class ReversalStatusChangeService
                 type: $reversal->type->getOrderChangeType(),
                 oldValue: $fromStatus,
                 newValue: $toStatus,
-                date: $this->statusTransition->getNow(),
-                source: $source,
-                backendUser: $backendUserUid,
-                initiator: $initiator,
+                date: $context->date,
+                source: $context->source,
+                backendUser: $context->backendUserUid,
+                initiator: $context->initiator,
                 subject: $reversal->getOrderChangeSubject(),
             ),
             fn (string $fromStatus, string $toStatus, DateTimeImmutable $date): bool => $this->changeStoredStatusIfExpected($reversal, $fromStatus, $toStatus, $date),
@@ -117,7 +113,7 @@ final readonly class ReversalStatusChangeService
         return new ReversalStatusChangeResult(
             $result,
             $reversal->type === ReversalType::Cancellation
-                ? $this->orderShippingStatusUpdater->changeToDerivedStatus($reversal->orderItemUid, $initiator, $request, $source)
+                ? $this->orderShippingStatusUpdater->changeToDerivedStatus($reversal->orderItemUid, $context)
                 : null
         );
     }

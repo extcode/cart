@@ -195,6 +195,5 @@ Payment extensions report such a refund with
        gross: 20.00,
        transactionId: $payPalRefundId,
        title: 'Refund in the PayPal dashboard',
-       initiator: 'cart_paypal',
-       source: OrderChangeSource::Api,
+       context: $this->orderChangeContextFactory->withSource(OrderChangeSource::Api, 'cart_paypal'),
    );

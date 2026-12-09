@@ -29,6 +29,7 @@ use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Event\Order\AfterReversalStatusChangeEvent;
 use Extcode\Cart\Event\Order\BeforeReversalStatusChangeEvent;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -46,6 +47,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(AfterReversalStatusChangeEvent::class)]
 final class ReversalStatusChangeServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const NOW = '2026-12-04 10:30:00';
@@ -84,7 +87,7 @@ final class ReversalStatusChangeServiceTest extends FunctionalTestCase
     {
         $reversal = $this->addReversal(ReversalType::Return, ReturnStatus::REQUESTED);
 
-        $result = $this->subject->change($reversal, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, 'erp_sync', source: OrderChangeSource::Api);
+        $result = $this->subject->change($reversal, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertTrue($result->isChanged());
         self::assertSame(StatusChangeOutcome::Changed, $result->reversalStatusChange->outcome);
@@ -231,7 +234,7 @@ final class ReversalStatusChangeServiceTest extends FunctionalTestCase
         $this->addEventListener(BeforeReversalStatusChangeEvent::class, $listener, 'before');
         $this->addEventListener(AfterReversalStatusChangeEvent::class, $listener, 'after');
 
-        $this->subject->change($reversal, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, 'erp_sync', source: OrderChangeSource::Api);
+        $this->subject->change($reversal, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertCount(2, $events);
         [$beforeEvent, $afterEvent] = $events->getArrayCopy();

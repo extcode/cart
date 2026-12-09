@@ -38,10 +38,13 @@ use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use PHPUnit\Framework\Attributes\Test;
 
 final class OrderHistoryTest extends AbstractOrderStatusTestCase
 {
+    use OrderChangeContextTrait;
+
     protected array $configurationToUseInTestInstance = [
         'SYS' => [
             'features' => [
@@ -80,18 +83,18 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
 
         $shipmentCreationService->create(
             new Shipment(1, ShipmentStatus::SHIPPED, [new ShipmentProduct(11, 2)], 'DHL', '00340434161094042557', shippedDate: new DateTimeImmutable()),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
         $reversalCreationService->create(
             new Reversal(1, ReversalType::Cancellation, CancellationStatus::REQUESTED, [new ReversalProduct(12, 1)], overrideReason: 'Agreed by phone'),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
         $reversal = $reversalCreationService->create(
             new Reversal(1, ReversalType::Return, ReturnStatus::REQUESTED, [new ReversalProduct(11, 1)], 'Broken on arrival', 'R-1'),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         )->reversal;
         self::assertInstanceOf(Reversal::class, $reversal);
-        $reversalStatusChangeService->change($reversal, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, source: OrderChangeSource::Backend);
+        $reversalStatusChangeService->change($reversal, ReturnStatus::RECEIVED, ReturnStatus::REQUESTED, context: $this->createOrderChangeContext(OrderChangeSource::Backend));
         $reversalProductChangeService = $this->get(ReversalProductChangeService::class);
         self::assertInstanceOf(ReversalProductChangeService::class, $reversalProductChangeService);
         $reversalProduct = $reversal->products[0];
@@ -99,7 +102,7 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
             $reversal,
             [new ReversalProduct(11, 1, isRestocked: true, condition: ItemCondition::Used, uid: $reversalProduct->uid)],
             ReturnStatus::RECEIVED,
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
         // e.g. written by another extension
         $orderChangeRepository->add(
@@ -110,7 +113,7 @@ final class OrderHistoryTest extends AbstractOrderStatusTestCase
         self::assertInstanceOf(RefundCreationService::class, $refundCreationService);
         $refundCreationService->create(
             new Refund(1, RefundStatus::PENDING, [new RefundLine(RefundLineType::Free, 5.0, 4.20, 0.80, 1, 'Goodwill')], creditNoteNumber: 'CN-1'),
-            source: OrderChangeSource::Backend
+            context: $this->createOrderChangeContext(OrderChangeSource::Backend)
         );
 
         $html = self::normalizeWhitespace((string) self::dispatchShowAction(1)->getBody());

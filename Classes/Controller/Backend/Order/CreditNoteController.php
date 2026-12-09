@@ -18,6 +18,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Refund\CreditNoteGenerationService;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\CreditNotePdfRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\Refund;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundRepository;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Configuration\Features;
@@ -35,11 +36,12 @@ final class CreditNoteController extends AbstractFulfillmentController
         StatusChangeService $statusChangeService,
         LogServiceInterface $logService,
         Features $features,
+        OrderChangeContextFactory $orderChangeContextFactory,
         private readonly RefundRepository $refundRepository,
         private readonly CreditNotePdfRepository $creditNotePdfRepository,
         private readonly CreditNoteGenerationService $creditNoteGenerationService,
     ) {
-        parent::__construct($statusChangeService, $logService, $features);
+        parent::__construct($statusChangeService, $logService, $features, $orderChangeContextFactory);
     }
 
     public function createAction(
@@ -56,7 +58,7 @@ final class CreditNoteController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $result = $this->creditNoteGenerationService->generate($storedRefund, $orderItem, $this->pluginSettings, request: $this->request);
+        $result = $this->creditNoteGenerationService->generate($storedRefund, $orderItem, $this->pluginSettings, $this->createOrderChangeContext());
         $creditNoteNumber = $result->refund->creditNoteNumber ?? '';
 
         match ($result->outcome) {

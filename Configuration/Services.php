@@ -15,6 +15,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalStatusChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\RemainingShipmentFactory;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentCreationService;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatusChangeService;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderHistoryService;
 use Extcode\Cart\Domain\Order\Status\Mail\StatusChangeMailRuleLoader;
@@ -64,6 +65,7 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
         ->public()
     ;
 
+    $services->set(OrderChangeContextFactory::class)->public();
     $services->set(OrderProductQuantityCalculator::class)->public();
     $services->set(RefundCreationService::class)->public();
     $services->set(RefundExecutionService::class)->public();

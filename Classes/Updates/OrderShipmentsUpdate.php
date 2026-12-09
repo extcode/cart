@@ -19,11 +19,11 @@ use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use TYPO3\CMS\Core\Attribute\UpgradeWizard;
@@ -67,7 +67,7 @@ final class OrderShipmentsUpdate implements ChattyInterface, RepeatableInterface
         private readonly RemainingShipmentFactory $remainingShipmentFactory,
         private readonly ShipmentRepository $shipmentRepository,
         private readonly OrderChangeRepository $orderChangeRepository,
-        private readonly StatusTransition $statusTransition,
+        private readonly OrderChangeContextFactory $orderChangeContextFactory,
     ) {
         $this->output = new NullOutput();
     }
@@ -137,6 +137,10 @@ final class OrderShipmentsUpdate implements ChattyInterface, RepeatableInterface
 
         $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
             function () use ($shipment): void {
+                $context = $this->orderChangeContextFactory->withSource(
+                    Environment::isCli() ? OrderChangeSource::Cli : OrderChangeSource::Backend,
+                    self::IDENTIFIER
+                );
                 $shipmentUid = $this->shipmentRepository->add($shipment);
                 $this->orderChangeRepository->add(
                     new OrderChange(
@@ -144,10 +148,10 @@ final class OrderShipmentsUpdate implements ChattyInterface, RepeatableInterface
                         type: OrderChangeType::SHIPMENT_STATUS,
                         oldValue: '',
                         newValue: $shipment->status,
-                        date: $this->statusTransition->getNow(),
-                        source: Environment::isCli() ? OrderChangeSource::Cli : OrderChangeSource::Backend,
-                        backendUser: $this->statusTransition->getBackendUserUid(),
-                        initiator: self::IDENTIFIER,
+                        date: $context->date,
+                        source: $context->source,
+                        backendUser: $context->backendUserUid,
+                        initiator: $context->initiator,
                         subject: 'shipment:' . $shipmentUid,
                         data: [
                             'products' => array_map(

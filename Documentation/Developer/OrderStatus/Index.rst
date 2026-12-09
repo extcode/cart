@@ -199,6 +199,14 @@ TYPO3 handles a server-to-server request as frontend request, so pass
 tells whether the customer or the server of the payment provider changed the
 status.
 
+The services of the order fulfillment, e.g. the ``ShipmentStatusChangeService``,
+take the source and the initiator as
+``\Extcode\Cart\Domain\Order\History\OrderChangeContext``, created with the
+``OrderChangeContextFactory``, e.g.
+``withSource(OrderChangeSource::Api, 'my_payment_provider')`` or
+``fromRequest($request, 'erp_sync')``. Without a context it is created from
+``$GLOBALS['TYPO3_REQUEST']``.
+
 The service
 
 *  only sets registered status,

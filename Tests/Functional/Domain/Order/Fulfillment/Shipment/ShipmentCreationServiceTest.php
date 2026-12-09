@@ -27,6 +27,7 @@ use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -43,6 +44,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(OrderShippingStatusUpdater::class)]
 final class ShipmentCreationServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const NOW = '2026-11-25 10:30:00';
@@ -91,8 +94,7 @@ final class ShipmentCreationServiceTest extends FunctionalTestCase
                 ],
                 carrier: 'DHL',
             ),
-            'erp_sync',
-            source: OrderChangeSource::Api
+            context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync')
         );
 
         self::assertSame(ShipmentCreationOutcome::Created, $result->outcome);

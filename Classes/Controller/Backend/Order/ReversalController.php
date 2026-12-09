@@ -24,6 +24,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalProductChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalStatusChangeService;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -40,12 +41,13 @@ final class ReversalController extends AbstractFulfillmentController
         StatusChangeService $statusChangeService,
         LogServiceInterface $logService,
         Features $features,
+        OrderChangeContextFactory $orderChangeContextFactory,
         private readonly ReversalRepository $reversalRepository,
         private readonly ReversalCreationService $reversalCreationService,
         private readonly ReversalStatusChangeService $reversalStatusChangeService,
         private readonly ReversalProductChangeService $reversalProductChangeService,
     ) {
-        parent::__construct($statusChangeService, $logService, $features);
+        parent::__construct($statusChangeService, $logService, $features, $orderChangeContextFactory);
     }
 
     /**
@@ -112,7 +114,7 @@ final class ReversalController extends AbstractFulfillmentController
         );
 
         try {
-            $result = $this->reversalCreationService->create($reversal, request: $this->request);
+            $result = $this->reversalCreationService->create($reversal, $this->createOrderChangeContext());
         } catch (InvalidArgumentException $exception) {
             $this->addFlashMessage(
                 self::translate('tx_cart.controller.order.action.create_reversal_action.invalid', [$exception->getMessage()]),
@@ -145,7 +147,7 @@ final class ReversalController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $result = $this->reversalStatusChangeService->change($storedReversal, $status, $fromStatus, request: $this->request);
+        $result = $this->reversalStatusChangeService->change($storedReversal, $status, $fromStatus, $this->createOrderChangeContext());
 
         $this->addFlashMessagesOfStatusChange(
             $result->reversalStatusChange,
@@ -191,7 +193,7 @@ final class ReversalController extends AbstractFulfillmentController
             );
         }
 
-        $result = $this->reversalProductChangeService->change($storedReversal, $reversalProducts, $fromStatus, request: $this->request);
+        $result = $this->reversalProductChangeService->change($storedReversal, $reversalProducts, $fromStatus, $this->createOrderChangeContext());
 
         $this->addFlashMessagesOfStatusChange(
             $result,

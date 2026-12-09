@@ -13,6 +13,7 @@ namespace Extcode\Cart\Event\Order;
 
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\Refund;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundableOrder;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Psr\EventDispatcher\StoppableEventInterface;
 
@@ -35,9 +36,7 @@ final class BeforeRefundCreationEvent implements StoppableEventInterface
     public function __construct(
         private readonly Refund $refund,
         private readonly RefundableOrder $refundableOrder,
-        private readonly OrderChangeSource $source,
-        private readonly string $initiator,
-        private readonly int $backendUserUid,
+        private readonly OrderChangeContext $context,
     ) {
     }
 
@@ -56,17 +55,17 @@ final class BeforeRefundCreationEvent implements StoppableEventInterface
 
     public function getSource(): OrderChangeSource
     {
-        return $this->source;
+        return $this->context->source;
     }
 
     public function getInitiator(): string
     {
-        return $this->initiator;
+        return $this->context->initiator;
     }
 
     public function getBackendUserUid(): int
     {
-        return $this->backendUserUid;
+        return $this->context->backendUserUid;
     }
 
     public function veto(string $reason): void

@@ -11,21 +11,20 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Reversal;
  * LICENSE file that was distributed with this source code.
  */
 
-use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderItemLock;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantities;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderShippingStatusUpdater;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use Extcode\Cart\Event\Order\AfterReversalCreationEvent;
 use Extcode\Cart\Event\Order\BeforeReversalCreationEvent;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
@@ -43,10 +42,10 @@ final readonly class ReversalCreationService
         private ReversalRepository $reversalRepository,
         private OrderChangeRepository $orderChangeRepository,
         private OrderStatusRegistry $orderStatusRegistry,
-        private StatusTransition $statusTransition,
         private EventDispatcherInterface $eventDispatcher,
         private OrderShippingStatusUpdater $orderShippingStatusUpdater,
         private OrderProductRestocker $orderProductRestocker,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -58,14 +57,10 @@ final readonly class ReversalCreationService
      */
     public function create(
         Reversal $reversal,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): ReversalCreationResult {
         $this->assertCanBeCreated($reversal);
-        $source = $this->statusTransition->resolveSource($request, $source);
-        $now = $this->statusTransition->getNow();
-        $backendUserUid = $this->statusTransition->getBackendUserUid();
+        $context ??= $this->orderChangeContextFactory->fromRequest();
 
         $orderProductQuantities = $this->orderProductQuantityCalculator->calculateForOrderItem($reversal->orderItemUid);
         self::assertProductsBelongToTheOrder($reversal, $orderProductQuantities);
@@ -73,23 +68,21 @@ final readonly class ReversalCreationService
         $beforeReversalCreationEvent = new BeforeReversalCreationEvent(
             $reversal->withOverrideReason(''),
             $orderProductQuantities,
-            $source,
-            $initiator,
-            $backendUserUid
+            $context
         );
         $this->eventDispatcher->dispatch($beforeReversalCreationEvent);
         $vetoReason = $beforeReversalCreationEvent->getVetoReason();
         if ($beforeReversalCreationEvent->isVetoed()) {
-            if ($source !== OrderChangeSource::Backend || trim($reversal->overrideReason) === '') {
+            if ($context->source !== OrderChangeSource::Backend || trim($reversal->overrideReason) === '') {
                 return new ReversalCreationResult(ReversalCreationOutcome::Vetoed, vetoReason: $vetoReason);
             }
         } else {
             $reversal = $reversal->withOverrideReason('');
         }
-        $reversal = $reversal->withStatusChangedAt($reversal->status, $now);
+        $reversal = $reversal->withStatusChangedAt($reversal->status, $context->date);
 
         $result = $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
-            fn (): ReversalCreationResult => $this->store($reversal, $now, $source, $backendUserUid, $initiator, $vetoReason)
+            fn (): ReversalCreationResult => $this->store($reversal, $context, $vetoReason)
         );
         if (!$result->isCreated() || $result->reversal === null || $result->orderChange === null) {
             return $result;
@@ -109,17 +102,14 @@ final readonly class ReversalCreationService
                 ...$this->orderProductRestocker->restockIfAccepted($result->reversal),
             ],
             shippingStatusChange: $reversal->type === ReversalType::Cancellation
-                ? $this->orderShippingStatusUpdater->changeToDerivedStatus($reversal->orderItemUid, $initiator, $request, $source)
+                ? $this->orderShippingStatusUpdater->changeToDerivedStatus($reversal->orderItemUid, $context)
                 : null,
         );
     }
 
     private function store(
         Reversal $reversal,
-        DateTimeImmutable $now,
-        OrderChangeSource $source,
-        int $backendUserUid,
-        string $initiator,
+        OrderChangeContext $context,
         string $vetoReason
     ): ReversalCreationResult {
         $this->orderItemLock->lock($reversal->orderItemUid);
@@ -153,10 +143,10 @@ final readonly class ReversalCreationService
             type: $storedReversal->type->getOrderChangeType(),
             oldValue: '',
             newValue: $storedReversal->status,
-            date: $now,
-            source: $source,
-            backendUser: $backendUserUid,
-            initiator: $initiator,
+            date: $context->date,
+            source: $context->source,
+            backendUser: $context->backendUserUid,
+            initiator: $context->initiator,
             subject: $storedReversal->getOrderChangeSubject(),
             data: $data,
         );

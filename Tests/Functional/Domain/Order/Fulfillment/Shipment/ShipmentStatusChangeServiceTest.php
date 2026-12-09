@@ -33,6 +33,7 @@ use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use Extcode\Cart\Event\Order\AfterShipmentStatusChangeEvent;
 use Extcode\Cart\Event\Order\BeforeShipmentStatusChangeEvent;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -51,6 +52,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(AfterShipmentStatusChangeEvent::class)]
 final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const NOW = '2026-11-25 10:30:00';
@@ -89,7 +92,7 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
     {
         $shipment = $this->addShipment(ShipmentStatus::OPEN, 1);
 
-        $result = $this->subject->change($shipment, ShipmentStatus::IN_PROCESS, ShipmentStatus::OPEN, 'erp_sync', source: OrderChangeSource::Api);
+        $result = $this->subject->change($shipment, ShipmentStatus::IN_PROCESS, ShipmentStatus::OPEN, context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertTrue($result->isChanged());
         self::assertSame(StatusChangeOutcome::Changed, $result->shipmentStatusChange->outcome);
@@ -325,7 +328,7 @@ final class ShipmentStatusChangeServiceTest extends FunctionalTestCase
         $shipment = $this->addShipment(ShipmentStatus::OPEN, 1);
         $events = $this->collectEvents();
 
-        $this->subject->change($shipment, ShipmentStatus::IN_PROCESS, ShipmentStatus::OPEN, 'erp_sync', source: OrderChangeSource::Api);
+        $this->subject->change($shipment, ShipmentStatus::IN_PROCESS, ShipmentStatus::OPEN, context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertCount(2, $events);
         [$beforeEvent, $afterEvent] = $events->getArrayCopy();
