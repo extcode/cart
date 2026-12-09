@@ -10,6 +10,7 @@ ChangeLog
    :maxdepth: 5
    :titlesonly:
 
+   12.10/Index
    12.9/Index
    12.8/Index
    12.7/Index

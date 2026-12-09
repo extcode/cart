@@ -150,6 +150,26 @@ final readonly class ShipmentRepository
         );
     }
 
+    public function changeTracking(int $shipmentUid, string $carrier, string $trackingNumber, string $trackingUrl): void
+    {
+        $this->connectionPool->getConnectionForTable(self::ORDER_SHIPMENT_TABLE_NAME)->update(
+            self::ORDER_SHIPMENT_TABLE_NAME,
+            [
+                'carrier' => $carrier,
+                'tracking_number' => $trackingNumber,
+                'tracking_url' => $trackingUrl,
+                'tstamp' => $this->getCurrentTimestamp(),
+            ],
+            [
+                'uid' => $shipmentUid,
+            ],
+            [
+                'tstamp' => Connection::PARAM_INT,
+                'uid' => Connection::PARAM_INT,
+            ]
+        );
+    }
+
     public function clearShippedDate(int $shipmentUid): void
     {
         $this->connectionPool->getConnectionForTable(self::ORDER_SHIPMENT_TABLE_NAME)->update(

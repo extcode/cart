@@ -1,0 +1,15 @@
+{
+    "name": "extcode/cart_fake_carrier",
+    "description": "Registers a carrier for shipping labels for tests",
+    "type": "typo3-cms-extension",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "typo3/cms-core": "*",
+        "extcode/cart": "@dev"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "cart_fake_carrier"
+        }
+    }
+}

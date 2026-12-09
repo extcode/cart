@@ -1,0 +1,111 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:if condition="{shippingLabels}">
+    <f:then>
+        <table class="table shipping-labels">
+            <thead>
+            <tr>
+                <th><f:translate key="tx_cart.backend.order.shipping_labels.date"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipping_labels.type"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipping_labels.carrier"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipping_labels.tracking_number"/></th>
+                <th><f:translate key="tx_cart.backend.order.shipping_labels.status"/></th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <f:for each="{shippingLabels}" as="shippingLabel">
+                <tr data-shipping-label="{shippingLabel.uid}">
+                    <td>
+                        <f:if condition="{shippingLabel.creationDate}">
+                            <f:format.date format="{settings.backend.dateFormat}" date="{shippingLabel.creationDate}"/>
+                        </f:if>
+                    </td>
+                    <td>
+                        <f:translate key="tx_cart.backend.order.shipping_labels.type.{shippingLabel.type.value}"/>
+                        <f:if condition="{shippingLabel.parcelOptionTitle}">
+                            <div class="text-body-secondary small">{shippingLabel.parcelOptionTitle}</div>
+                        </f:if>
+                        <f:if condition="{shippingLabel.reversalUid}">
+                            <div class="text-body-secondary small">
+                                <f:translate key="tx_cart.backend.order.shipping_labels.reversal.title" arguments="{0: '{returnTitles.{shippingLabel.reversalUid}}'}"/>
+                            </div>
+                        </f:if>
+                    </td>
+                    <td>{carrierTitles.{shippingLabel.carrier}}</td>
+                    <td>{shippingLabel.trackingNumber}</td>
+                    <td><f:translate key="tx_cart.backend.order.shipping_labels.status.{shippingLabel.status.value}"/></td>
+                    <td>
+                        <f:if condition="{shippingLabel.active}">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <f:for each="{shippingLabel.documents}" as="labelDocument">
+                                    <f:link.action class="btn btn-default btn-sm" controller="Backend\Order\ShippingLabel" action="download"
+                                                   arguments="{orderItem: orderItem, document: labelDocument.uid}"
+                                                   title="{f:translate(key: 'tx_cart.backend.order.shipping_labels.download')}">
+                                        <f:if condition="{labelDocument.title}">
+                                            <f:then>{labelDocument.title}</f:then>
+                                            <f:else><f:translate key="tx_cart.backend.order.shipping_labels.document.{labelDocument.type.value}"/></f:else>
+                                        </f:if>
+                                    </f:link.action>
+                                </f:for>
+                                <f:form controller="Backend\Order\ShippingLabel" action="cancel" name="cancelShippingLabel-{shippingLabel.uid}"
+                                        arguments="{orderItem: orderItem, shippingLabel: shippingLabel.uid}">
+                                    <f:if condition="{shippingLabel.returnLabel}">
+                                        <f:then>
+                                            <f:form.submit class="btn btn-default btn-sm" value="{f:translate(key: 'tx_cart.backend.order.shipping_labels.void')}"/>
+                                        </f:then>
+                                        <f:else>
+                                            <f:form.submit class="btn btn-default btn-sm" value="{f:translate(key: 'tx_cart.backend.order.shipping_labels.cancel')}"/>
+                                        </f:else>
+                                    </f:if>
+                                </f:form>
+                            </div>
+                        </f:if>
+                    </td>
+                </tr>
+            </f:for>
+            </tbody>
+        </table>
+    </f:then>
+    <f:else>
+        <p><f:translate key="tx_cart.backend.order.shipping_labels.none"/></p>
+    </f:else>
+</f:if>
+
+<h5 class="mt-4">
+    <f:translate key="tx_cart.backend.order.shipping_labels.new_return_label"/>
+</h5>
+<p class="text-body-secondary"><f:translate key="tx_cart.backend.order.shipping_labels.return_label_not_cancelable"/></p>
+<f:form controller="Backend\Order\ShippingLabel" action="createReturn" name="newReturnLabel" objectName="returnLabelForm" arguments="{orderItem: orderItem}">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="new-return-label-reversal"><f:translate key="tx_cart.backend.order.shipping_labels.reversal"/></label>
+            <f:form.select id="new-return-label-reversal" class="form-select" property="reversal">
+                <f:form.select.option value="0"><f:translate key="tx_cart.backend.order.shipping_labels.reversal.none"/></f:form.select.option>
+                <f:for each="{returnsWithoutReturnLabel}" as="returnWithoutReturnLabel">
+                    <f:form.select.option value="{returnWithoutReturnLabel.uid}">
+                        <f:translate key="tx_cart.backend.order.shipping_labels.reversal.title" arguments="{0: '{returnTitles.{returnWithoutReturnLabel.uid}}'}"/>
+                    </f:form.select.option>
+                </f:for>
+            </f:form.select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="new-return-label-shipping-label"><f:translate key="tx_cart.backend.order.shipping_labels.return_for"/></label>
+            <f:form.select id="new-return-label-shipping-label" class="form-select" property="shippingLabel">
+                <f:form.select.option value="0"><f:translate key="tx_cart.backend.order.shipping_labels.return_for.none"/></f:form.select.option>
+                <f:for each="{activeShippingLabelsByShipment}" as="activeShippingLabel">
+                    <f:form.select.option value="{activeShippingLabel.uid}">{carrierTitles.{activeShippingLabel.carrier}} {activeShippingLabel.trackingNumber}</f:form.select.option>
+                </f:for>
+            </f:form.select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="new-return-label-carrier"><f:translate key="tx_cart.backend.order.shipping_labels.carrier"/></label>
+            <f:form.select id="new-return-label-carrier" class="form-select" property="carrier" options="{carrierTitles}"/>
+        </div>
+        <div class="col-md-3">
+            <f:form.submit class="btn btn-primary" value="{f:translate(key: 'tx_cart.backend.order.shipping_labels.create_return_label')}"/>
+        </div>
+    </div>
+</f:form>
+</html>

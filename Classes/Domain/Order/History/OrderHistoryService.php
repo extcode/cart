@@ -125,6 +125,10 @@ final readonly class OrderHistoryService
             $details[] = $orderChange->subject;
         }
 
+        if ($orderChange->type === OrderChangeType::SHIPPING_LABEL) {
+            $details[] = self::getShippingLabelDetails($orderChange);
+        }
+
         $isCreation = $orderChange->oldValue === '' && $orderChange->newValue !== '';
         if ($isCreation && $subject instanceof Reversal && $subject->reason !== '') {
             $details[] = self::translate('details.reason', [$subject->reason]) ?? $subject->reason;
@@ -224,8 +228,23 @@ final readonly class OrderHistoryService
         return is_string($value) ? $value : '';
     }
 
+    private static function getShippingLabelDetails(OrderChange $orderChange): string
+    {
+        $labelType = self::toString($orderChange->data['labelType'] ?? '');
+        $carrierAndTrackingNumber = implode(' ', array_filter(
+            [self::toString($orderChange->data['carrier'] ?? ''), self::toString($orderChange->data['trackingNumber'] ?? '')],
+            static fn (string $value): bool => $value !== ''
+        ));
+
+        return (self::translate('shipping_label.type.' . $labelType) ?? $labelType) . ': ' . $carrierAndTrackingNumber;
+    }
+
     private function getValueLabel(string $type, string $value): string
     {
+        if ($type === OrderChangeType::SHIPPING_LABEL) {
+            return $value === '' ? '' : (self::translate('shipping_label.status.' . $value) ?? $value);
+        }
+
         $serviceType = match ($type) {
             OrderChangeType::PAYMENT_STATUS => ServiceType::Payment,
             OrderChangeType::SHIPPING_STATUS => ServiceType::Shipping,

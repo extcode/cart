@@ -44,6 +44,14 @@
                 </h4>
                 <f:render partial="Backend/Order/Show/Shipments" arguments="{_all}"/>
             </div>
+            <f:if condition="{shippingLabelsEnabled}">
+                <div class="card p-4 mt-3">
+                    <h4>
+                        <f:translate key="tx_cart.backend.order.shipping_labels"/>
+                    </h4>
+                    <f:render partial="Backend/Order/Show/ShippingLabels" arguments="{_all}"/>
+                </div>
+            </f:if>
             <div class="card p-4 mt-3">
                 <h4>
                     <f:translate key="tx_cart.backend.order.reversals"/>

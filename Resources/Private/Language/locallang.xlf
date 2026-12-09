@@ -258,6 +258,45 @@
             <trans-unit id="tx_cart.controller.order.action.update_shipment_action.not_found">
                 <source>The shipment does not belong to this order, nothing was changed.</source>
             </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.created">
+                <source>The label %1$s was created.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.canceled">
+                <source>The label %1$s was canceled at the carrier.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.voided">
+                <source>The carrier cannot cancel the label %1$s, it was only marked as void in the shop.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.not_found">
+                <source>The label, shipment or parcel option was not found or does not belong to this order, nothing was changed.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.shipment_canceled">
+                <source>No label can be created for a canceled shipment.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.already_labeled">
+                <source>The shipment has a label already, cancel it first.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.return_already_labeled">
+                <source>The return has a return label already, mark it as void first.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.return_completed">
+                <source>No return label can be created for an accepted or rejected return.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.missing_address">
+                <source>The order has no address to send the parcel to.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.unknown_country">
+                <source>The country of the address of the order is unknown.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.not_configured">
+                <source>The carrier is not configured in the settings of the site of the order.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.carrier_error">
+                <source>The carrier rejected the label: %2$s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.controller.order.action.shipping_label.return_label_error">
+                <source>The return label could not be created, create it later: %1$s</source>
+            </trans-unit>
             <trans-unit id="tx_cart.controller.order.action.update_shipment_action.stale">
                 <source>The shipment status was changed in the meantime, e.g. in another tab. Nothing was changed, please check the current status.</source>
             </trans-unit>
@@ -893,6 +932,24 @@
             <trans-unit id="tx_cart.backend.order.history.type.reversal_products">
                 <source>Condition and restocking</source>
             </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.type.shipping_label">
+                <source>Shipping label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.shipping_label.type.shipping">
+                <source>Shipping label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.shipping_label.type.return">
+                <source>Return label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.shipping_label.status.created">
+                <source>created</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.shipping_label.status.canceled">
+                <source>canceled</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.history.shipping_label.status.voided">
+                <source>void</source>
+            </trans-unit>
             <trans-unit id="tx_cart.backend.order.reversal.veto.not_cancelable">
                 <source>A product is not cancelable.</source>
             </trans-unit>
@@ -1183,6 +1240,117 @@
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.shipments.note">
                 <source>Note</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels">
+                <source>Shipping labels</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.label">
+                <source>Label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.date">
+                <source>Date</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.type">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.type.shipping">
+                <source>Shipping label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.type.return">
+                <source>Return label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.carrier">
+                <source>Carrier</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.tracking_number">
+                <source>Tracking number</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.status.created">
+                <source>Created</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.status.canceled">
+                <source>Canceled</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.status.voided">
+                <source>Void</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.download">
+                <source>Download</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.document.label">
+                <source>Label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.document.qr_code">
+                <source>QR code</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.document.customs_declaration">
+                <source>Customs declaration</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.document.cash_on_delivery">
+                <source>Cash on delivery</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.document.other">
+                <source>Document</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.cancel">
+                <source>Cancel</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.void">
+                <source>Mark as void</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.create">
+                <source>Create label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.recommended">
+                <source>recommended</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.coverage_too_low">
+                <source>coverage below the value of the goods</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.without_tracking">
+                <source>without tracking</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.with_return_label">
+                <source>With return label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.no_parcel_options">
+                <source>No parcel options in the folder of the orders.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.no_suitable_parcel_options">
+                <source>No parcel option can be sent to the country of the order.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.none">
+                <source>There are no shipping labels yet.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.new_return_label">
+                <source>New return label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.return_label_not_cancelable">
+                <source>Return labels cannot be canceled via the carrier APIs, but are usually only charged when the parcel is sent.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.return_for">
+                <source>For the shipment</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.return_for.none">
+                <source>None, or the shipment of the returned products</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.reversal">
+                <source>For the return</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.reversal.none">
+                <source>None</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.reversal.title">
+                <source>Return %s</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.reversals.return_label">
+                <source>Return label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart.backend.order.shipping_labels.create_return_label">
+                <source>Create return label</source>
             </trans-unit>
             <trans-unit id="tx_cart.backend.order.shipments.ordered_count">
                 <source>Ordered</source>
