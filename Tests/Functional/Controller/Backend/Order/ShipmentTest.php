@@ -83,10 +83,10 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
 
         self::assertStringContainsString('There are no shipments yet.', $html);
         $form = self::getContentOfForm($html, 'newShipment');
-        self::assertMatchesRegularExpression('/name="countsByOrderProductUid\[11\]" value="3"/', $form);
-        self::assertMatchesRegularExpression('/name="countsByOrderProductUid\[12\]" value="1"/', $form);
-        self::assertStringNotContainsString('countsByOrderProductUid[13]', $form, 'A product which is not shippable is not offered.');
-        self::assertArrayNotHasKey(ShipmentStatus::CANCELED, self::getOptionsOfSelect($html, 'status', 'newShipment'));
+        self::assertMatchesRegularExpression('/name="shipmentForm\[countsByOrderProductUid\]\[11\]" value="3"/', $form);
+        self::assertMatchesRegularExpression('/name="shipmentForm\[countsByOrderProductUid\]\[12\]" value="1"/', $form);
+        self::assertStringNotContainsString('shipmentForm[countsByOrderProductUid][13]', $form, 'A product which is not shippable is not offered.');
+        self::assertArrayNotHasKey(ShipmentStatus::CANCELED, self::getOptionsOfSelect($html, 'shipmentForm[status]', 'newShipment'));
     }
 
     #[Test]
@@ -97,13 +97,13 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             'newShipment',
             self::SHIPMENT_CREATE_ROUTE,
             [
-                'countsByOrderProductUid[11]' => '1',
-                'countsByOrderProductUid[12]' => '0',
-                'status' => ShipmentStatus::SHIPPED,
-                'carrier' => 'DHL',
-                'trackingNumber' => '0034 0434',
-                'trackingUrl' => 'https://tracking.example.com/0034',
-                'note' => 'First parcel',
+                'shipmentForm[countsByOrderProductUid][11]' => '1',
+                'shipmentForm[countsByOrderProductUid][12]' => '0',
+                'shipmentForm[status]' => ShipmentStatus::SHIPPED,
+                'shipmentForm[carrier]' => 'DHL',
+                'shipmentForm[trackingNumber]' => '0034 0434',
+                'shipmentForm[trackingUrl]' => 'https://tracking.example.com/0034',
+                'shipmentForm[note]' => 'First parcel',
             ]
         );
 
@@ -129,8 +129,8 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
     {
         $html = (string) self::dispatchShowAction(1)->getBody();
 
-        self::submitForm($html, 'newShipment', self::SHIPMENT_CREATE_ROUTE, ['countsByOrderProductUid[11]' => '2', 'countsByOrderProductUid[12]' => '0']);
-        self::submitForm($html, 'newShipment', self::SHIPMENT_CREATE_ROUTE, ['countsByOrderProductUid[11]' => '2', 'countsByOrderProductUid[12]' => '1']);
+        self::submitForm($html, 'newShipment', self::SHIPMENT_CREATE_ROUTE, ['shipmentForm[countsByOrderProductUid][11]' => '2', 'shipmentForm[countsByOrderProductUid][12]' => '0']);
+        self::submitForm($html, 'newShipment', self::SHIPMENT_CREATE_ROUTE, ['shipmentForm[countsByOrderProductUid][11]' => '2', 'shipmentForm[countsByOrderProductUid][12]' => '1']);
 
         self::assertCount(1, $this->fetchRows(self::ORDER_SHIPMENT_TABLE_NAME));
         self::assertStringContainsString(
@@ -146,7 +146,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newShipment',
             self::SHIPMENT_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '0', 'countsByOrderProductUid[12]' => '']
+            ['shipmentForm[countsByOrderProductUid][11]' => '0', 'shipmentForm[countsByOrderProductUid][12]' => '']
         );
 
         self::assertSame([], $this->fetchRows(self::ORDER_SHIPMENT_TABLE_NAME));
@@ -163,7 +163,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newShipment',
             self::SHIPMENT_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '1', 'trackingUrl' => 'javascript:alert(1)']
+            ['shipmentForm[countsByOrderProductUid][11]' => '1', 'shipmentForm[trackingUrl]' => 'javascript:alert(1)']
         );
 
         self::assertSame([], $this->fetchRows(self::ORDER_SHIPMENT_TABLE_NAME));
@@ -180,7 +180,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newShipment',
             self::SHIPMENT_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '3', 'countsByOrderProductUid[12]' => '1', 'status' => ShipmentStatus::IN_PROCESS]
+            ['shipmentForm[countsByOrderProductUid][11]' => '3', 'shipmentForm[countsByOrderProductUid][12]' => '1', 'shipmentForm[status]' => ShipmentStatus::IN_PROCESS]
         );
         $shipmentUid = $this->fetchShipmentUids()[0];
 
@@ -188,7 +188,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'shipmentStatus-' . $shipmentUid,
             self::SHIPMENT_UPDATE_ROUTE,
-            ['status' => ShipmentStatus::SHIPPED]
+            ['shipmentStatusForm[status]' => ShipmentStatus::SHIPPED]
         );
 
         self::assertSame(ShipmentStatus::SHIPPED, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
@@ -196,7 +196,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
         $html = (string) self::dispatchShowAction(1)->getBody();
         self::assertStringContainsString('The shipment was successfully updated.', $html);
         self::assertStringContainsString('The shipping was successfully updated.', $html);
-        self::assertSame(ShipmentStatus::SHIPPED, self::getSelectedOptionOfSelect($html, 'status', 'shipmentStatus-' . $shipmentUid));
+        self::assertSame(ShipmentStatus::SHIPPED, self::getSelectedOptionOfSelect($html, 'shipmentStatusForm[status]', 'shipmentStatus-' . $shipmentUid));
         self::assertStringNotContainsString('name="newShipment"', $html, 'Nothing is available for a shipment anymore.');
     }
 
@@ -207,7 +207,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newShipment',
             self::SHIPMENT_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '3', 'status' => ShipmentStatus::SHIPPED]
+            ['shipmentForm[countsByOrderProductUid][11]' => '3', 'shipmentForm[status]' => ShipmentStatus::SHIPPED]
         );
         $shipmentUid = $this->fetchShipmentUids()[0];
 
@@ -215,7 +215,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'shipmentStatus-' . $shipmentUid,
             self::SHIPMENT_UPDATE_ROUTE,
-            ['status' => ShipmentStatus::CANCELED]
+            ['shipmentStatusForm[status]' => ShipmentStatus::CANCELED]
         );
 
         self::assertSame(ShipmentStatus::SHIPPED, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
@@ -245,7 +245,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'shipmentStatus-' . $shipmentUid,
             self::SHIPMENT_UPDATE_ROUTE,
-            ['status' => ShipmentStatus::OPEN, 'correctionConfirmation' => 'O-002']
+            ['shipmentStatusForm[status]' => ShipmentStatus::OPEN, 'shipmentStatusForm[correctionConfirmation]' => 'O-002']
         );
 
         self::assertSame(ShipmentStatus::SHIPPED, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
@@ -264,7 +264,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'shipmentStatus-' . $shipmentUid,
             self::SHIPMENT_UPDATE_ROUTE,
-            ['status' => ShipmentStatus::OPEN, 'correctionConfirmation' => ' O-001 ']
+            ['shipmentStatusForm[status]' => ShipmentStatus::OPEN, 'shipmentStatusForm[correctionConfirmation]' => ' O-001 ']
         );
 
         self::assertSame(ShipmentStatus::OPEN, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
@@ -291,7 +291,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'shipmentStatus-' . $shipmentUid,
             self::SHIPMENT_UPDATE_ROUTE,
-            ['status' => ShipmentStatus::OPEN, 'correctionConfirmation' => 'O-001']
+            ['shipmentStatusForm[status]' => ShipmentStatus::OPEN, 'shipmentStatusForm[correctionConfirmation]' => 'O-001']
         );
 
         self::assertSame(ShipmentStatus::SHIPPED, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, $shipmentUid));
@@ -307,14 +307,16 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
         $this->createOrder(2, PaymentStatus::PAID, ShippingStatus::OPEN);
         (new PhpDataSet())->import([
             self::ORDER_SHIPMENT_TABLE_NAME => [
+                ['uid' => 6, 'pid' => self::ORDER_STORAGE_PID, 'item' => 1, 'status' => ShipmentStatus::OPEN],
                 ['uid' => 7, 'pid' => self::ORDER_STORAGE_PID, 'item' => 2, 'status' => ShipmentStatus::OPEN],
             ],
         ]);
 
-        self::dispatchRequestWithQueryParameters(
-            ['id' => self::ORDER_STORAGE_PID, 'orderItem' => 1, 'shipment' => 7],
+        self::submitForm(
+            (string) self::dispatchShowAction(1)->getBody(),
+            'shipmentStatus-6',
             self::SHIPMENT_UPDATE_ROUTE,
-            ['status' => ShipmentStatus::IN_PROCESS, 'fromStatus' => ShipmentStatus::OPEN]
+            ['shipmentStatusForm[shipment]' => '7', 'shipmentStatusForm[status]' => ShipmentStatus::IN_PROCESS]
         );
 
         self::assertSame(ShipmentStatus::OPEN, $this->getStoredStatus(self::ORDER_SHIPMENT_TABLE_NAME, 7));
@@ -370,7 +372,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newShipment',
             self::SHIPMENT_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '3', 'countsByOrderProductUid[12]' => '1', 'status' => ShipmentStatus::IN_PROCESS]
+            ['shipmentForm[countsByOrderProductUid][11]' => '3', 'shipmentForm[countsByOrderProductUid][12]' => '1', 'shipmentForm[status]' => ShipmentStatus::IN_PROCESS]
         );
 
         self::submitForm(
@@ -394,7 +396,7 @@ final class ShipmentTest extends AbstractOrderStatusTestCase
             (string) self::dispatchShowAction(1)->getBody(),
             'newShipment',
             self::SHIPMENT_CREATE_ROUTE,
-            ['countsByOrderProductUid[11]' => '3', 'countsByOrderProductUid[12]' => '1', 'status' => ShipmentStatus::SHIPPED]
+            ['shipmentForm[countsByOrderProductUid][11]' => '3', 'shipmentForm[countsByOrderProductUid][12]' => '1', 'shipmentForm[status]' => ShipmentStatus::SHIPPED]
         );
 
         return $this->fetchShipmentUids()[0];

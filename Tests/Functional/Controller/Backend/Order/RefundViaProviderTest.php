@@ -76,7 +76,7 @@ final class RefundViaProviderTest extends AbstractOrderStatusTestCase
     public function withoutAPaymentExtensionNothingIsOffered(): void
     {
         self::assertStringNotContainsString('executeRefund-', (string) self::dispatchShowAction(1)->getBody());
-        self::assertStringNotContainsString('name="refundProvider"', self::dispatchNewAction());
+        self::assertStringNotContainsString('name="refundForm[refundProvider]"', self::dispatchNewAction());
     }
 
     #[Test]
@@ -127,7 +127,7 @@ final class RefundViaProviderTest extends AbstractOrderStatusTestCase
             self::dispatchNewAction(),
             'newRefund',
             self::REFUND_CREATE_ROUTE,
-            ['freeLine[title]' => 'Goodwill', 'freeLine[amount]' => '3.00', 'status' => RefundStatus::REFUNDED, 'refundProvider' => 'paypal']
+            ['refundForm[freeLine][title]' => 'Goodwill', 'refundForm[freeLine][amount]' => '3.00', 'refundForm[status]' => RefundStatus::REFUNDED, 'refundForm[refundProvider]' => 'paypal']
         );
 
         $refund = $this->getConnectionPool()->getConnectionForTable(self::REFUND_TABLE_NAME)

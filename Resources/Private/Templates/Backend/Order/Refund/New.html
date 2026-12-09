@@ -13,7 +13,7 @@
         </h1>
 
         <f:form controller="Backend\Order\Refund" action="new" name="refundCounts" arguments="{orderItem: orderItem}">
-            <f:form.hidden name="amountMode" value="{amountMode}"/>
+            <f:form.hidden name="amountMode" value="{refundForm.amountMode}"/>
             <table class="table refund-overview">
                 <thead>
                 <tr>
@@ -53,9 +53,9 @@
         </f:form>
 
         <h2 class="h4 mt-4"><f:translate key="tx_cart.backend.order.refunds.lines"/></h2>
-        <f:form controller="Backend\Order\Refund" action="create" name="newRefund" arguments="{orderItem: orderItem}">
-            <f:form.hidden name="amountMode" value="{amountMode}"/>
-            <f:form.hidden name="reversal" value="{reversal}"/>
+        <f:form controller="Backend\Order\Refund" action="create" name="newRefund" object="{refundForm}" objectName="refundForm" arguments="{orderItem: orderItem}">
+            <f:form.hidden property="amountMode"/>
+            <f:form.hidden property="reversal"/>
             <table class="table refund-lines">
                 <thead>
                 <tr>
@@ -63,17 +63,17 @@
                     <th><f:translate key="tx_cart.backend.order.refunds.line_title"/></th>
                     <th class="cart-figure"><f:translate key="tx_cart.backend.order.refunds.line_count"/></th>
                     <th><f:translate key="tx_cart.backend.order.refunds.line_tax_class"/></th>
-                    <th class="cart-figure"><f:translate key="tx_cart.backend.order.refunds.amount.{amountMode}"/></th>
+                    <th class="cart-figure"><f:translate key="tx_cart.backend.order.refunds.amount.{refundForm.amountMode}"/></th>
                     <th><f:translate key="tx_cart.backend.order.refunds.line_remove"/></th>
                 </tr>
                 </thead>
                 <tbody>
-                <f:for each="{lines}" as="line" iteration="lineIteration">
+                <f:for each="{refundForm.lines}" as="line" iteration="lineIteration">
                     <tr>
                         <td>
                             <f:translate key="LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_refund_line.type.{line.type}"/>
                             <f:for each="{0: 'type', 1: 'title', 2: 'count', 3: 'orderProductUid', 4: 'orderDiscountUid', 5: 'taxClassUid', 6: 'suggestedGross', 7: 'suggestedNet', 8: 'suggestedTax'}" as="field">
-                                <f:form.hidden name="lines[{lineIteration.index}][{field}]" value="{line.{field}}"/>
+                                <f:form.hidden property="lines.{lineIteration.index}.{field}"/>
                             </f:for>
                         </td>
                         <td>{line.title}</td>
@@ -83,12 +83,12 @@
                         <td>{taxClassOptions.{line.taxClassUid}}</td>
                         <td class="cart-figure">
                             <f:form.textfield class="form-control" id="refund-line-amount-{lineIteration.index}"
-                                              name="lines[{lineIteration.index}][amount]" value="{line.amount}"
+                                              property="lines.{lineIteration.index}.amount"
                                               additionalAttributes="{inputmode: 'decimal'}"/>
                         </td>
                         <td>
                             <f:form.checkbox class="form-check-input" id="refund-line-remove-{lineIteration.index}"
-                                             name="lines[{lineIteration.index}][remove]" value="1" checked="{line.remove}"
+                                             property="lines.{lineIteration.index}.remove" value="1"
                                              title="{f:translate(key: 'tx_cart.backend.order.refunds.line_remove')}"/>
                         </td>
                     </tr>
@@ -96,16 +96,16 @@
                 <tr>
                     <td><f:translate key="LLL:EXT:cart/Resources/Private/Language/locallang_db.xlf:tx_cart_domain_model_order_refund_line.type.free"/></td>
                     <td>
-                        <f:form.textfield class="form-control" id="refund-free-line-title" name="freeLine[title]" value="{freeLine.title}"
+                        <f:form.textfield class="form-control" id="refund-free-line-title" property="freeLine.title"
                                           additionalAttributes="{placeholder: '{f:translate(key: \'tx_cart.backend.order.refunds.free_line_placeholder\')}'}"/>
                     </td>
                     <td></td>
                     <td>
-                        <f:form.select class="form-select" id="refund-free-line-tax-class" name="freeLine[taxClassUid]"
-                                       options="{taxClassOptions}" value="{freeLine.taxClassUid}"/>
+                        <f:form.select class="form-select" id="refund-free-line-tax-class" property="freeLine.taxClassUid"
+                                       options="{taxClassOptions}"/>
                     </td>
                     <td class="cart-figure">
-                        <f:form.textfield class="form-control" id="refund-free-line-amount" name="freeLine[amount]" value="{freeLine.amount}"
+                        <f:form.textfield class="form-control" id="refund-free-line-amount" property="freeLine.amount"
                                           additionalAttributes="{inputmode: 'decimal'}"/>
                     </td>
                     <td></td>
@@ -113,8 +113,8 @@
                 </tbody>
             </table>
             <p>
-                <f:link.action action="new" arguments="{orderItem: orderItem, countsByOrderProductUid: countsByOrderProductUid, amountMode: otherAmountMode}">
-                    <f:translate key="tx_cart.backend.order.refunds.switch_amount_mode.{otherAmountMode}"/>
+                <f:link.action action="new" arguments="{orderItem: orderItem, countsByOrderProductUid: countsByOrderProductUid, amountMode: refundForm.otherAmountMode}">
+                    <f:translate key="tx_cart.backend.order.refunds.switch_amount_mode.{refundForm.otherAmountMode}"/>
                 </f:link.action>
             </p>
 
@@ -127,7 +127,7 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label class="form-label" for="refund-provider"><f:translate key="tx_cart.backend.order.refunds.refund_provider"/></label>
-                        <f:form.select id="refund-provider" class="form-select" name="refundProvider" options="{refundProviderOptions}" value="{values.refundProvider}"
+                        <f:form.select id="refund-provider" class="form-select" property="refundProvider" options="{refundProviderOptions}"
                                        additionalAttributes="{aria-describedby: 'refund-provider-description'}"/>
                         <div id="refund-provider-description" class="form-text">
                             <f:translate key="tx_cart.backend.order.refunds.refund_provider.description"/>
@@ -139,27 +139,27 @@
             <div class="row g-3">
                 <div class="col-md-3">
                     <label class="form-label" for="refund-status"><f:translate key="tx_cart.backend.order.refunds.status"/></label>
-                    <f:form.select id="refund-status" class="form-select" name="status" options="{statusOptions}" value="{values.status}"/>
+                    <f:form.select id="refund-status" class="form-select" property="status" options="{statusOptions}"/>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="refund-transaction-id"><f:translate key="tx_cart.backend.order.refunds.transaction_id"/></label>
-                    <f:form.textfield id="refund-transaction-id" class="form-control" name="transactionId" value="{values.transactionId}"/>
+                    <f:form.textfield id="refund-transaction-id" class="form-control" property="transactionId"/>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="refund-credit-note-number"><f:translate key="tx_cart.backend.order.refunds.credit_note_number"/></label>
-                    <f:form.textfield id="refund-credit-note-number" class="form-control" name="creditNoteNumber" value="{values.creditNoteNumber}"/>
+                    <f:form.textfield id="refund-credit-note-number" class="form-control" property="creditNoteNumber"/>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="refund-credit-note-date"><f:translate key="tx_cart.backend.order.refunds.credit_note_date"/></label>
-                    <f:form.textfield type="date" id="refund-credit-note-date" class="form-control" name="creditNoteDate" value="{values.creditNoteDate}"/>
+                    <f:form.textfield type="date" id="refund-credit-note-date" class="form-control" property="creditNoteDate"/>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="refund-note"><f:translate key="tx_cart.backend.order.refunds.note"/></label>
-                    <f:form.textarea id="refund-note" class="form-control" name="note" rows="2" value="{values.note}"/>
+                    <f:form.textarea id="refund-note" class="form-control" property="note" rows="2"/>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="refund-override-reason"><f:translate key="tx_cart.backend.order.refunds.override_reason"/></label>
-                    <f:form.textfield id="refund-override-reason" class="form-control" name="overrideReason" value="{values.overrideReason}"
+                    <f:form.textfield id="refund-override-reason" class="form-control" property="overrideReason"
                                       additionalAttributes="{aria-describedby: 'refund-override-reason-description'}"/>
                     <div id="refund-override-reason-description" class="form-text">
                         <f:translate key="tx_cart.backend.order.refunds.override_reason.description"/>

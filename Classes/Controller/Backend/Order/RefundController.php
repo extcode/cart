@@ -11,7 +11,7 @@ namespace Extcode\Cart\Controller\Backend\Order;
  * LICENSE file that was distributed with this source code.
  */
 
-use DateTimeImmutable;
+use Extcode\Cart\Controller\Backend\Order\Form\RefundForm;
 use Extcode\Cart\Domain\Log\LogServiceInterface;
 use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
@@ -22,8 +22,6 @@ use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundCreationService;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundExecutionOutcome;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundExecutionResult;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundExecutionService;
-use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundLine;
-use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundLineType;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundProviderCollector;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundStatus;
@@ -53,10 +51,6 @@ use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
  */
 final class RefundController extends AbstractFulfillmentController
 {
-    private const AMOUNT_MODE_NET = 'net';
-
-    private const AMOUNT_MODE_GROSS = 'gross';
-
     private const LABEL_PREFIX = 'tx_cart.controller.order.action.';
 
     public function __construct(
@@ -101,62 +95,30 @@ final class RefundController extends AbstractFulfillmentController
         $counts = $countsByOrderProductUid === []
             ? $this->findRefundableCounts($refundableOrder)
             : self::filterCounts($countsByOrderProductUid);
-        $amountMode = self::resolveAmountMode($amountMode, $orderItem);
+        $amountMode = RefundForm::resolveAmountMode($amountMode, $orderItem->isNetCart());
 
         return $this->renderForm(
             $orderItem,
-            array_map(
-                static fn (RefundLine $line): array => self::createFormLine($line, $amountMode),
-                $this->refundSuggestion->suggestForCounts((int) $orderItem->getUid(), $counts)
+            RefundForm::fromSuggestion(
+                $this->refundSuggestion->suggestForCounts((int) $orderItem->getUid(), $counts),
+                $amountMode,
+                $this->findReversalWithCounts($refundableOrder, $counts)
             ),
-            [],
-            $amountMode,
-            [
-                'reversal' => $this->findReversalWithCounts($refundableOrder, $counts),
-                'status' => RefundStatus::PENDING,
-            ],
             $counts
         );
     }
 
-    /**
-     * @param array<array-key, mixed> $lines
-     * @param array<array-key, mixed> $freeLine
-     */
     public function createAction(
         #[IgnoreValidation]
         Item $orderItem,
-        array $lines = [],
-        array $freeLine = [],
-        string $amountMode = '',
-        int $reversal = 0,
-        string $status = RefundStatus::PENDING,
-        string $transactionId = '',
-        string $creditNoteNumber = '',
-        string $creditNoteDate = '',
-        string $note = '',
-        string $overrideReason = '',
-        string $refundProvider = ''
+        RefundForm $refundForm
     ): ResponseInterface {
         if (!$this->isFulfillmentEnabled()) {
             return $this->redirectToOrder($orderItem);
         }
 
-        $amountMode = self::resolveAmountMode($amountMode, $orderItem);
-        $refundableOrder = $this->refundableOrderLoader->load((int) $orderItem->getUid());
-        $formLines = array_values(array_filter(array_map(self::normalizeFormLine(...), $lines)));
-        $normalizedFreeLine = self::normalizeFormLine([...$freeLine, 'type' => RefundLineType::Free->value]);
-        $formValues = [
-            'reversal' => $reversal,
-            'status' => $status,
-            'transactionId' => trim($transactionId),
-            'creditNoteNumber' => trim($creditNoteNumber),
-            'creditNoteDate' => trim($creditNoteDate),
-            'note' => trim($note),
-            'overrideReason' => trim($overrideReason),
-            'refundProvider' => $refundProvider,
-        ];
-
+        $refundForm = $refundForm->normalize($orderItem->isNetCart());
+        $refundProvider = $refundForm->refundProvider;
         $refundProviders = $this->refundProviderCollector->collect($orderItem);
         if ($refundProvider !== '' && !isset($refundProviders[$refundProvider])) {
             $this->addFlashMessage(
@@ -165,36 +127,19 @@ final class RefundController extends AbstractFulfillmentController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->renderForm($orderItem, $formLines, $normalizedFreeLine ?? [], $amountMode, $formValues);
+            return $this->renderForm($orderItem, $refundForm);
         }
 
-        $refundLines = [];
-        foreach ([...$formLines, ...($normalizedFreeLine === null ? [] : [$normalizedFreeLine])] as $formLine) {
-            if (!$formLine['remove'] && $formLine['amount'] !== '') {
-                $refundLines[] = self::createRefundLine($formLine, $amountMode, $refundableOrder);
-            }
-        }
-
+        $refundLines = $refundForm->createRefundLines($this->refundableOrderLoader->load((int) $orderItem->getUid()));
         if ($refundLines === []) {
             $this->addFlashMessage(self::translate(self::LABEL_PREFIX . 'create_refund_action.no_lines'), '', ContextualFeedbackSeverity::WARNING);
 
-            return $this->renderForm($orderItem, $formLines, $normalizedFreeLine ?? [], $amountMode, $formValues);
+            return $this->renderForm($orderItem, $refundForm);
         }
 
         try {
             $result = $this->refundCreationService->create(
-                new Refund(
-                    orderItemUid: (int) $orderItem->getUid(),
-                    // executed at the provider afterwards, the provider decides if it is refunded
-                    status: $refundProvider === '' ? $status : RefundStatus::PENDING,
-                    lines: $refundLines,
-                    reversalUid: $reversal,
-                    transactionId: $formValues['transactionId'],
-                    creditNoteNumber: $formValues['creditNoteNumber'],
-                    creditNoteDate: self::parseDate($formValues['creditNoteDate']),
-                    note: $formValues['note'],
-                    overrideReason: $formValues['overrideReason'],
-                ),
+                $refundForm->createRefund((int) $orderItem->getUid(), $refundLines),
                 $this->createOrderChangeContext()
             );
         } catch (InvalidArgumentException $exception) {
@@ -204,12 +149,12 @@ final class RefundController extends AbstractFulfillmentController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->renderForm($orderItem, $formLines, $normalizedFreeLine ?? [], $amountMode, $formValues);
+            return $this->renderForm($orderItem, $refundForm);
         }
 
         $this->reportRefundCreation($result, $orderItem);
         if (!$result->isCreated()) {
-            return $this->renderForm($orderItem, $formLines, $normalizedFreeLine ?? [], $amountMode, $formValues);
+            return $this->renderForm($orderItem, $refundForm);
         }
         $this->reportPaymentStatusChange($result->paymentStatusChange, $orderItem);
         if ($refundProvider !== '' && $result->refund !== null) {
@@ -287,22 +232,12 @@ final class RefundController extends AbstractFulfillmentController
     }
 
     /**
-     * @param list<array<string, mixed>> $formLines
-     * @param array<string, mixed> $freeLine
-     * @param array<string, mixed> $formValues
      * @param null|array<int, int> $countsByOrderProductUid null for the counts of the product lines
      */
-    private function renderForm(
-        Item $orderItem,
-        array $formLines,
-        array $freeLine,
-        string $amountMode,
-        array $formValues,
-        ?array $countsByOrderProductUid = null
-    ): ResponseInterface {
+    private function renderForm(Item $orderItem, RefundForm $refundForm, ?array $countsByOrderProductUid = null): ResponseInterface
+    {
         $refundableOrder = $this->refundableOrderLoader->load((int) $orderItem->getUid());
-        $reversalUid = is_int($formValues['reversal'] ?? null) ? $formValues['reversal'] : 0;
-        $countsByOrderProductUid ??= self::sumCountsOfProductLines($formLines);
+        $countsByOrderProductUid ??= $refundForm->getCountsOfProductLines();
 
         $moduleTemplate = $this->moduleTemplateFactory->create($this->request);
         // the messages of this request, e.g. why the refund was refused, are rendered without redirect
@@ -317,17 +252,9 @@ final class RefundController extends AbstractFulfillmentController
         $this->pageRenderer->addCssFile('EXT:cart/Resources/Public/Stylesheets/Backend/style.css');
         $moduleTemplate->assignMultiple([
             'orderItem' => $orderItem,
+            'refundForm' => $refundForm,
             'products' => $this->createOverview($refundableOrder, $countsByOrderProductUid),
-            'lines' => $formLines,
-            'freeLine' => $freeLine,
-            'suggestedGross' => array_sum(array_map(
-                static fn (array $formLine): float => $formLine['remove'] ? 0.0 : self::parseAmount(self::toString($formLine['suggestedGross'] ?? '')),
-                $formLines
-            )),
-            'amountMode' => $amountMode,
-            'otherAmountMode' => $amountMode === self::AMOUNT_MODE_NET ? self::AMOUNT_MODE_GROSS : self::AMOUNT_MODE_NET,
-            'values' => $formValues,
-            'reversal' => $reversalUid,
+            'suggestedGross' => $refundForm->getSuggestedGross(),
             'countsByOrderProductUid' => $countsByOrderProductUid,
             'taxClassOptions' => $refundableOrder->taxClassTitles,
             'statusOptions' => array_intersect_key(
@@ -412,116 +339,6 @@ final class RefundController extends AbstractFulfillmentController
         }
 
         return $overview;
-    }
-
-    /**
-     * @param list<array<string, mixed>> $formLines
-     *
-     * @return array<int, int>
-     */
-    private static function sumCountsOfProductLines(array $formLines): array
-    {
-        $counts = [];
-        foreach ($formLines as $formLine) {
-            if ($formLine['type'] === RefundLineType::Product->value && !$formLine['remove']) {
-                $orderProductUid = self::toInt($formLine['orderProductUid']);
-                $counts[$orderProductUid] = ($counts[$orderProductUid] ?? 0) + self::toInt($formLine['count']);
-            }
-        }
-
-        return $counts;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function createFormLine(RefundLine $line, string $amountMode): array
-    {
-        return [
-            'type' => $line->type->value,
-            'title' => $line->title,
-            'count' => $line->count,
-            'orderProductUid' => $line->orderProductUid,
-            'orderDiscountUid' => $line->orderDiscountUid,
-            'taxClassUid' => $line->taxClassUid,
-            'amount' => self::formatAmount($amountMode === self::AMOUNT_MODE_NET ? $line->net : $line->gross),
-            'suggestedGross' => self::formatAmount($line->gross),
-            'suggestedNet' => self::formatAmount($line->net),
-            'suggestedTax' => self::formatAmount($line->tax),
-            'remove' => false,
-        ];
-    }
-
-    /**
-     * @return null|array<string, mixed> null for a line without type or without amount and title
-     */
-    private static function normalizeFormLine(mixed $line): ?array
-    {
-        if (!is_array($line)) {
-            return null;
-        }
-        $type = RefundLineType::tryFrom(self::toString($line['type'] ?? ''));
-        $amount = trim(self::toString($line['amount'] ?? ''));
-        $title = trim(self::toString($line['title'] ?? ''));
-        if ($type === null || ($type === RefundLineType::Free && $amount === '' && $title === '')) {
-            return null;
-        }
-
-        return [
-            'type' => $type->value,
-            'title' => $title,
-            'count' => self::toInt($line['count'] ?? 0),
-            'orderProductUid' => self::toInt($line['orderProductUid'] ?? 0),
-            'orderDiscountUid' => self::toInt($line['orderDiscountUid'] ?? 0),
-            'taxClassUid' => self::toInt($line['taxClassUid'] ?? 0),
-            'amount' => $amount,
-            'suggestedGross' => self::toString($line['suggestedGross'] ?? ''),
-            'suggestedNet' => self::toString($line['suggestedNet'] ?? ''),
-            'suggestedTax' => self::toString($line['suggestedTax'] ?? ''),
-            'remove' => (bool) ($line['remove'] ?? false),
-        ];
-    }
-
-    /**
-     * An unchanged suggested amount keeps the suggested gross, net and tax, so
-     * the remainders of the suggestion are not rounded again.
-     *
-     * @param array<string, mixed> $formLine
-     */
-    private static function createRefundLine(array $formLine, string $amountMode, RefundableOrder $refundableOrder): RefundLine
-    {
-        $amount = self::parseAmount(self::toString($formLine['amount']));
-        $suggestedAmount = self::toString($formLine[$amountMode === self::AMOUNT_MODE_NET ? 'suggestedNet' : 'suggestedGross']);
-        $taxClassUid = self::toInt($formLine['taxClassUid']);
-
-        if ($suggestedAmount !== '' && abs($amount - self::parseAmount($suggestedAmount)) < 0.00001) {
-            $gross = self::parseAmount(self::toString($formLine['suggestedGross']));
-            $net = self::parseAmount(self::toString($formLine['suggestedNet']));
-            $tax = self::parseAmount(self::toString($formLine['suggestedTax']));
-        } else {
-            $calc = $refundableOrder->taxClasses[$taxClassUid] ?? 0.0;
-            if ($amountMode === self::AMOUNT_MODE_NET) {
-                $net = round($amount, 2);
-                $tax = round($net * $calc, 2);
-                $gross = round($net + $tax, 2);
-            } else {
-                $gross = round($amount, 2);
-                $tax = round($gross - $gross / (1 + $calc), 2);
-                $net = round($gross - $tax, 2);
-            }
-        }
-
-        return new RefundLine(
-            type: RefundLineType::from(self::toString($formLine['type'])),
-            gross: $gross,
-            net: $net,
-            tax: $tax,
-            taxClassUid: $taxClassUid,
-            title: self::toString($formLine['title']),
-            count: self::toInt($formLine['count']),
-            orderProductUid: self::toInt($formLine['orderProductUid']),
-            orderDiscountUid: self::toInt($formLine['orderDiscountUid']),
-        );
     }
 
     private function executeRefund(Refund $refund, Item $orderItem, string $refundProvider, string $refundProviderLabel): void
@@ -626,15 +443,6 @@ final class RefundController extends AbstractFulfillmentController
         return ['' => self::translate('tx_cart.backend.order.refunds.refund_provider.none')] + $refundProviders;
     }
 
-    private static function resolveAmountMode(string $amountMode, Item $orderItem): string
-    {
-        if (in_array($amountMode, [self::AMOUNT_MODE_NET, self::AMOUNT_MODE_GROSS], true)) {
-            return $amountMode;
-        }
-
-        return $orderItem->isNetCart() ? self::AMOUNT_MODE_NET : self::AMOUNT_MODE_GROSS;
-    }
-
     /**
      * @param array<array-key, mixed> $countsByOrderProductUid
      *
@@ -650,34 +458,5 @@ final class RefundController extends AbstractFulfillmentController
         }
 
         return $counts;
-    }
-
-    private static function parseAmount(string $amount): float
-    {
-        $normalized = str_replace([' ', ','], ['', '.'], $amount);
-
-        return is_numeric($normalized) ? (float) $normalized : 0.0;
-    }
-
-    private static function formatAmount(float $amount): string
-    {
-        return number_format($amount, 2, '.', '');
-    }
-
-    private static function parseDate(string $date): ?DateTimeImmutable
-    {
-        $parsedDate = $date === '' ? false : DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-
-        return $parsedDate === false ? null : $parsedDate;
-    }
-
-    private static function toInt(mixed $value): int
-    {
-        return is_numeric($value) ? (int) $value : 0;
-    }
-
-    private static function toString(mixed $value): string
-    {
-        return is_scalar($value) ? (string) $value : '';
     }
 }

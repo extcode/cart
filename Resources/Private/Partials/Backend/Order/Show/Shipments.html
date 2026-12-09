@@ -29,12 +29,13 @@
                                 {shipmentStatusOptions.{shipment.status}}
                             </f:then>
                             <f:else>
-                                <f:form controller="Backend\Order\Shipment" action="update" name="shipmentStatus-{shipment.uid}"
-                                        arguments="{orderItem: orderItem, shipment: shipment.uid}">
-                                    <f:form.hidden name="fromStatus" value="{shipment.status}"/>
-                                    <f:form.hidden name="correctionConfirmation" value=""/>
+                                <f:form controller="Backend\Order\Shipment" action="update" name="shipmentStatus-{shipment.uid}" objectName="shipmentStatusForm"
+                                        arguments="{orderItem: orderItem}">
+                                    <f:form.hidden property="shipment" value="{shipment.uid}"/>
+                                    <f:form.hidden property="fromStatus" value="{shipment.status}"/>
+                                    <f:form.hidden property="correctionConfirmation" value=""/>
                                     <div class="row gap-1">
-                                        <f:form.select class="col form-select" name="status" options="{shipmentStatusOptions}"
+                                        <f:form.select class="col form-select" property="status" options="{shipmentStatusOptions}"
                                                        value="{shipment.status}"/>
                                         <f:form.submit class="col btn btn-default" value="{f:translate(key: 'tx_cart.update_status')}"/>
                                     </div>
@@ -86,7 +87,7 @@
     <h5 class="mt-4">
         <f:translate key="tx_cart.backend.order.shipments.new"/>
     </h5>
-    <f:form controller="Backend\Order\Shipment" action="create" name="newShipment" arguments="{orderItem: orderItem}">
+    <f:form controller="Backend\Order\Shipment" action="create" name="newShipment" objectName="shipmentForm" arguments="{orderItem: orderItem}">
         <table class="table">
             <thead>
             <tr>
@@ -108,7 +109,7 @@
                         <td class="cart-figure">{orderProductQuantity.countAvailableForShipment}</td>
                         <td class="cart-figure">
                             <f:form.textfield type="number" class="form-control" id="new-shipment-count-{orderProductQuantity.orderProductUid}"
-                                              name="countsByOrderProductUid[{orderProductQuantity.orderProductUid}]"
+                                              property="countsByOrderProductUid.{orderProductQuantity.orderProductUid}"
                                               value="{orderProductQuantity.countAvailableForShipment}"
                                               additionalAttributes="{min: 0, max: orderProductQuantity.countAvailableForShipment}"/>
                         </td>
@@ -120,23 +121,23 @@
         <div class="row g-3">
             <div class="col-md-3">
                 <label class="form-label" for="new-shipment-status"><f:translate key="tx_cart.backend.order.shipments.status"/></label>
-                <f:form.select id="new-shipment-status" class="form-select" name="status" options="{newShipmentStatusOptions}"/>
+                <f:form.select id="new-shipment-status" class="form-select" property="status" options="{newShipmentStatusOptions}"/>
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="new-shipment-carrier"><f:translate key="tx_cart.backend.order.shipments.carrier"/></label>
-                <f:form.textfield id="new-shipment-carrier" class="form-control" name="carrier"/>
+                <f:form.textfield id="new-shipment-carrier" class="form-control" property="carrier"/>
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="new-shipment-tracking-number"><f:translate key="tx_cart.backend.order.shipments.tracking_number"/></label>
-                <f:form.textfield id="new-shipment-tracking-number" class="form-control" name="trackingNumber"/>
+                <f:form.textfield id="new-shipment-tracking-number" class="form-control" property="trackingNumber"/>
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="new-shipment-tracking-url"><f:translate key="tx_cart.backend.order.shipments.tracking_url"/></label>
-                <f:form.textfield type="url" id="new-shipment-tracking-url" class="form-control" name="trackingUrl"/>
+                <f:form.textfield type="url" id="new-shipment-tracking-url" class="form-control" property="trackingUrl"/>
             </div>
             <div class="col-12">
                 <label class="form-label" for="new-shipment-note"><f:translate key="tx_cart.backend.order.shipments.note"/></label>
-                <f:form.textarea id="new-shipment-note" class="form-control" name="note" rows="2"/>
+                <f:form.textarea id="new-shipment-note" class="form-control" property="note" rows="2"/>
             </div>
             <div class="col-12">
                 <f:form.submit class="btn btn-primary" value="{f:translate(key: 'tx_cart.backend.order.shipments.create')}"/>
