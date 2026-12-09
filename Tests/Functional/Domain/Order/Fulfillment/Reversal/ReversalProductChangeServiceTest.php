@@ -24,6 +24,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,6 +37,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(ReversalProductChangeService::class)]
 final class ReversalProductChangeServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const NOW = '2026-12-05 10:30:00';
@@ -78,8 +81,7 @@ final class ReversalProductChangeServiceTest extends FunctionalTestCase
                 new ReversalProduct($mug->orderProductUid, $mug->count, isRestocked: false, condition: ItemCondition::Damaged, uid: $mug->uid),
             ],
             ReturnStatus::RECEIVED,
-            'erp_sync',
-            source: OrderChangeSource::Api
+            context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync')
         );
 
         self::assertSame(StatusChangeOutcome::Changed, $result->outcome);

@@ -54,7 +54,7 @@ type ``reversal_products``. Other extensions change them with
            ),
        ],
        fromStatus: $reversal->status,
-       initiator: 'erp_sync',
+       context: $orderChangeContextFactory->fromRequest(initiator: 'erp_sync'),
    );
 
 The products are identified by their uid, the counts are kept. The change is

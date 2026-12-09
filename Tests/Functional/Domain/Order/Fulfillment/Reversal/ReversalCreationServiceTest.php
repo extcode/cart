@@ -32,6 +32,7 @@ use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Event\Order\AfterReversalCreationEvent;
 use Extcode\Cart\Event\Order\BeforeReversalCreationEvent;
 use Extcode\Cart\EventListener\Order\Fulfillment\VetoNotCancelableOrNotReturnableProducts;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,6 +51,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(VetoNotCancelableOrNotReturnableProducts::class)]
 final class ReversalCreationServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const NOW = '2026-12-04 10:30:00';
@@ -101,8 +104,7 @@ final class ReversalCreationServiceTest extends FunctionalTestCase
                 ],
                 reason: 'ordered twice',
             ),
-            'erp_sync',
-            source: OrderChangeSource::Api
+            context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync')
         );
 
         self::assertSame(ReversalCreationOutcome::Created, $result->outcome);
@@ -281,7 +283,7 @@ final class ReversalCreationServiceTest extends FunctionalTestCase
             status: $status,
             products: [new ReversalProduct(orderProductUid: 11, count: 1), new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
-        ), source: OrderChangeSource::Frontend);
+        ), context: $this->createOrderChangeContext(OrderChangeSource::Frontend));
 
         self::assertSame(ReversalCreationOutcome::Vetoed, $result->outcome);
         self::assertSame($expectedVetoReason, $result->vetoReason);
@@ -309,7 +311,7 @@ final class ReversalCreationServiceTest extends FunctionalTestCase
             status: CancellationStatus::ACCEPTED,
             products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
-        ), source: OrderChangeSource::Backend);
+        ), context: $this->createOrderChangeContext(OrderChangeSource::Backend));
 
         self::assertTrue($result->isCreated());
         self::assertSame('A product is not cancelable.', $result->vetoReason);
@@ -331,7 +333,7 @@ final class ReversalCreationServiceTest extends FunctionalTestCase
             status: CancellationStatus::ACCEPTED,
             products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: ' ',
-        ), source: OrderChangeSource::Backend);
+        ), context: $this->createOrderChangeContext(OrderChangeSource::Backend));
 
         self::assertSame(ReversalCreationOutcome::Vetoed, $result->outcome);
     }
@@ -345,7 +347,7 @@ final class ReversalCreationServiceTest extends FunctionalTestCase
             status: CancellationStatus::ACCEPTED,
             products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
-        ), source: OrderChangeSource::Backend);
+        ), context: $this->createOrderChangeContext(OrderChangeSource::Backend));
 
         self::assertTrue($result->isCreated());
         self::assertSame('', $result->reversal?->overrideReason);
@@ -370,7 +372,7 @@ final class ReversalCreationServiceTest extends FunctionalTestCase
             products: [new ReversalProduct(orderProductUid: 12, count: 1)],
             overrideReason: 'goodwill',
         );
-        $result = $this->subject->create($reversal, 'erp_sync', source: OrderChangeSource::Api);
+        $result = $this->subject->create($reversal, context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertCount(2, $events);
         [$beforeEvent, $afterEvent] = $events->getArrayCopy();

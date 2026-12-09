@@ -13,6 +13,7 @@ namespace Extcode\Cart\Event\Order;
 
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantities;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\Reversal;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Psr\EventDispatcher\StoppableEventInterface;
 
@@ -35,9 +36,7 @@ final class BeforeReversalCreationEvent implements StoppableEventInterface
     public function __construct(
         private readonly Reversal $reversal,
         private readonly OrderProductQuantities $orderProductQuantities,
-        private readonly OrderChangeSource $source,
-        private readonly string $initiator,
-        private readonly int $backendUserUid,
+        private readonly OrderChangeContext $context,
     ) {
     }
 
@@ -53,17 +52,17 @@ final class BeforeReversalCreationEvent implements StoppableEventInterface
 
     public function getSource(): OrderChangeSource
     {
-        return $this->source;
+        return $this->context->source;
     }
 
     public function getInitiator(): string
     {
-        return $this->initiator;
+        return $this->context->initiator;
     }
 
     public function getBackendUserUid(): int
     {
-        return $this->backendUserUid;
+        return $this->context->backendUserUid;
     }
 
     public function veto(string $reason): void

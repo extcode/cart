@@ -14,6 +14,8 @@ namespace Extcode\Cart\Controller\Backend\Order;
 use Extcode\Cart\Domain\Log\LogServiceInterface;
 use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use TYPO3\CMS\Core\Configuration\Features;
@@ -28,8 +30,14 @@ abstract class AbstractFulfillmentController extends AbstractStatusController
         StatusChangeService $statusChangeService,
         LogServiceInterface $logService,
         private readonly Features $features,
+        private readonly OrderChangeContextFactory $orderChangeContextFactory,
     ) {
         parent::__construct($statusChangeService, $logService);
+    }
+
+    protected function createOrderChangeContext(): OrderChangeContext
+    {
+        return $this->orderChangeContextFactory->fromRequest($this->request);
     }
 
     protected function isFulfillmentEnabled(): bool

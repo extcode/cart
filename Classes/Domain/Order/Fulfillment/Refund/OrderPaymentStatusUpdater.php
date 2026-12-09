@@ -12,12 +12,11 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
  */
 
 use Extcode\Cart\Domain\Model\Order\Item;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use Extcode\Cart\Domain\Repository\Order\ItemRepository;
-use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Writes the payment status derived from the refunded refunds, like a change
@@ -36,9 +35,7 @@ final readonly class OrderPaymentStatusUpdater
 
     public function changeToDerivedStatus(
         int $orderItemUid,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        OrderChangeContext $context
     ): ?StatusChangeResult {
         $orderItem = $this->itemRepository->findByUid($orderItemUid);
         $payment = $orderItem instanceof Item ? $orderItem->getPayment() : null;
@@ -53,7 +50,7 @@ final readonly class OrderPaymentStatusUpdater
             return null;
         }
 
-        $result = $this->statusChangeService->change($payment, $derivedStatus, $storedStatus, $initiator, $request, $source);
+        $result = $this->statusChangeService->changeInContext($payment, $derivedStatus, $storedStatus, $context);
         if ($result->outcome !== StatusChangeOutcome::Stale || $result->storedStatus === null) {
             return $result;
         }
@@ -64,7 +61,7 @@ final readonly class OrderPaymentStatusUpdater
             return null;
         }
 
-        return $this->statusChangeService->change($payment, $derivedStatus, $result->storedStatus, $initiator, $request, $source);
+        return $this->statusChangeService->changeInContext($payment, $derivedStatus, $result->storedStatus, $context);
     }
 
     private function sumRefundedGross(int $orderItemUid): float

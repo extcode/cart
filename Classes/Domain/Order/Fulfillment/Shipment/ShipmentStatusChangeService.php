@@ -16,7 +16,8 @@ use Extcode\Cart\Domain\Order\Fulfillment\OrderItemLock;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderShippingStatusUpdater;
 use Extcode\Cart\Domain\Order\History\OrderChange;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
@@ -27,7 +28,6 @@ use Extcode\Cart\Event\Order\AfterShipmentStatusChangeEvent;
 use Extcode\Cart\Event\Order\BeforeShipmentStatusChangeEvent;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
@@ -46,6 +46,7 @@ final readonly class ShipmentStatusChangeService
         private ConnectionPool $connectionPool,
         private OrderItemLock $orderItemLock,
         private OrderProductQuantityCalculator $orderProductQuantityCalculator,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -58,12 +59,10 @@ final readonly class ShipmentStatusChangeService
         Shipment $shipment,
         string $toStatus,
         string $fromStatus,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null,
+        ?OrderChangeContext $context = null,
         bool $isCorrection = false
     ): ShipmentStatusChangeResult {
-        $source = $this->statusTransition->resolveSource($request, $source);
+        $context ??= $this->orderChangeContextFactory->fromRequest();
 
         if ($shipment->uid === 0) {
             throw new InvalidArgumentException('The status can only be changed for stored shipments.', 1795600020);
@@ -82,14 +81,11 @@ final readonly class ShipmentStatusChangeService
             return new ShipmentStatusChangeResult(new StatusChangeResult(StatusChangeOutcome::NotAllowed));
         }
 
-        $backendUserUid = $this->statusTransition->getBackendUserUid();
         $beforeShipmentStatusChangeEvent = new BeforeShipmentStatusChangeEvent(
             $shipment,
             $fromStatus,
             $toStatus,
-            $source,
-            $initiator,
-            $backendUserUid
+            $context
         );
         $this->eventDispatcher->dispatch($beforeShipmentStatusChangeEvent);
         if ($beforeShipmentStatusChangeEvent->isVetoed()) {
@@ -103,10 +99,10 @@ final readonly class ShipmentStatusChangeService
             type: OrderChangeType::SHIPMENT_STATUS,
             oldValue: $fromStatus,
             newValue: $toStatus,
-            date: $this->statusTransition->getNow(),
-            source: $source,
-            backendUser: $backendUserUid,
-            initiator: $initiator,
+            date: $context->date,
+            source: $context->source,
+            backendUser: $context->backendUserUid,
+            initiator: $context->initiator,
             subject: $shipment->getOrderChangeSubject(),
             data: $isCorrection ? ['correction' => true] : [],
         );
@@ -147,7 +143,7 @@ final readonly class ShipmentStatusChangeService
 
         return new ShipmentStatusChangeResult(
             $result,
-            $this->orderShippingStatusUpdater->changeToDerivedStatus($shipment->orderItemUid, $initiator, $request, $source)
+            $this->orderShippingStatusUpdater->changeToDerivedStatus($shipment->orderItemUid, $context)
         );
     }
 

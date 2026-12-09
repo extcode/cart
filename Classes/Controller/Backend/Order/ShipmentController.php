@@ -20,6 +20,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentProduct;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatusChangeService;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use InvalidArgumentException;
@@ -37,11 +38,12 @@ final class ShipmentController extends AbstractFulfillmentController
         StatusChangeService $statusChangeService,
         LogServiceInterface $logService,
         Features $features,
+        OrderChangeContextFactory $orderChangeContextFactory,
         private readonly ShipmentRepository $shipmentRepository,
         private readonly ShipmentCreationService $shipmentCreationService,
         private readonly ShipmentStatusChangeService $shipmentStatusChangeService,
     ) {
-        parent::__construct($statusChangeService, $logService, $features);
+        parent::__construct($statusChangeService, $logService, $features, $orderChangeContextFactory);
     }
 
     /**
@@ -94,7 +96,7 @@ final class ShipmentController extends AbstractFulfillmentController
         );
 
         try {
-            $result = $this->shipmentCreationService->create($shipment, request: $this->request);
+            $result = $this->shipmentCreationService->create($shipment, $this->createOrderChangeContext());
         } catch (InvalidArgumentException $exception) {
             $this->addFlashMessage(
                 self::translate('tx_cart.controller.order.action.create_shipment_action.invalid', [$exception->getMessage()]),
@@ -139,7 +141,7 @@ final class ShipmentController extends AbstractFulfillmentController
             $storedShipment,
             $status,
             $fromStatus,
-            request: $this->request,
+            $this->createOrderChangeContext(),
             isCorrection: $isConfirmed
         );
 

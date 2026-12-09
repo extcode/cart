@@ -11,19 +11,18 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
  * LICENSE file that was distributed with this source code.
  */
 
-use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderItemLock;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderProductQuantityCalculator;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use Extcode\Cart\Event\Order\AfterRefundCreationEvent;
 use Extcode\Cart\Event\Order\BeforeRefundCreationEvent;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
@@ -47,9 +46,9 @@ final readonly class RefundCreationService
         private RefundRepository $refundRepository,
         private RefundSettings $refundSettings,
         private OrderChangeRepository $orderChangeRepository,
-        private StatusTransition $statusTransition,
         private EventDispatcherInterface $eventDispatcher,
         private OrderPaymentStatusUpdater $orderPaymentStatusUpdater,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -62,15 +61,11 @@ final readonly class RefundCreationService
      */
     public function create(
         Refund $refund,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): RefundCreationResult {
         self::assertCanBeCreated($refund);
-        $source = $this->statusTransition->resolveSource($request, $source);
-        $now = $this->statusTransition->getNow();
-        $backendUserUid = $this->statusTransition->getBackendUserUid();
-        $isOverridable = $source === OrderChangeSource::Backend && trim($refund->overrideReason) !== '';
+        $context ??= $this->orderChangeContextFactory->fromRequest();
+        $isOverridable = $context->source === OrderChangeSource::Backend && trim($refund->overrideReason) !== '';
 
         $refundableOrder = $this->refundableOrderLoader->load($refund->orderItemUid);
         self::assertLinesBelongToTheOrder($refund, $refundableOrder);
@@ -81,9 +76,7 @@ final readonly class RefundCreationService
         $beforeRefundCreationEvent = new BeforeRefundCreationEvent(
             $refund->withOverrideReason(''),
             $refundableOrder,
-            $source,
-            $initiator,
-            $backendUserUid
+            $context
         );
         $this->eventDispatcher->dispatch($beforeRefundCreationEvent);
         $vetoReason = $beforeRefundCreationEvent->getVetoReason();
@@ -92,7 +85,7 @@ final readonly class RefundCreationService
         }
 
         $result = $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
-            fn (): RefundCreationResult => $this->store($refund, $isOverridable, $beforeRefundCreationEvent->isVetoed(), $vetoReason, $now, $source, $backendUserUid, $initiator)
+            fn (): RefundCreationResult => $this->store($refund, $isOverridable, $beforeRefundCreationEvent->isVetoed(), $vetoReason, $context)
         );
         if (!$result->isCreated() || $result->refund === null || $result->orderChange === null) {
             return $result;
@@ -110,7 +103,7 @@ final readonly class RefundCreationService
             $vetoReason,
             $afterRefundCreationEvent->getErrors(),
             $result->refund->status === RefundStatus::REFUNDED
-                ? $this->orderPaymentStatusUpdater->changeToDerivedStatus($refund->orderItemUid, $initiator, $request, $source)
+                ? $this->orderPaymentStatusUpdater->changeToDerivedStatus($refund->orderItemUid, $context)
                 : null,
         );
     }
@@ -120,10 +113,7 @@ final readonly class RefundCreationService
         bool $isOverridable,
         bool $isVetoed,
         string $vetoReason,
-        DateTimeImmutable $now,
-        OrderChangeSource $source,
-        int $backendUserUid,
-        string $initiator
+        OrderChangeContext $context
     ): RefundCreationResult {
         $this->orderItemLock->lock($refund->orderItemUid);
         $refundableOrder = $this->refundableOrderLoader->load($refund->orderItemUid);
@@ -153,10 +143,10 @@ final readonly class RefundCreationService
             type: OrderChangeType::REFUND_STATUS,
             oldValue: '',
             newValue: $storedRefund->status,
-            date: $now,
-            source: $source,
-            backendUser: $backendUserUid,
-            initiator: $initiator,
+            date: $context->date,
+            source: $context->source,
+            backendUser: $context->backendUserUid,
+            initiator: $context->initiator,
             subject: $storedRefund->getOrderChangeSubject(),
             data: self::createOrderChangeData($storedRefund, $isVetoed ? $vetoReason : ''),
         );

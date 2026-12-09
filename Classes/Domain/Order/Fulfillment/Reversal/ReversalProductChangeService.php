@@ -13,14 +13,13 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Reversal;
 
 use Extcode\Cart\Domain\Order\Fulfillment\OrderItemLock;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Domain\Order\Status\StatusChangeResult;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use InvalidArgumentException;
-use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
@@ -39,7 +38,7 @@ final readonly class ReversalProductChangeService
         private OrderItemLock $orderItemLock,
         private ReversalRepository $reversalRepository,
         private OrderChangeRepository $orderChangeRepository,
-        private StatusTransition $statusTransition,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -52,9 +51,7 @@ final readonly class ReversalProductChangeService
         Reversal $reversal,
         array $reversalProducts,
         string $fromStatus,
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): StatusChangeResult {
         if ($reversal->uid === 0) {
             throw new InvalidArgumentException('The products can only be changed for stored cancellations and returns.', 1796400021);
@@ -63,12 +60,10 @@ final readonly class ReversalProductChangeService
             return new StatusChangeResult(StatusChangeOutcome::NotAllowed);
         }
 
-        $source = $this->statusTransition->resolveSource($request, $source);
-        $now = $this->statusTransition->getNow();
-        $backendUserUid = $this->statusTransition->getBackendUserUid();
+        $context ??= $this->orderChangeContextFactory->fromRequest();
 
         return $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
-            function () use ($reversal, $reversalProducts, $fromStatus, $initiator, $source, $now, $backendUserUid): StatusChangeResult {
+            function () use ($reversal, $reversalProducts, $fromStatus, $context): StatusChangeResult {
                 $this->orderItemLock->lock($reversal->orderItemUid);
                 $storedStatus = $this->reversalRepository->findStatusForUpdate($reversal->uid);
                 if ($storedStatus !== $fromStatus) {
@@ -81,17 +76,17 @@ final readonly class ReversalProductChangeService
                     return new StatusChangeResult(StatusChangeOutcome::Unchanged);
                 }
 
-                $this->reversalRepository->changeProducts($reversal->uid, $changedReversalProducts, $now);
+                $this->reversalRepository->changeProducts($reversal->uid, $changedReversalProducts, $context->date);
 
                 $orderChange = new OrderChange(
                     orderItem: $reversal->orderItemUid,
                     type: OrderChangeType::REVERSAL_PRODUCTS,
                     oldValue: '',
                     newValue: '',
-                    date: $now,
-                    source: $source,
-                    backendUser: $backendUserUid,
-                    initiator: $initiator,
+                    date: $context->date,
+                    source: $context->source,
+                    backendUser: $context->backendUserUid,
+                    initiator: $context->initiator,
                     subject: $reversal->getOrderChangeSubject(),
                     data: [
                         'products' => array_map(

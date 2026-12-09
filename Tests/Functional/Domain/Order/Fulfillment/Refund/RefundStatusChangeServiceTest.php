@@ -27,6 +27,7 @@ use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Order\Status\StatusChangeOutcome;
 use Extcode\Cart\Event\Order\AfterRefundStatusChangeEvent;
 use Extcode\Cart\Event\Order\BeforeRefundStatusChangeEvent;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,6 +45,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(AfterRefundStatusChangeEvent::class)]
 final class RefundStatusChangeServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const ORDER_PAYMENT_TABLE_NAME = 'tx_cart_domain_model_order_payment';
@@ -76,7 +79,7 @@ final class RefundStatusChangeServiceTest extends FunctionalTestCase
     {
         $refund = $this->addRefund(RefundStatus::PENDING, 10.00);
 
-        $result = $this->subject->change($refund, RefundStatus::REFUNDED, RefundStatus::PENDING, 'erp_sync', source: OrderChangeSource::Api);
+        $result = $this->subject->change($refund, RefundStatus::REFUNDED, RefundStatus::PENDING, context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertTrue($result->isChanged());
         self::assertSame(RefundStatus::REFUNDED, $this->findRefund($refund->uid)->status);

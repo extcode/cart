@@ -32,6 +32,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundSuggestion;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundableOrder;
 use Extcode\Cart\Domain\Order\Fulfillment\Refund\RefundableOrderLoader;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\ServiceType;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
@@ -62,6 +63,7 @@ final class RefundController extends AbstractFulfillmentController
         StatusChangeService $statusChangeService,
         LogServiceInterface $logService,
         Features $features,
+        OrderChangeContextFactory $orderChangeContextFactory,
         private readonly ModuleTemplateFactory $moduleTemplateFactory,
         private readonly PageRenderer $pageRenderer,
         private readonly OrderStatusRegistry $orderStatusRegistry,
@@ -76,7 +78,7 @@ final class RefundController extends AbstractFulfillmentController
         private readonly RefundProviderCollector $refundProviderCollector,
         private readonly RefundExecutionService $refundExecutionService,
     ) {
-        parent::__construct($statusChangeService, $logService, $features);
+        parent::__construct($statusChangeService, $logService, $features, $orderChangeContextFactory);
     }
 
     /**
@@ -193,7 +195,7 @@ final class RefundController extends AbstractFulfillmentController
                     note: $formValues['note'],
                     overrideReason: $formValues['overrideReason'],
                 ),
-                request: $this->request
+                $this->createOrderChangeContext()
             );
         } catch (InvalidArgumentException $exception) {
             $this->addFlashMessage(
@@ -276,7 +278,7 @@ final class RefundController extends AbstractFulfillmentController
             return $this->redirectToOrder($orderItem);
         }
 
-        $result = $this->refundStatusChangeService->change($storedRefund, $status, $fromStatus, request: $this->request);
+        $result = $this->refundStatusChangeService->change($storedRefund, $status, $fromStatus, $this->createOrderChangeContext());
 
         $this->addFlashMessagesOfStatusChange($result->refundStatusChange, $status, self::LABEL_PREFIX . 'update_refund_action.');
         $this->reportPaymentStatusChange($result->paymentStatusChange, $orderItem);
@@ -524,7 +526,7 @@ final class RefundController extends AbstractFulfillmentController
 
     private function executeRefund(Refund $refund, Item $orderItem, string $refundProvider, string $refundProviderLabel): void
     {
-        $result = $this->refundExecutionService->execute($refund, $orderItem, $refundProvider, request: $this->request);
+        $result = $this->refundExecutionService->execute($refund, $orderItem, $refundProvider, $this->createOrderChangeContext());
 
         $this->reportRefundExecution($result, $refundProviderLabel);
         if ($result->refundStatusChange !== null) {

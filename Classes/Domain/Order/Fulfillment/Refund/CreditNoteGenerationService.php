@@ -14,15 +14,14 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
 use Extcode\Cart\Domain\Model\Cart\Cart;
 use Extcode\Cart\Domain\Model\Order\Item;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use Extcode\Cart\Event\Document\GenerateDocumentEvent;
 use Extcode\Cart\Event\Order\NumberGeneratorEvent;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Generates the credit note of a refund: its number with the
@@ -37,8 +36,8 @@ final readonly class CreditNoteGenerationService
         private RefundRepository $refundRepository,
         private CreditNotePdfRepository $creditNotePdfRepository,
         private OrderChangeRepository $orderChangeRepository,
-        private StatusTransition $statusTransition,
         private EventDispatcherInterface $eventDispatcher,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -51,10 +50,10 @@ final readonly class CreditNoteGenerationService
         Refund $refund,
         Item $orderItem,
         array $settings = [],
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): CreditNoteGenerationResult {
+        $context ??= $this->orderChangeContextFactory->fromRequest();
+
         if ($refund->uid === 0 || $refund->orderItemUid !== $orderItem->getUid()) {
             throw new InvalidArgumentException('A credit note is generated for a stored refund of the given order.', 1796700002);
         }
@@ -74,9 +73,8 @@ final readonly class CreditNoteGenerationService
         }
 
         if ($refund->creditNoteDate === null) {
-            $now = $this->statusTransition->getNow();
-            $this->refundRepository->setCreditNoteDateIfEmpty($refund->uid, $now);
-            $refund = $this->refundRepository->findByUid($refund->uid) ?? $refund->withCreditNote($refund->creditNoteNumber, $now);
+            $this->refundRepository->setCreditNoteDateIfEmpty($refund->uid, $context->date);
+            $refund = $this->refundRepository->findByUid($refund->uid) ?? $refund->withCreditNote($refund->creditNoteNumber, $context->date);
         }
 
         $pdfCount = count($this->creditNotePdfRepository->findByRefund($refund));
@@ -88,10 +86,10 @@ final readonly class CreditNoteGenerationService
             type: OrderChangeType::CREDIT_NOTE,
             oldValue: $previousNumber,
             newValue: $refund->creditNoteNumber,
-            date: $this->statusTransition->getNow(),
-            source: $this->statusTransition->resolveSource($request, $source),
-            backendUser: $this->statusTransition->getBackendUserUid(),
-            initiator: $initiator,
+            date: $context->date,
+            source: $context->source,
+            backendUser: $context->backendUserUid,
+            initiator: $context->initiator,
             subject: $refund->getOrderChangeSubject(),
         );
 

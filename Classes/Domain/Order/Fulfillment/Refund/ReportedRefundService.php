@@ -11,18 +11,16 @@ namespace Extcode\Cart\Domain\Order\Fulfillment\Refund;
  * LICENSE file that was distributed with this source code.
  */
 
-use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\OrderItemLock;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
-use Extcode\Cart\Domain\Order\Status\StatusTransition;
 use Extcode\Cart\Event\Order\AfterRefundCreationEvent;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use TYPO3\CMS\Core\Configuration\Features;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -53,10 +51,10 @@ final readonly class ReportedRefundService
         private RefundRepository $refundRepository,
         private RefundStatusChangeService $refundStatusChangeService,
         private OrderChangeRepository $orderChangeRepository,
-        private StatusTransition $statusTransition,
         private EventDispatcherInterface $eventDispatcher,
         private OrderPaymentStatusUpdater $orderPaymentStatusUpdater,
         private Features $features,
+        private OrderChangeContextFactory $orderChangeContextFactory,
     ) {
     }
 
@@ -68,9 +66,7 @@ final readonly class ReportedRefundService
         float $gross,
         string $transactionId,
         string $title = '',
-        string $initiator = '',
-        ?ServerRequestInterface $request = null,
-        ?OrderChangeSource $source = null
+        ?OrderChangeContext $context = null
     ): ReportedRefundResult {
         if (trim($transactionId) === '') {
             throw new InvalidArgumentException('A reported refund needs the transaction id of the provider.', 1796900002);
@@ -82,16 +78,14 @@ final readonly class ReportedRefundService
             return new ReportedRefundResult(ReportedRefundOutcome::Disabled);
         }
 
-        $source = $this->statusTransition->resolveSource($request, $source);
-        $now = $this->statusTransition->getNow();
-        $backendUserUid = $this->statusTransition->getBackendUserUid();
+        $context ??= $this->orderChangeContextFactory->fromRequest();
 
         $result = $this->connectionPool->getConnectionForTable(self::ORDER_ITEM_TABLE_NAME)->transactional(
-            fn (): ReportedRefundResult => $this->store($orderItemUid, $gross, trim($transactionId), $title, $now, $source, $backendUserUid, $initiator)
+            fn (): ReportedRefundResult => $this->store($orderItemUid, $gross, trim($transactionId), $title, $context)
         );
 
         if ($result->outcome === ReportedRefundOutcome::Confirmed && $result->refund !== null) {
-            return $this->confirm($result->refund, $initiator, $request, $source);
+            return $this->confirm($result->refund, $context);
         }
         if ($result->outcome !== ReportedRefundOutcome::Created || $result->refund === null || $result->orderChange === null) {
             return $result;
@@ -105,7 +99,7 @@ final readonly class ReportedRefundService
             $result->outcome,
             $result->refund,
             $result->orderChange,
-            paymentStatusChange: $this->orderPaymentStatusUpdater->changeToDerivedStatus($orderItemUid, $initiator, $request, $source),
+            paymentStatusChange: $this->orderPaymentStatusUpdater->changeToDerivedStatus($orderItemUid, $context),
             errors: $afterRefundCreationEvent->getErrors(),
         );
     }
@@ -115,10 +109,7 @@ final readonly class ReportedRefundService
         float $gross,
         string $transactionId,
         string $title,
-        DateTimeImmutable $now,
-        OrderChangeSource $source,
-        int $backendUserUid,
-        string $initiator
+        OrderChangeContext $context
     ): ReportedRefundResult {
         $this->orderItemLock->lock($orderItemUid);
 
@@ -152,10 +143,10 @@ final readonly class ReportedRefundService
             type: OrderChangeType::REFUND_STATUS,
             oldValue: '',
             newValue: $storedRefund->status,
-            date: $now,
-            source: $source,
-            backendUser: $backendUserUid,
-            initiator: $initiator,
+            date: $context->date,
+            source: $context->source,
+            backendUser: $context->backendUserUid,
+            initiator: $context->initiator,
             subject: $storedRefund->getOrderChangeSubject(),
             data: $data,
         );
@@ -167,15 +158,13 @@ final readonly class ReportedRefundService
         );
     }
 
-    private function confirm(Refund $refund, string $initiator, ?ServerRequestInterface $request, OrderChangeSource $source): ReportedRefundResult
+    private function confirm(Refund $refund, OrderChangeContext $context): ReportedRefundResult
     {
         $refundStatusChange = $this->refundStatusChangeService->change(
             $refund,
             RefundStatus::REFUNDED,
             RefundStatus::PENDING,
-            $initiator,
-            $request,
-            $source
+            $context
         );
 
         return new ReportedRefundResult(

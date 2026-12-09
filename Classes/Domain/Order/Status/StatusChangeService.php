@@ -16,6 +16,8 @@ use Extcode\Cart\Domain\Model\Order\AbstractService;
 use Extcode\Cart\Domain\Model\Order\Payment;
 use Extcode\Cart\Domain\Model\Order\Shipping;
 use Extcode\Cart\Domain\Order\History\OrderChange;
+use Extcode\Cart\Domain\Order\History\OrderChangeContext;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Event\Order\AfterStatusChangeEvent;
@@ -43,6 +45,7 @@ final readonly class StatusChangeService
         private ConnectionPool $connectionPool,
         private OrderStatusRegistry $orderStatusRegistry,
         private StatusTransition $statusTransition,
+        private OrderChangeContextFactory $orderChangeContextFactory,
         private EventDispatcherInterface $eventDispatcher,
     ) {
     }
@@ -67,8 +70,22 @@ final readonly class StatusChangeService
         ?ServerRequestInterface $request = null,
         ?OrderChangeSource $source = null
     ): StatusChangeResult {
-        $source = $this->statusTransition->resolveSource($request, $source);
+        $context = $source === null
+            ? $this->orderChangeContextFactory->fromRequest($request, $initiator)
+            : $this->orderChangeContextFactory->withSource($source, $initiator);
 
+        return $this->changeInContext($service, $toStatus, $fromStatus, $context);
+    }
+
+    /**
+     * @internal
+     */
+    public function changeInContext(
+        AbstractService $service,
+        string $toStatus,
+        string $fromStatus,
+        OrderChangeContext $context
+    ): StatusChangeResult {
         [$serviceType, $changeType] = self::getServiceTypeAndChangeType($service);
         $serviceUid = $service->getUid();
         $orderItem = $service->getItem();
@@ -85,16 +102,15 @@ final readonly class StatusChangeService
             return new StatusChangeResult(StatusChangeOutcome::Unchanged);
         }
 
-        $backendUserUid = $this->statusTransition->getBackendUserUid();
         $beforeStatusChangeEvent = new BeforeStatusChangeEvent(
             $orderItem,
             $service,
             $serviceType,
             $fromStatus,
             $toStatus,
-            $source,
-            $initiator,
-            $backendUserUid
+            $context->source,
+            $context->initiator,
+            $context->backendUserUid
         );
         $this->eventDispatcher->dispatch($beforeStatusChangeEvent);
         if ($beforeStatusChangeEvent->isVetoed()) {
@@ -108,10 +124,10 @@ final readonly class StatusChangeService
                 type: $changeType,
                 oldValue: $fromStatus,
                 newValue: $toStatus,
-                date: $this->statusTransition->getNow(),
-                source: $source,
-                backendUser: $backendUserUid,
-                initiator: $initiator,
+                date: $context->date,
+                source: $context->source,
+                backendUser: $context->backendUserUid,
+                initiator: $context->initiator,
             ),
             fn (string $fromStatus, string $toStatus, DateTimeImmutable $date): bool => $this->changeStoredStatusIfExpected($table, $serviceUid, $fromStatus, $toStatus, $date),
             fn (): ?string => $this->findStoredStatus($table, $serviceUid),

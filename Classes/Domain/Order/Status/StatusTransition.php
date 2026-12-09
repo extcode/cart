@@ -15,9 +15,6 @@ use Closure;
 use DateTimeImmutable;
 use Extcode\Cart\Domain\Order\History\OrderChange;
 use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
-use Extcode\Cart\Domain\Order\History\OrderChangeSource;
-use Psr\Http\Message\ServerRequestInterface;
-use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
@@ -28,33 +25,7 @@ final readonly class StatusTransition
     public function __construct(
         private ConnectionPool $connectionPool,
         private OrderChangeRepository $orderChangeRepository,
-        private Context $context,
     ) {
-    }
-
-    public function resolveSource(?ServerRequestInterface $request, ?OrderChangeSource $source): OrderChangeSource
-    {
-        if ($source !== null) {
-            return $source;
-        }
-
-        $request ??= $GLOBALS['TYPO3_REQUEST'] ?? null;
-
-        return OrderChangeSource::fromRequest($request instanceof ServerRequestInterface ? $request : null);
-    }
-
-    public function getNow(): DateTimeImmutable
-    {
-        $now = $this->context->getPropertyFromAspect('date', 'full');
-
-        return $now instanceof DateTimeImmutable ? $now : new DateTimeImmutable();
-    }
-
-    public function getBackendUserUid(): int
-    {
-        $uid = $this->context->getPropertyFromAspect('backend.user', 'id', 0);
-
-        return is_int($uid) ? $uid : 0;
     }
 
     /**

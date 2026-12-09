@@ -30,6 +30,7 @@ use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
 use Extcode\Cart\Domain\Repository\Order\ItemRepository;
 use Extcode\Cart\Event\Order\ExecuteRefundEvent;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -43,6 +44,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(RefundExecutionService::class)]
 final class RefundExecutionServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const ORDER_PAYMENT_TABLE_NAME = 'tx_cart_domain_model_order_payment';
@@ -88,7 +91,7 @@ final class RefundExecutionServiceTest extends FunctionalTestCase
             }
         });
 
-        $result = $this->subject->execute($refund, $this->getOrderItem(), 'paypal', 'cart_paypal', source: OrderChangeSource::Backend);
+        $result = $this->subject->execute($refund, $this->getOrderItem(), 'paypal', context: $this->createOrderChangeContext(OrderChangeSource::Backend, 'cart_paypal'));
 
         self::assertSame(RefundExecutionOutcome::Refunded, $result->outcome);
         self::assertSame([16.36], $amounts, 'The gross of the refund including the negative line of the return costs.');

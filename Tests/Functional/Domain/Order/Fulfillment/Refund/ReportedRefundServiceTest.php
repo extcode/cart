@@ -26,6 +26,7 @@ use Extcode\Cart\Domain\Order\History\OrderChangeRepository;
 use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -38,6 +39,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(ReportedRefundService::class)]
 final class ReportedRefundServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const ORDER_PAYMENT_TABLE_NAME = 'tx_cart_domain_model_order_payment';
@@ -82,7 +85,7 @@ final class ReportedRefundServiceTest extends FunctionalTestCase
     #[Test]
     public function aRefundMadeAtTheProviderIsStoredAsRefundedWithFreeLinesPerTaxClass(): void
     {
-        $result = $this->subject->report(1, 20.00, 'PAYPAL-REFUND-1', 'Refund in the PayPal dashboard', 'cart_paypal', source: OrderChangeSource::Api);
+        $result = $this->subject->report(1, 20.00, 'PAYPAL-REFUND-1', 'Refund in the PayPal dashboard', context: $this->createOrderChangeContext(OrderChangeSource::Api, 'cart_paypal'));
 
         self::assertSame(ReportedRefundOutcome::Created, $result->outcome);
         $refunds = $this->refundRepository->findByOrderItem(1);
@@ -129,7 +132,7 @@ final class ReportedRefundServiceTest extends FunctionalTestCase
             transactionId: 'PAYPAL-REFUND-1',
         ));
 
-        $result = $this->subject->report(1, 21.40, 'PAYPAL-REFUND-1', source: OrderChangeSource::Api);
+        $result = $this->subject->report(1, 21.40, 'PAYPAL-REFUND-1', context: $this->createOrderChangeContext(OrderChangeSource::Api));
 
         self::assertSame(ReportedRefundOutcome::Confirmed, $result->outcome);
         self::assertCount(1, $this->refundRepository->findByOrderItem(1));

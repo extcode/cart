@@ -32,6 +32,7 @@ use Extcode\Cart\Domain\Order\History\OrderChangeSource;
 use Extcode\Cart\Domain\Order\History\OrderChangeType;
 use Extcode\Cart\Event\Document\GenerateDocumentEvent;
 use Extcode\Cart\EventListener\Order\Create\CreditNoteNumber;
+use Extcode\Cart\Tests\Functional\Domain\Order\History\OrderChangeContextTrait;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,6 +51,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(CreditNotePdfRepository::class)]
 final class CreditNoteGenerationServiceTest extends FunctionalTestCase
 {
+    use OrderChangeContextTrait;
+
     use TestingFramework;
 
     private const ORDER_ITEM_TABLE_NAME = 'tx_cart_domain_model_order_item';
@@ -85,7 +88,7 @@ final class CreditNoteGenerationServiceTest extends FunctionalTestCase
     {
         $refund = $this->addRefund(RefundStatus::REFUNDED);
 
-        $result = $this->subject->generate($refund, $this->findOrderItem(), initiator: 'erp_sync', source: OrderChangeSource::Api);
+        $result = $this->subject->generate($refund, $this->findOrderItem(), context: $this->createOrderChangeContext(OrderChangeSource::Api, 'erp_sync'));
 
         self::assertSame(CreditNoteGenerationOutcome::Generated, $result->outcome);
         self::assertTrue($result->isNumberGenerated);

@@ -18,6 +18,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureTog
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\RemainingShipmentFactory;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentCreationService;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\History\OrderChangeContextFactory;
 use Extcode\Cart\Domain\Order\Status\ShippingStatus;
 use Extcode\Cart\Domain\Order\Status\StatusChangeService;
 use Psr\Http\Message\ResponseInterface;
@@ -33,6 +34,7 @@ class ShippingController extends AbstractStatusController
         private readonly Features $features,
         private readonly RemainingShipmentFactory $remainingShipmentFactory,
         private readonly ShipmentCreationService $shipmentCreationService,
+        private readonly OrderChangeContextFactory $orderChangeContextFactory,
     ) {
         parent::__construct($statusChangeService, $logService);
     }
@@ -80,7 +82,7 @@ class ShippingController extends AbstractStatusController
             return $this->redirectToOrder($orderItem);
         }
 
-        $result = $this->shipmentCreationService->create($shipment, request: $this->request);
+        $result = $this->shipmentCreationService->create($shipment, $this->orderChangeContextFactory->fromRequest($this->request));
         if (!$result->isCreated()) {
             $this->addFlashMessage(
                 self::translate('tx_cart.controller.order.action.create_shipment_action.quantity_exceeded'),
