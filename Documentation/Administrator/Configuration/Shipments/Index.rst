@@ -40,8 +40,9 @@ With the feature toggle:
 *  Choosing ``shipped`` in the select of the shipping status creates one
    shipment with all products which are not in a shipment yet, so shops
    without partial deliveries ship an order as before.
-*  ``partially_shipped`` and ``shipped`` are derived from the shipments and are
-   not offered in the select of the shipping status anymore.
+*  ``partially_shipped`` and ``shipped`` are derived from the shipments.
+   ``partially_shipped`` is not offered in the select of the shipping status
+   anymore, ``shipped`` stays to create a shipment as described above.
 *  A shipment which was set to ``shipped`` or ``delivered`` by mistake can be
    changed back, e.g. to ``open``. The editor confirms this correction by
    entering the order number; the shipped date is cleared and the order
