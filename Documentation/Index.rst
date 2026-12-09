@@ -79,6 +79,10 @@ extendable shop solution for TYPO3.
 
         Tutorials for a smooth setup of the extension.
 
+    ..  card:: :ref:`Design Decisions <decisions>`
+
+        Why cart is designed the way it is.
+
     ..  card:: :ref:`FAQ <faq>`
 
         Answers to frequently asked questions.
@@ -99,5 +103,6 @@ extendable shop solution for TYPO3.
    Developer/Index
    Editor/Index
    Tutorials/Index
+   Decisions/Index
    Faq/Index
    Changelog/Index
