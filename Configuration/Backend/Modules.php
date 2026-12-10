@@ -10,6 +10,7 @@ use Extcode\Cart\Controller\Backend\Order\RefundController;
 use Extcode\Cart\Controller\Backend\Order\ReversalController;
 use Extcode\Cart\Controller\Backend\Order\ShipmentController;
 use Extcode\Cart\Controller\Backend\Order\ShippingController;
+use Extcode\Cart\Controller\Backend\Order\ShippingLabelController;
 
 $_LLL_be = 'LLL:EXT:cart/Resources/Private/Language/locallang_be.xlf:';
 
@@ -45,6 +46,7 @@ return [
             RefundController::class => 'new, create, execute, update',
             CreditNoteController::class => 'create, download',
             DocumentController::class => 'download, create',
+            ShippingLabelController::class => 'create, createReturn, cancel, download',
         ],
         'iconIdentifier' => 'ext-cart-module-order',
         'navigationComponent' => '@typo3/backend/tree/page-tree-element',

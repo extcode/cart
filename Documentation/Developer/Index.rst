@@ -16,3 +16,4 @@ Information for developer how to extend the extension.
    JavaScript-Events/Index
    Forms/Index
    OrderStatus/Index
+   ShippingLabels/Index

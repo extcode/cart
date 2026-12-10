@@ -21,6 +21,15 @@
             <trans-unit id="settings.description.extcode.cart.refund.shippingAmount">
                 <source>The highest gross shipping costs suggested for a refund, e.g. those of the cheapest standard delivery. Empty suggests the full shipping costs.</source>
             </trans-unit>
+            <trans-unit id="categories.extcode.cart.shippingLabel">
+                <source>Cart Shipping Labels</source>
+            </trans-unit>
+            <trans-unit id="settings.extcode.cart.shippingLabel.trackingFromValue">
+                <source>Tracking from value of goods</source>
+            </trans-unit>
+            <trans-unit id="settings.description.extcode.cart.shippingLabel.trackingFromValue">
+                <source>Parcel options without tracking are only recommended for shipments with a lower value of goods. 0 always requires tracking.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -1,0 +1,62 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:variable name="activeShippingLabel" value="{activeShippingLabelsByShipment.{shipment.uid}}"/>
+<f:if condition="{activeShippingLabel}">
+    <f:then>
+        <div class="d-flex gap-1">
+            <f:link.action class="btn btn-default btn-sm" controller="Backend\Order\ShippingLabel" action="download"
+                           arguments="{orderItem: orderItem, shippingLabel: activeShippingLabel.uid}">
+                <f:translate key="tx_cart.backend.order.shipping_labels.download"/>
+            </f:link.action>
+            <f:form controller="Backend\Order\ShippingLabel" action="cancel" name="cancelShippingLabel-{activeShippingLabel.uid}"
+                    arguments="{orderItem: orderItem, shippingLabel: activeShippingLabel.uid}">
+                <f:form.submit class="btn btn-default btn-sm" value="{f:translate(key: 'tx_cart.backend.order.shipping_labels.cancel')}"/>
+            </f:form>
+        </div>
+        <f:if condition="{activeShippingLabel.parcelOptionTitle}">
+            <div class="text-body-secondary small">{activeShippingLabel.parcelOptionTitle}</div>
+        </f:if>
+    </f:then>
+    <f:else>
+        <f:variable name="suggestions" value="{parcelOptionSuggestionsByShipment.{shipment.uid}}"/>
+        <f:if condition="{suggestions}">
+            <f:then>
+                <f:form controller="Backend\Order\ShippingLabel" action="create" name="newShippingLabel-{shipment.uid}" objectName="shippingLabelForm"
+                        arguments="{orderItem: orderItem}">
+                    <f:form.hidden property="shipment" value="{shipment.uid}"/>
+                    <f:form.select class="form-select form-select-sm mb-1" property="parcelOption" id="new-shipping-label-{shipment.uid}">
+                        <f:for each="{suggestions}" as="suggestion">
+                            <f:form.select.option value="{suggestion.parcelOption.uid}" selected="{suggestion.isRecommended}">
+                                {suggestion.parcelOption.title}
+                                <f:if condition="{suggestion.isRecommended}">
+                                    (<f:translate key="tx_cart.backend.order.shipping_labels.recommended"/>)
+                                </f:if>
+                                <f:if condition="!{suggestion.coversValue}">
+                                    (<f:translate key="tx_cart.backend.order.shipping_labels.coverage_too_low"/>)
+                                </f:if>
+                                <f:if condition="!{suggestion.meetsTrackingRequirement}">
+                                    (<f:translate key="tx_cart.backend.order.shipping_labels.without_tracking"/>)
+                                </f:if>
+                            </f:form.select.option>
+                        </f:for>
+                    </f:form.select>
+                    <div class="form-check mb-1">
+                        <f:form.checkbox class="form-check-input" id="new-shipping-label-return-{shipment.uid}" property="withReturnLabel" value="1"/>
+                        <label class="form-check-label" for="new-shipping-label-return-{shipment.uid}">
+                            <f:translate key="tx_cart.backend.order.shipping_labels.with_return_label"/>
+                        </label>
+                    </div>
+                    <f:form.submit class="btn btn-primary btn-sm" value="{f:translate(key: 'tx_cart.backend.order.shipping_labels.create')}"/>
+                </f:form>
+            </f:then>
+            <f:else if="{shipment.status} != 'canceled' && !{hasParcelOptions}">
+                <span class="text-body-secondary small"><f:translate key="tx_cart.backend.order.shipping_labels.no_parcel_options"/></span>
+            </f:else>
+            <f:else if="{shipment.status} != 'canceled'">
+                <span class="text-body-secondary small"><f:translate key="tx_cart.backend.order.shipping_labels.no_suitable_parcel_options"/></span>
+            </f:else>
+        </f:if>
+    </f:else>
+</f:if>
+</html>

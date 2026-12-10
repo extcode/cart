@@ -1,5 +1,6 @@
 categories:
   extcode.cart.refund: ~
+  extcode.cart.shippingLabel: ~
 
 settings:
   extcode.cart.refund.unpaidOrders:
@@ -10,3 +11,7 @@ settings:
     default: ''
     type: string
     category: extcode.cart.refund
+  extcode.cart.shippingLabel.trackingFromValue:
+    default: 0
+    type: number
+    category: extcode.cart.shippingLabel

@@ -493,6 +493,129 @@
             <trans-unit id="tx_cart_domain_model_order_shipment.note">
                 <source>Note</source>
             </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption">
+                <source>Parcel option</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.palette.parcel">
+                <source>Parcel</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.palette.suggestion">
+                <source>Suggestion</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.title">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.carrier">
+                <source>Carrier</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.product">
+                <source>Product</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.services">
+                <source>Services</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.weight">
+                <source>Weight (g)</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.weight.description">
+                <source>Sent to the carrier as the weight of the parcel, e.g. the maximum weight of the price class.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.length">
+                <source>Length (mm)</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.width">
+                <source>Width (mm)</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.height">
+                <source>Height (mm)</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.price">
+                <source>Price</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.price.description">
+                <source>The price of your contract with the carrier, the cheapest suitable option is suggested.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.tracking">
+                <source>With tracking</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.coverage">
+                <source>Coverage</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.coverage.description">
+                <source>The value up to which the carrier is liable, including the additional insurance. Options which do not cover the value of the goods are not suggested.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.additional_insurance">
+                <source>Additional insurance</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_parceloption.additional_insurance.description">
+                <source>Booked with every label if the carrier supports it.</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel">
+                <source>Shipping label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.type">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.type.shipping">
+                <source>Shipping label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.type.return">
+                <source>Return label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.status.created">
+                <source>Created</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.status.canceled">
+                <source>Canceled at the carrier</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.status.voided">
+                <source>Void in the shop</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.carrier">
+                <source>Carrier</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.parcel_option_title">
+                <source>Parcel option</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.tracking_number">
+                <source>Tracking number</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.carrier_reference">
+                <source>Carrier reference</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel.documents">
+                <source>Documents</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document">
+                <source>Shipping label document</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.type">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.type.label">
+                <source>Label</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.type.qr_code">
+                <source>QR code</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.type.customs_declaration">
+                <source>Customs declaration</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.type.cash_on_delivery">
+                <source>Cash on delivery</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.type.other">
+                <source>Other</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.title">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_cart_domain_model_order_shippinglabel_document.media_type">
+                <source>Media type</source>
+            </trans-unit>
             <trans-unit id="tx_cart_domain_model_order_shipment.replacement">
                 <source>Replacement</source>
             </trans-unit>

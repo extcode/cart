@@ -25,6 +25,7 @@ use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Reversal\ReversalType;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentRepository;
 use Extcode\Cart\Domain\Order\Fulfillment\Shipment\ShipmentStatus;
+use Extcode\Cart\Domain\Order\Fulfillment\ShippingLabel\ShippingLabelOverview;
 use Extcode\Cart\Domain\Order\History\OrderHistoryService;
 use Extcode\Cart\Domain\Order\Status\OrderStatusRegistry;
 use Extcode\Cart\Domain\Order\Status\PaymentStatus;
@@ -113,6 +114,7 @@ class OrderController extends ActionController
         private readonly CreditNotePdfRepository $creditNotePdfRepository,
         private readonly RefundProviderCollector $refundProviderCollector,
         private readonly OrderProductQuantityCalculator $orderProductQuantityCalculator,
+        private readonly ShippingLabelOverview $shippingLabelOverview,
     ) {
     }
 
@@ -395,10 +397,11 @@ class OrderController extends ActionController
         $shipmentStatusOptions = $this->orderStatusRegistry->getLocalizedLabels(ServiceType::Shipment);
         $newShipmentStatusOptions = $shipmentStatusOptions;
         unset($newShipmentStatusOptions[ShipmentStatus::CANCELED]);
+        $shipments = $this->shipmentRepository->findByOrderItem((int) $orderItem->getUid());
 
         $this->moduleTemplate->assignMultiple([
             'fulfillmentEnabled' => true,
-            'shipments' => $this->shipmentRepository->findByOrderItem((int) $orderItem->getUid()),
+            'shipments' => $shipments,
             'orderProductQuantities' => $this->orderProductQuantityCalculator->calculateForOrderItem((int) $orderItem->getUid()),
             'orderProductsByUid' => $orderProductsByUid,
             'shipmentStatusOptions' => $shipmentStatusOptions,
@@ -406,6 +409,7 @@ class OrderController extends ActionController
             'shippedShipmentStatuses' => implode(',', ShipmentStatus::SHIPPED_STATUSES),
             'shipmentCorrectionConfirmation' => ShipmentController::getCorrectionConfirmation($orderItem),
         ]);
+        $this->moduleTemplate->assignMultiple($this->shippingLabelOverview->getTemplateVariables($orderItem, $shipments));
         $this->pageRenderer->loadJavaScriptModule('@extcode/cart/shipment-correction.js');
     }
 

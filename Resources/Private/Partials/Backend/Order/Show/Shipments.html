@@ -18,6 +18,9 @@
                 <th><f:translate key="tx_cart.backend.order.shipments.carrier"/></th>
                 <th><f:translate key="tx_cart.backend.order.shipments.shipped_date"/></th>
                 <th><f:translate key="tx_cart.backend.order.shipments.note"/></th>
+                <f:if condition="{shippingLabelsEnabled}">
+                    <th><f:translate key="tx_cart.backend.order.shipping_labels.label"/></th>
+                </f:if>
             </tr>
             </thead>
             <tbody>
@@ -73,6 +76,11 @@
                     <td>
                         {shipment.note -> f:format.nl2br()}
                     </td>
+                    <f:if condition="{shippingLabelsEnabled}">
+                        <td>
+                            <f:render partial="Backend/Order/Show/ShipmentLabel" arguments="{_all}"/>
+                        </td>
+                    </f:if>
                 </tr>
             </f:for>
             </tbody>

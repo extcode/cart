@@ -429,3 +429,57 @@ CREATE TABLE tx_cart_domain_model_order_refund_line (
     KEY refund (refund),
     KEY order_product (order_product),
 );
+
+#
+# Table structure for table 'tx_cart_domain_model_parceloption'
+#
+CREATE TABLE tx_cart_domain_model_parceloption (
+    title varchar(255) DEFAULT '' NOT NULL,
+    carrier varchar(255) DEFAULT '' NOT NULL,
+    product varchar(255) DEFAULT '' NOT NULL,
+    services text,
+    weight int(11) unsigned DEFAULT '0' NOT NULL,
+    length int(11) unsigned DEFAULT '0' NOT NULL,
+    width int(11) unsigned DEFAULT '0' NOT NULL,
+    height int(11) unsigned DEFAULT '0' NOT NULL,
+    tracking tinyint(4) unsigned DEFAULT '0' NOT NULL,
+    coverage decimal(17,2) DEFAULT '0.00' NOT NULL,
+    additional_insurance decimal(17,2) DEFAULT '0.00' NOT NULL,
+    price decimal(17,2) DEFAULT '0.00' NOT NULL,
+);
+
+#
+# Table structure for table 'tx_cart_domain_model_order_shippinglabel'
+#
+CREATE TABLE tx_cart_domain_model_order_shippinglabel (
+    item int(11) unsigned DEFAULT '0' NOT NULL,
+    shipment int(11) unsigned DEFAULT '0' NOT NULL,
+    reversal int(11) unsigned DEFAULT '0' NOT NULL,
+
+    type varchar(255) DEFAULT '' NOT NULL,
+    status varchar(255) DEFAULT '' NOT NULL,
+    carrier varchar(255) DEFAULT '' NOT NULL,
+    parcel_option_title varchar(255) DEFAULT '' NOT NULL,
+    tracking_number varchar(255) DEFAULT '' NOT NULL,
+    carrier_reference varchar(255) DEFAULT '' NOT NULL,
+
+    documents int(11) unsigned DEFAULT '0' NOT NULL,
+
+    KEY item (item),
+    KEY shipment (shipment),
+    KEY reversal (reversal),
+);
+
+#
+# Table structure for table 'tx_cart_domain_model_order_shippinglabel_document'
+#
+CREATE TABLE tx_cart_domain_model_order_shippinglabel_document (
+    shipping_label int(11) unsigned DEFAULT '0' NOT NULL,
+
+    type varchar(255) DEFAULT '' NOT NULL,
+    media_type varchar(255) DEFAULT '' NOT NULL,
+    title varchar(255) DEFAULT '' NOT NULL,
+    content mediumblob,
+
+    KEY shipping_label (shipping_label),
+);
