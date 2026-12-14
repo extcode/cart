@@ -13,9 +13,18 @@
     </f:if>
 </f:section>
 
+<f:section name="productImage">
+    <f:if condition="{product.additionals.tx_cart.image.fileReferenceUid}">
+        <cart:fileReference uid="{product.additionals.tx_cart.image.fileReferenceUid}" as="image">
+            <f:image image="{image}" maxWidth="80" maxHeight="80" class="product-image"/>
+        </cart:fileReference>
+    </f:if>
+</f:section>
+
 <f:section name="withoutVariant">
     <tr class="{f:if(condition: product.quantityInRange, then: '', else: 'danger')}">
         <td colspan="2" class="col-md-6">
+            <f:render section="productImage" arguments="{product: product}"/>
             <div class="product-name">
                 <f:render section="productTitle" arguments="{product: product}"/> {f:if(condition:'{product.feVariant.value}',then:'- {product.feVariant.value}')}
             </div>
@@ -116,6 +125,7 @@
 <f:section name="withVariant">
     <tr class="{f:if(condition: product.quantityInRange, then: '', else: 'danger')}">
         <td colspan="2">
+            <f:render section="productImage" arguments="{product: product}"/>
             <div class="product-name">
                 <f:render section="productTitle" arguments="{product: product}"/> {f:if(condition:'{product.feVariant.value}',then:'- {product.feVariant.value}')}
             </div>
