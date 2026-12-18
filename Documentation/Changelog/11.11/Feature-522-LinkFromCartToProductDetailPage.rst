@@ -9,7 +9,12 @@ See `Issue #522 <https://github.com/extcode/cart/issues/522>`__
 Description
 ===========
 
-The title of a product in the cart links to the detail page of the product.
+The title of a product in the cart links to the detail page of the product, if
+the feature toggle ``cart.linkProductToDetailPage`` is enabled (since 11.11.1):
+
+.. code-block:: php
+
+   $GLOBALS['TYPO3_CONF_VARS']['SYS']['features']['cart.linkProductToDetailPage'] = true;
 
 A product extension adds the detail page to the additional data of the
 product of the cart when it creates the product:
@@ -39,7 +44,8 @@ this key; a value which is not an array is replaced when cart adds its values.
 Impact
 ======
 
-Products without a detail page are shown without a link as before.
+Without the feature toggle or without a detail page the title is shown without
+a link as before.
 
 The partial ``Cart/ProductForm/ProductList`` renders the title in the new
 section ``productTitle``. Overwritten partials have to add the link
