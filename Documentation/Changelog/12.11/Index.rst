@@ -9,6 +9,14 @@
    :local:
    :depth: 1
 
+12.11.1
+-------
+
+Deprecations
+~~~~~~~~~~~~
+
+*  :doc:`#522 - Product image and link to the detail page off by default <Deprecation-522-ProductImageAndDetailPageLinkDisabledByDefault>`
+
 12.11.0
 -------
 

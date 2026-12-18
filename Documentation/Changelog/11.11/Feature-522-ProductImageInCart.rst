@@ -9,7 +9,15 @@ See `Issue #522 <https://github.com/extcode/cart/issues/522>`__
 Description
 ===========
 
-The product list of the cart shows an image of the product.
+The product list of the cart shows an image of the product, if the feature
+toggle ``cart.showProductImage`` is enabled (since 11.11.1):
+
+.. code-block:: php
+
+   $GLOBALS['TYPO3_CONF_VARS']['SYS']['features']['cart.showProductImage'] = true;
+
+The image is rendered with ``maxWidth="80"`` and ``maxHeight="80"`` and the CSS
+class ``product-image``; the theme of the shop has to style it.
 
 A product extension adds the uid of a file reference (``sys_file_reference``)
 to the additional data of the product of the cart when it creates the
@@ -39,7 +47,7 @@ like ``f:image`` with ``treatIdAsReference`` would:
 Impact
 ======
 
-Products without an image are shown as before.
+Without the feature toggle or without an image the products are shown as before.
 
 The partial ``Cart/ProductForm/ProductList`` renders the image in the new
 section ``productImage``. Overwritten partials have to add the image

@@ -3,22 +3,31 @@
       data-namespace-typo3-fluid="true">
 
 <f:section name="productTitle">
-    <f:if condition="{product.additionals.tx_cart.detailPage}">
+    <f:feature name="cart.linkProductToDetailPage">
         <f:then>
-            <f:link.page pageUid="{product.additionals.tx_cart.detailPage.pageUid}" additionalParams="{product.additionals.tx_cart.detailPage.arguments}">{product.title}</f:link.page>
+            <f:if condition="{product.additionals.tx_cart.detailPage}">
+                <f:then>
+                    <f:link.page pageUid="{product.additionals.tx_cart.detailPage.pageUid}" additionalParams="{product.additionals.tx_cart.detailPage.arguments}">{product.title}</f:link.page>
+                </f:then>
+                <f:else>
+                    {product.title}
+                </f:else>
+            </f:if>
         </f:then>
         <f:else>
             {product.title}
         </f:else>
-    </f:if>
+    </f:feature>
 </f:section>
 
 <f:section name="productImage">
-    <f:if condition="{product.additionals.tx_cart.image.fileReferenceUid}">
-        <cart:fileReference uid="{product.additionals.tx_cart.image.fileReferenceUid}" as="image">
-            <f:image image="{image}" maxWidth="80" maxHeight="80" class="product-image"/>
-        </cart:fileReference>
-    </f:if>
+    <f:feature name="cart.showProductImage">
+        <f:if condition="{product.additionals.tx_cart.image.fileReferenceUid}">
+            <cart:fileReference uid="{product.additionals.tx_cart.image.fileReferenceUid}" as="image">
+                <f:image image="{image}" maxWidth="80" maxHeight="80" class="product-image"/>
+            </cart:fileReference>
+        </f:if>
+    </f:feature>
 </f:section>
 
 <f:section name="withoutVariant">
