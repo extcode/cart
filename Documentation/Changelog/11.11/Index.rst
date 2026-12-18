@@ -16,6 +16,8 @@ Features
 ~~~~~~~~
 
 *  :doc:`#926 - Compact view of the order list <Feature-926-CompactViewOfTheOrderList>`
+*  :doc:`#522 - Link from the cart to the detail page of the product <Feature-522-LinkFromCartToProductDetailPage>`
+*  :doc:`#522 - Show product images in cart <Feature-522-ProductImageInCart>`
 
 Bugfixes
 ~~~~~~~~

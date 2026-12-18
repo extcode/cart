@@ -2,11 +2,31 @@
       xmlns:cart="http://typo3.org/ns/Extcode/Cart/ViewHelpers"
       data-namespace-typo3-fluid="true">
 
+<f:section name="productTitle">
+    <f:if condition="{product.additionals.tx_cart.detailPage}">
+        <f:then>
+            <f:link.page pageUid="{product.additionals.tx_cart.detailPage.pageUid}" additionalParams="{product.additionals.tx_cart.detailPage.arguments}">{product.title}</f:link.page>
+        </f:then>
+        <f:else>
+            {product.title}
+        </f:else>
+    </f:if>
+</f:section>
+
+<f:section name="productImage">
+    <f:if condition="{product.additionals.tx_cart.image.fileReferenceUid}">
+        <cart:fileReference uid="{product.additionals.tx_cart.image.fileReferenceUid}" as="image">
+            <f:image image="{image}" maxWidth="80" maxHeight="80" class="product-image"/>
+        </cart:fileReference>
+    </f:if>
+</f:section>
+
 <f:section name="withoutVariant">
     <tr class="{f:if(condition: product.quantityInRange, then: '', else: 'danger')}">
         <td colspan="2" class="col-md-6">
+            <f:render section="productImage" arguments="{product: product}"/>
             <div class="product-name">
-                {product.title} {f:if(condition:'{product.feVariant.value}',then:'- {product.feVariant.value}')}
+                <f:render section="productTitle" arguments="{product: product}"/> {f:if(condition:'{product.feVariant.value}',then:'- {product.feVariant.value}')}
             </div>
             <p>
                 <f:translate key="tx_cart_domain_model_order_product.sku.short"/>
@@ -105,8 +125,9 @@
 <f:section name="withVariant">
     <tr class="{f:if(condition: product.quantityInRange, then: '', else: 'danger')}">
         <td colspan="2">
+            <f:render section="productImage" arguments="{product: product}"/>
             <div class="product-name">
-                {product.title} {f:if(condition:'{product.feVariant.value}',then:'- {product.feVariant.value}')}
+                <f:render section="productTitle" arguments="{product: product}"/> {f:if(condition:'{product.feVariant.value}',then:'- {product.feVariant.value}')}
             </div>
         </td>
         <td class="text-right">
