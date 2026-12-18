@@ -1,10 +1,19 @@
 {
   pkgs ? import <nixpkgs> { }
+  ,phps ? import (builtins.fetchTarball "https://github.com/fossar/nix-phps/archive/master.tar.gz")
   ,phpVersion ? "php82"
 }:
 
 let
-  php = pkgs.${phpVersion}.buildEnv {
+  # nixpkgs replaces PHP versions at end of life by an alias which throws,
+  # nix-phps still provides them
+  phpFromNixpkgs = builtins.tryEval (pkgs.${phpVersion} or null);
+  phpsPackages = phps.packages.${builtins.currentSystem};
+  phpVersionPkgs =
+    if (phpFromNixpkgs.success && phpFromNixpkgs.value != null) then phpFromNixpkgs.value
+    else if (phpsPackages ? ${phpVersion}) then phpsPackages.${phpVersion}
+    else throw "PHP version ${phpVersion} is provided neither by nixpkgs nor by nix-phps";
+  php = phpVersionPkgs.buildEnv {
     extensions = { enabled, all }: enabled ++ (with all; [
       xdebug
     ]);
@@ -14,7 +23,7 @@ let
       memory_limit = 4G
     '';
   };
-  inherit(pkgs."${phpVersion}Packages") composer;
+  inherit(phpVersionPkgs.packages) composer;
 
   projectInstall = pkgs.writeShellApplication {
     name = "project-install";
