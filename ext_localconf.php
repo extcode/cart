@@ -11,7 +11,17 @@ use Extcode\Cart\Controller\Cart\OrderController;
 use Extcode\Cart\Controller\Cart\PaymentController;
 use Extcode\Cart\Controller\Cart\ProductController;
 use Extcode\Cart\Controller\Cart\ShippingController;
+use Extcode\Cart\Domain\Model\Cart\ProductListFeatureToggle;
+use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
+
+foreach ([ProductListFeatureToggle::LINK_TO_DETAIL_PAGE, ProductListFeatureToggle::SHOW_IMAGE] as $feature) {
+    $configuration = $GLOBALS['TYPO3_CONF_VARS'];
+    $featurePath = ['SYS', 'features', $feature];
+    if (is_array($configuration) && !ArrayUtility::isValidPath($configuration, $featurePath)) {
+        $GLOBALS['TYPO3_CONF_VARS'] = ArrayUtility::setValueByPath($configuration, $featurePath, false);
+    }
+}
 
 // configure plugins
 
