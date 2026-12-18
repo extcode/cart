@@ -14,6 +14,7 @@ use Extcode\Cart\Controller\Cart\PaymentController;
 use Extcode\Cart\Controller\Cart\ProductController;
 use Extcode\Cart\Controller\Cart\ShippingController;
 use Extcode\Cart\Domain\Log\DatabaseWriter;
+use Extcode\Cart\Domain\Model\Cart\ProductListFeatureToggle;
 use Extcode\Cart\Domain\Order\Fulfillment\FeatureToggle as FulfillmentFeatureToggle;
 use Extcode\Cart\EventListener\Order\Finish\Email as FinishEmail;
 use Extcode\Cart\EventListener\Order\StatusChange\Mail as StatusChangeMail;
@@ -86,6 +87,15 @@ use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
     $featurePath = ['SYS', 'features', FulfillmentFeatureToggle::NAME];
     if (is_array($configuration) && !ArrayUtility::isValidPath($configuration, $featurePath)) {
         $GLOBALS['TYPO3_CONF_VARS'] = ArrayUtility::setValueByPath($configuration, $featurePath, false);
+    }
+
+    // disabled by default, enabled by default in cart 13.0, see Deprecation #522
+    foreach ([ProductListFeatureToggle::LINK_TO_DETAIL_PAGE, ProductListFeatureToggle::SHOW_IMAGE] as $feature) {
+        $configuration = $GLOBALS['TYPO3_CONF_VARS'];
+        $featurePath = ['SYS', 'features', $feature];
+        if (is_array($configuration) && !ArrayUtility::isValidPath($configuration, $featurePath)) {
+            $GLOBALS['TYPO3_CONF_VARS'] = ArrayUtility::setValueByPath($configuration, $featurePath, false);
+        }
     }
 
     // configure plugins

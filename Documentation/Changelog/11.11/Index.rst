@@ -9,6 +9,14 @@
    :local:
    :depth: 1
 
+11.11.1
+-------
+
+Bugfixes
+~~~~~~~~
+
+*  Show the product image and the link to the detail page in the cart only with the feature toggles ``cart.showProductImage`` and ``cart.linkProductToDetailPage`` (`#522 <https://github.com/extcode/cart/issues/522>`__)
+
 11.11.0
 -------
 
