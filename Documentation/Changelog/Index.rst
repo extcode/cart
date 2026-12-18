@@ -22,6 +22,7 @@ ChangeLog
    12.2/Index
    12.1/Index
    12.0/Index
+   11.11/Index
    11.10/Index
    11.9/Index
    11.8/Index
