@@ -147,17 +147,23 @@ class OrderController extends ActionController
         if (isset($this->settings['validation'][$argumentName]['fields'])) {
             $fields = $this->settings['validation'][$argumentName]['fields'];
 
-            foreach ($fields as $propertyName => $validatorConf) {
-                $this->setDynamicValidation(
-                    $argumentName,
-                    $propertyName,
-                    [
-                        'validator' => $validatorConf['validator'],
-                        'options' => is_array($validatorConf['options'] ?? null)
-                            ? $validatorConf['options']
-                            : [],
-                    ]
-                );
+            foreach ($fields as $propertyName => $fieldConf) {
+                $additionalValidators = is_array($fieldConf) && is_array($fieldConf['additionalValidators'] ?? null)
+                    ? $fieldConf['additionalValidators']
+                    : [];
+
+                foreach ([$fieldConf, ...array_values($additionalValidators)] as $validatorConf) {
+                    $this->setDynamicValidation(
+                        $argumentName,
+                        $propertyName,
+                        [
+                            'validator' => $validatorConf['validator'],
+                            'options' => is_array($validatorConf['options'] ?? null)
+                                ? $validatorConf['options']
+                                : [],
+                        ]
+                    );
+                }
             }
         }
     }

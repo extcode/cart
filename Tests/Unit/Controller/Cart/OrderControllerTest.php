@@ -19,6 +19,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use TYPO3\CMS\Extbase\Mvc\Controller\Argument;
+use TYPO3\CMS\Extbase\Mvc\Controller\Arguments;
+use TYPO3\CMS\Extbase\Validation\Validator\ConjunctionValidator;
+use TYPO3\CMS\Extbase\Validation\Validator\GenericObjectValidator;
+use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
+use TYPO3\CMS\Extbase\Validation\ValidatorResolver;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 #[CoversClass(OrderController::class)]
@@ -66,6 +72,84 @@ final class OrderControllerTest extends UnitTestCase
         yield 'url of another payment method' => [
             [2 => new Service(2, ['redirects' => ['success' => ['url' => 'https://example.com/thank-you/']]])],
             null,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $fieldConfiguration
+     * @param list<array{string, array<string, mixed>}> $expectedValidators
+     */
+    #[DataProvider('fieldValidatorConfigurations')]
+    #[Test]
+    public function setDynamicValidationsForArgumentAddsTheConfiguredValidators(
+        array $fieldConfiguration,
+        array $expectedValidators
+    ): void {
+        $createdValidators = [];
+        $validatorResolver = self::createStub(ValidatorResolver::class);
+        $validatorResolver->method('createValidator')->willReturnCallback(
+            static function (string $type, array $options = []) use (&$createdValidators): ValidatorInterface {
+                if ($type === GenericObjectValidator::class) {
+                    return new GenericObjectValidator();
+                }
+                $createdValidators[] = [$type, $options];
+
+                return self::createStub(ValidatorInterface::class);
+            }
+        );
+
+        $conjunctionValidator = new ConjunctionValidator();
+        $argument = new Argument('billingAddress', 'array');
+        $argument->setValidator($conjunctionValidator);
+        $arguments = new Arguments();
+        $arguments->addArgument($argument);
+
+        $subject = new OrderController();
+        $subject->injectValidatorResolver($validatorResolver);
+
+        $reflection = new ReflectionClass(OrderController::class);
+        $reflection->getProperty('arguments')->setValue($subject, $arguments);
+        $reflection->getProperty('settings')->setValue(
+            $subject,
+            ['validation' => ['billingAddress' => ['fields' => ['email' => $fieldConfiguration]]]]
+        );
+
+        $subject->setDynamicValidationsForArgument('billingAddress');
+
+        self::assertSame($expectedValidators, $createdValidators);
+        self::assertCount(count($expectedValidators), $conjunctionValidator);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, list<array{string, array<string, mixed>}>}>
+     */
+    public static function fieldValidatorConfigurations(): iterable
+    {
+        yield 'only one validator' => [
+            ['validator' => 'NotEmpty'],
+            [['NotEmpty', []]],
+        ];
+        yield 'only one validator with options' => [
+            ['validator' => 'StringLength', 'options' => ['minimum' => '3']],
+            [['StringLength', ['minimum' => '3']]],
+        ];
+        yield 'empty additional validators' => [
+            ['validator' => 'NotEmpty', 'additionalValidators' => ''],
+            [['NotEmpty', []]],
+        ];
+        yield 'additional validators with and without options' => [
+            [
+                'validator' => 'NotEmpty',
+                'additionalValidators' => [
+                    '10' => ['validator' => 'EmailAddress'],
+                    '20' => ['validator' => 'StringLength', 'options' => ['maximum' => '80']],
+                ],
+            ],
+            [
+                ['NotEmpty', []],
+                ['EmailAddress', []],
+                ['StringLength', ['maximum' => '80']],
+            ],
         ];
     }
 }

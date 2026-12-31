@@ -131,3 +131,33 @@ This has the following consequences:
    The email address should always remain a required field,
    because it is needed for the ordering process and for sending emails.
    If no e-mail address is to be specified, the corresponding EventListeners must be deactivated.
+
+Additional validators
+---------------------
+
+.. versionadded:: 12.12
+
+A field can have further validators in addition to `validator`. They are
+configured in `additionalValidators`, each with an optional `options` array.
+All validators have to accept the value.
+
+The option `validator` still controls how the field is rendered. With
+`NotEmpty` the field stays mandatory.
+
+.. code-block:: typoscript
+   :caption: EXT:sitepackage/Configuration/TypoScript/setup.typoscript
+
+   plugin.tx_cart.settings.validation.billingAddress.fields {
+       email {
+           validator = NotEmpty
+           additionalValidators {
+               10.validator = EmailAddress
+               20 {
+                   validator = StringLength
+                   options.maximum = 80
+               }
+           }
+       }
+   }
+
+Own validators are configured with their fully qualified class name.
