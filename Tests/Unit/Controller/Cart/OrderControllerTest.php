@@ -88,7 +88,7 @@ final class OrderControllerTest extends UnitTestCase
         $createdValidators = [];
         $validatorResolver = self::createStub(ValidatorResolver::class);
         $validatorResolver->method('createValidator')->willReturnCallback(
-            function (string $type, array $options = []) use (&$createdValidators): ValidatorInterface {
+            static function (string $type, array $options = []) use (&$createdValidators): ValidatorInterface {
                 if ($type === GenericObjectValidator::class) {
                     return new GenericObjectValidator();
                 }

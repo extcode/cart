@@ -148,7 +148,7 @@ class OrderController extends ActionController
             $fields = $this->settings['validation'][$argumentName]['fields'];
 
             foreach ($fields as $propertyName => $fieldConf) {
-                $additionalValidators = is_array($fieldConf['additionalValidators'] ?? null)
+                $additionalValidators = is_array($fieldConf) && is_array($fieldConf['additionalValidators'] ?? null)
                     ? $fieldConf['additionalValidators']
                     : [];
 
